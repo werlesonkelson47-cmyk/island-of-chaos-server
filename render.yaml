@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: island-of-chaos
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: MAX_ROOM_PLAYERS
+        value: "10"
+      - key: TEAM_SIZE
+        value: "5"
