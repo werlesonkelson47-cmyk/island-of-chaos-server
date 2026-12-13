@@ -177,6 +177,16 @@ body.playing #btnMap{display:block}
 #spectateBar{position:fixed;z-index:14;left:50%;bottom:calc(18px + var(--padB));transform:translateX(-50%);display:none;align-items:center;gap:10px;background:rgba(8,18,26,.86);border:1.5px solid rgba(255,190,90,.75);border-radius:13px;padding:10px 14px;max-width:94cqw}
 body.spectating #spectateBar{display:flex}
 body.spectating #controls{display:none!important}
+/* assistindo é tela limpa: nada do lobby por cima, sem barra de vida/
+   arma do boneco morto — só ASSISTINDO + PRÓXIMO + SAIR (e minimapa) */
+body.spectating #menu{display:none!important}
+body.spectating #bottomLeft,body.spectating #weaponBox,
+body.spectating #btnMatchInv{display:none!important}
+/* celular: blur atrás dos painéis custa caro no Safari/Android e
+   trava a tela — painel já é quase opaco, dispensa o desfoque */
+@media (pointer:coarse){
+ .pill,.playCard,#lobbyFriends,.squadRow{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
 #specInfo{font-weight:900;font-size:14.5px;line-height:1.35;text-align:center;min-width:170px}
 #specInfo small{display:block;color:#cfe6f2;font-size:12px}
 .specBtn{min-height:46px;padding:9px 16px;border-radius:9px;border:2px solid rgba(255,255,255,.5);background:rgba(8,18,26,.9);color:#fff;font-weight:900;font-family:inherit;cursor:pointer}
@@ -339,6 +349,10 @@ h1 em{font-style:normal;color:#ffb02e}
 #btnStart{width:100%;margin-top:12px;min-height:60px;font-size:31px;background:linear-gradient(180deg,#ffe14d,#ffb02e 55%,#f2760a);box-shadow:0 10px 30px rgba(255,160,20,.5)}
 #playStatus{margin-top:8px;font-size:11.5px;font-weight:800;color:#bfe9ff;line-height:1.45;min-height:17px}
 .playCard .controlsHelp{display:none}
+/* SAIR DA SALA mora no cartão de jogar, logo abaixo do
+   AGUARDANDO O DONO — visível e sem sobrepor a lista de amigos */
+.playCard #btnLeaveRoomLobby{width:100%;margin-top:9px;min-height:46px;background:linear-gradient(180deg,#93301c,#5e1a10);border-color:#ff9a7a}
+.playCard #btnLeaveRoomLobby small{color:#ffc9b0}
 #showcaseTag{left:50%;transform:translateX(-50%);bottom:calc(14px + var(--padB));text-align:center;z-index:5;pointer-events:none}
 #showcaseTag .nick{font-size:clamp(24px,3.2cqw,38px)}
 #showcaseTag .who{display:inline-block;margin-right:8px}
@@ -393,7 +407,7 @@ h1 em{font-style:normal;color:#ffb02e}
 .fDot.busy{background:#ff9a2e;box-shadow:0 0 8px #ff9a2e}
 .fDot.off{background:#5c6a75;box-shadow:none}
 .emptyFriends{font-size:12.5px;font-weight:700;color:#cfe6f2;line-height:1.55}
-#lobbyFriends{position:absolute;right:18px;top:96px;z-index:6;width:min(252px,34cqw);max-height:52%;display:flex;flex-direction:column;background:rgba(5,15,25,.84);border:1.5px solid rgba(255,190,90,.65);border-radius:14px;padding:10px 11px;box-shadow:0 14px 36px rgba(0,0,0,.5);backdrop-filter:blur(5px);text-align:left}
+#lobbyFriends{position:absolute;right:18px;top:96px;z-index:6;width:min(252px,34cqw);max-height:min(52%,calc(100cqh - 300px));display:flex;flex-direction:column;background:rgba(5,15,25,.84);border:1.5px solid rgba(255,190,90,.65);border-radius:14px;padding:10px 11px;box-shadow:0 14px 36px rgba(0,0,0,.5);backdrop-filter:blur(5px);text-align:left}
 #lobbyFriends h3{margin:0;font-size:13px;letter-spacing:.06em;color:#ffb02e}
 #lobbyFriendsSummary{font-size:11px;font-weight:800;color:#bfe9ff;margin:2px 0 8px}
 #lobbyFriendsList{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
@@ -407,7 +421,7 @@ h1 em{font-style:normal;color:#ffb02e}
 #roomCount small{display:block;font-size:12px;color:#bfe9ff}
 #btnStartOnline:disabled{opacity:.55;filter:grayscale(.4);cursor:default}
 @container (max-width:980px){#lobbyFriends{width:min(208px,36cqw);top:82px;right:10px}}
-@container (orientation:landscape) and (max-height:600px){#lobbyFriends{top:64px;max-height:44%;padding:8px 9px}#lobbyFriendsSummary{margin-bottom:5px}}
+@container (orientation:landscape) and (max-height:600px){#lobbyFriends{top:64px;max-height:min(44%,calc(100cqh - 262px));padding:8px 9px}#lobbyFriendsSummary{margin-bottom:5px}}
 #invitePop{position:fixed;z-index:90;top:calc(16px + var(--padT));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:14px;background:linear-gradient(180deg,rgba(24,44,20,.97),rgba(5,16,27,.97));border:3px solid #37e05a;border-radius:18px;padding:16px 20px;box-shadow:0 22px 60px rgba(0,0,0,.75),0 0 34px rgba(55,224,90,.45);max-width:94cqw;animation:invitePulse 1s ease-in-out infinite}
 #invitePop.open{display:flex}
 @keyframes invitePulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.03)}}
@@ -850,6 +864,7 @@ html.needs-profile #profileCreate{display:flex}
     <button class="mapBtn" data-map="deserto">CHAOS DESERT<small>dunas · oásis · cânion</small></button>
   </div>
   <button class="bigBtn" id="btnStart">JOGAR</button>
+  <button class="sideBtn" id="btnLeaveRoomLobby" style="display:none">🚪 SAIR DA SALA<small>sair da sala do amigo e voltar ao lobby solo</small></button>
   <div id="playStatus">Seu personagem está no lobby. Chama os amigos nas plataformas ao lado!</div>
   <div class="controlsHelp">
     <b>Celular:</b> analógico anda · arraste pra olhar · ATIRAR, MIRA, PULAR<br>
@@ -857,7 +872,6 @@ html.needs-profile #profileCreate{display:flex}
   </div>
  </div>
  <div class="lobbySideBtns">
-  <button class="sideBtn" id="btnLeaveRoomLobby">🚪 SAIR DA SALA<small>sair da sala do amigo</small></button>
   <div id="levelChip"><small>NÍVEL</small><span id="levelVal">1</span></div>
   <button class="sideBtn" id="btnFriends2">AMIGOS<small id="friendsCount">chamar pelo ID ou nick</small></button>
   <button class="sideBtn" id="btnEmoteLobby">EMOTE<small>dançar no lobby</small></button>
@@ -2156,14 +2170,20 @@ var PERF={particle:1,smoke:1,animDist:185,detailDist:118,houseDist:470,
   hudEvery:.12,embers:true,grass:true,autoTier:0,frameEma:16,frameN:0,autoAt:0};
 /* na sala online, as contagens de geração são as mesmas em todo aparelho */
 var GEN_TOUCH=SEEDED_WORLD?true:isTouch;
-var renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+/* celular sem MSAA: o antialias de tela cheia é um dos custos mais
+   altos no Safari/Android (APK incluso) e era metade do travamento;
+   a resolução continua alta, então a imagem segue nítida. PC mantém
+   o antialias de sempre. stencil desligado: ninguém usa. */
+var renderer=new THREE.WebGLRenderer({antialias:IS_PC,stencil:false,powerPreference:'high-performance'});
 var glName='';try{var dbgExt=renderer.getContext().getExtension('WEBGL_debug_renderer_info');if(dbgExt)glName=String(renderer.getContext().getParameter(dbgExt.UNMASKED_RENDERER_WEBGL));}catch(e){}
 var softwareGL=/swiftshader|software|llvmpipe/i.test(glName);
 var GEN_SOFT=SEEDED_WORLD?false:softwareGL;
-renderer.setPixelRatio(softwareGL?.45:Math.min(window.devicePixelRatio||1,2));
+renderer.setPixelRatio(softwareGL?.45:Math.min(window.devicePixelRatio||1,IS_PC?2:1.6));
 renderer.setSize(stageW,stageH);
 renderer.shadowMap.enabled=!softwareGL;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+/* sombra suave (PCFSoft) só no PC; no celular a PCF comum entrega
+   quase o mesmo visual por uma fração do custo por pixel */
+renderer.shadowMap.type=IS_PC?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.28;
@@ -4431,9 +4451,12 @@ function box(w,h,d,color,x,y,z,ry,parent){
    items: [{m:Matrix4, c:Color?, x, z}] */
 function instancedChunked(geo,material,items,castShadow,receiveShadow){
   if(!items.length)return [];
+  /* celular: setores menores = o corte por câmera/sombra descarta
+     muito mais árvore/grama fora da tela antes de desenhar */
+  var chunk=IS_PC?340:200;
   var buckets={};
   items.forEach(function(it){
-    var key=Math.floor((it.x+ISLAND_R)/340)+'_'+Math.floor((it.z+ISLAND_R)/340);
+    var key=Math.floor((it.x+ISLAND_R)/chunk)+'_'+Math.floor((it.z+ISLAND_R)/chunk);
     if(!buckets[key])buckets[key]=[];
     buckets[key].push(it);
   });
@@ -6022,7 +6045,10 @@ function grassSpot(){
       v.set(s.x,s.h-.03,s.z),q.clone(),sc.set(sz,sz*rand(.8,1.3),sz)).clone(),
       c:dry?new THREE.Color(1.3,1.08,.55):new THREE.Color(1,1,1),x:s.x,z:s.z});
   }
-  instancedChunked(geo,
+  /* guarda os setores: é isso que o gráfico baixo/automático
+     desliga de verdade (antes a lista ficava vazia e a grama
+     continuava desenhando em todo nível) */
+  grassMeshes=instancedChunked(geo,
     addBurn(addWind(new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,side:THREE.DoubleSide}),.34,0,1,true),'burn'),
     items,false,true);
 })();
@@ -6057,9 +6083,9 @@ function grassSpot(){
       v.set(s.x,s.h,s.z),q.clone(),sc.set(sz,sz,sz)).clone(),
       c:new THREE.Color(pick(palette)),x:s.x,z:s.z});
   }
-  instancedChunked(geo,
+  grassMeshes=grassMeshes.concat(instancedChunked(geo,
     addBurn(addWind(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide}),.16,0,.6),'burn'),
-    items,false,false);
+    items,false,false));
 })();
 (function buildBushes(){
   if(IS_DESERT)return; /* no deserto quem manda é o arbusto seco */
@@ -11182,6 +11208,7 @@ function revivePlayer(){
 }
 function diePlayerFinal(){
   if(!player||!player.alive)return;
+  if(gameState==='menu'||gameState==='ended')return;
   player.hp=0;player.downed=false;player.bleed=0;player.alive=false;
   $('downedBanner').classList.remove('on');
   enterSpectate();
@@ -12051,8 +12078,10 @@ function updateBots(dt,time){
       b.x+=st.x/sl*speed*dt;b.z+=st.z/sl*speed*dt;
       b.speedNow=speed;
     }else b.speedNow=lerp(b.speedNow,0,dt*8);
-    /* separação entre bots: ninguém dentro do outro */
-    for(var si=0;si<bots.length;si++){
+    /* separação entre bots: ninguém dentro do outro. No celular só
+       perto do jogador — é uma varredura de todos contra todos por
+       quadro, e bot longe sobreposto ninguém vê. */
+    if(IS_PC||dPlayer<220)for(var si=0;si<bots.length;si++){
       var ob=bots[si];
       if(ob===b||!ob.alive||ob.falling)continue;
       var sdx=b.x-ob.x,sdz=b.z-ob.z,sd2=sdx*sdx+sdz*sdz;
@@ -13797,9 +13826,16 @@ function toMenu(){
     player.char.group.visible=true;
     player.char.group.rotation.set(0,player.yaw,0);
     player.char.group.position.set(player.x,player.y,player.z);
+    /* levanta o boneco: sem isso ele voltava caído/ajoelhado da
+       morte pra plataforma do lobby */
+    if(player.char.body){
+      player.char.body.position.y=0;
+      player.char.body.rotation.set(0,0,0);
+    }
     if(player.char.nameplate)player.char.nameplate.visible=true;
     camPos.set(player.x,player.y+2.75,player.z+13.9);
   }
+  syncModeUI();
   setLobbyMap(lobbyMap,false);
   setLobbyStageVisible(true);
   if(typeof ntPublishPresence==='function')ntPublishPresence(true);
@@ -13841,7 +13877,11 @@ function awardEndPoints(won,place){
   addPoints(placePts,won?'VITÓRIA!':'colocação #'+place);
 }
 function enterSpectate(){
-  if(gameState==='ended'||gameState==='spectating')return;
+  /* assistir só dentro da partida: morte atrasada da rede chegando
+     no lobby (depois de sair da partida) não abre a barra por cima
+     do menu nem derruba o boneco da plataforma */
+  if(gameState==='ended'||gameState==='spectating'||gameState==='menu')return;
+  $('menu').classList.add('hidden');
   specPlace=aliveCount()+1;
   awardEndPoints(false,specPlace);
   gameState='spectating';
@@ -14104,11 +14144,26 @@ $('btnCopyCode').addEventListener('click',function(){
    e caia de volta na sala do amigo). Indo pro OFFLINE, o amigo some
    da plataforma e o modo fica offline. */
 function leaveRoomToLobby(goOffline){
+  if(NET.leavingRoom)return;
+  NET.leavingRoom=true;
   if(goOffline){SAVE.mode='offline';saveGame();}
   netAnnounceLeave(); /* avisa sala + lista de amigos antes de sair */
   if(typeof srvLeaveRoom==='function')srvLeaveRoom(true);
   try{if(NET.peer)NET.peer.destroy();}catch(e){}
-  location.href=location.pathname+'#'+lobbyMap+'&direto=1';
+  toast('Saindo da sala...',2400);
+  /* recarrega de verdade, sem o código da sala no endereço: só
+     trocar o hash (location.href=pathname+'#...') NÃO recarrega a
+     página quando o endereço não tem ?sala= — era por isso que o
+     SAIR DA SALA "não funcionava" e a pessoa continuava na sala
+     do amigo. Limpa a URL e força o reload; se o navegador barrar
+     o replaceState (arquivo local), a query nova força a troca. */
+  setTimeout(function(){
+    var target=location.pathname+'#'+lobbyMap+'&direto=1';
+    var cleaned=false;
+    try{history.replaceState(null,'',target);cleaned=true;}catch(e){}
+    if(cleaned)location.reload();
+    else location.href=location.pathname+'?direto=1#'+lobbyMap+'&direto=1';
+  },420);
 }
 $('btnLeaveRoom').addEventListener('click',function(){
   audio();leaveRoomToLobby(false);
@@ -14442,8 +14497,9 @@ function netWatchdogTick(){
       var entry=NET.roster.filter(function(r){return r.id===k;})[0];
       var seen=Math.max(c.lastSeen||0,(entry&&entry.lastSeenAt)||0);
       if(!seen)return;
-      /* canal HTTPS: ping do convidado a cada 40s; direto/MQTT: 5-6s */
-      var limit=c.srv?60000:(c.ntfy?105000:45000);
+      /* ping do convidado: servidor 9s, HTTPS 12s, direto/MQTT 5-6s;
+         sem sinal por 30s, sai da plataforma (fechou sem avisar) */
+      var limit=30000;
       if(now-seen>limit){try{c.close();}catch(e){}}
     });
   }
@@ -14457,7 +14513,7 @@ function netWatchdogTick(){
       netSetStatus('O dono começou a partida — pedindo sua entrada de novo...');
     }
     if(NET.rosterSelf&&NET.lastHostSignalAt&&
-       now-NET.lastHostSignalAt>150000){
+       now-NET.lastHostSignalAt>35000){
       /* dono sumiu sem bye (fechou/kill/sem rede): libera a plataforma
          e tenta entrar de novo se a sala voltar */
       netHostGone();
@@ -14796,7 +14852,10 @@ function netGuestData(data){
     return;
   }
   if(data.t==='youDied'){
-    if(player&&player.alive){
+    /* aviso de morte de uma partida que já acabou pra você (voltou
+       ao lobby) é ignorado — nada de morrer na plataforma */
+    if(player&&player.alive&&NET.started&&
+       gameState!=='menu'&&gameState!=='ended'){
       player.hp=0;player.alive=false;
       enterSpectate();
       if(data.place)specPlace=data.place;
@@ -15349,6 +15408,11 @@ function netTick(dt){
 }
 function r2(v){return Math.round(v*10)/10;}
 function netApplySnapshot(data){
+  /* snapshot da partida do dono chegando depois que você já saiu
+     dela (morreu, assistiu e voltou ao lobby): ignora inteiro, senão
+     o "you.alive=false" matava o boneco revivido do lobby e abria
+     a barra ASSISTINDO por cima do menu */
+  if(!NET.started||gameState==='menu'||gameState==='ended')return;
   /* correção suave do relógio pelo tempo do dono */
   if(typeof data.elapsed==='number'&&MATCH.startAtPerf){
     var targetStart=performance.now()/1000-data.elapsed;
@@ -15659,9 +15723,12 @@ function presenceState(p){
        Date.now()-MQ.probeOff[arguments[1]]<90000)return 'off';
     return 'unknown';
   }
-  /* heartbeat a cada 180s no lobby; sem sinal por 300s = offline
-     (o aviso de saída ao fechar derruba na hora, sem esperar isso) */
-  if(p.off||!p.ts||Date.now()-p.ts>300000)return 'off';
+  /* presença expira em 30s em TODOS os canais: servidor reconfirma
+     a cada ~10s (consulta), reserva reconfirma com heartbeat curto
+     (12–15s) e ping direto — fechou o jogo e o aviso se perdeu, em
+     no máximo 30s o amigo sai do online. Antes expirava em 300s e
+     o fantasma ficava "online" por minutos na lista. */
+  if(p.off||!p.ts||Date.now()-p.ts>30000)return 'off';
   if(p.avail===0)return 'busy';
   return 'on';
 }
@@ -15732,7 +15799,7 @@ function pingFriend(id,cb){
       if(next)next();
     };
     var fail=function(){
-      if(!MQ.presence[id]||Date.now()-(MQ.presence[id].ts||0)>210000)
+      if(!MQ.presence[id]||Date.now()-(MQ.presence[id].ts||0)>30000)
         MQ.probeOff[id]=Date.now();
       finish(MQ.presence[id]||null);
       updateFriendDots();
@@ -15802,7 +15869,7 @@ function checkFriendPresence(id,cb){
     return;
   }
   var known=MQ.presence[id];
-  if(known&&Date.now()-(known.ts||0)<150000&&
+  if(known&&Date.now()-(known.ts||0)<20000&&
      (presenceState(known,id)==='on'||presenceState(known,id)==='busy')){
     cb(known);return;
   }
@@ -15815,7 +15882,7 @@ function checkFriendPresence(id,cb){
   if(typeof Peer!=='undefined'){
     pingFriend(id,function(p){
       var cur=MQ.presence[id];
-      if(cur&&Date.now()-(cur.ts||0)<210000)finish(cur);
+      if(cur&&Date.now()-(cur.ts||0)<30000)finish(cur);
       else finish(p);
     });
   }else{
@@ -16198,7 +16265,7 @@ function ntEnsure(){
   hydrateLastKnownPresence();
   ntSyncTopics();
   if(!NT.presTimer)
-    NT.presTimer=setInterval(function(){ntPublishPresence(false);},20000);
+    NT.presTimer=setInterval(function(){ntPublishPresence(false);},5000);
   if(!NT.pollFallbackT)
     NT.pollFallbackT=setInterval(function(){
       /* EventSource bloqueado/caido nao pode isolar a sala: o poll
@@ -16340,8 +16407,13 @@ function ntHandleRaw(topic,message,ntfyId){
 function ntPublishPresence(force){
   if(!SAVE.profileChosen)return;
   var avail=mqAvail()?1:0,now=Date.now();
-  if(!force&&NT.lastPresAt&&now-NT.lastPresAt<15000)return;
-  var interval=avail?180000:300000; /* cota diaria do canal gratis: heartbeat espacado */
+  if(!force&&NT.lastPresAt&&now-NT.lastPresAt<5000)return;
+  /* com o servidor de pé ele manda na presença (consulta a cada
+     10s) e o reserva pode espaçar pra poupar a cota do canal
+     grátis; sem servidor, heartbeat curto (12–15s) pra presença
+     reconfirmar com folga dentro da expiração de 30s */
+  var onSrv=(typeof srvConnected==='function'&&srvConnected());
+  var interval=onSrv?(avail?180000:300000):(avail?12000:15000);
   if(!force&&NT.lastPresAt&&now-NT.lastPresAt<interval&&
      NT.lastPresAvail===avail&&NT.lastPresNick===playerNick())return;
   NT.lastPresAt=now;NT.lastPresAvail=avail;NT.lastPresNick=playerNick();
@@ -16516,7 +16588,7 @@ function ntOnRoom(env){
 function ntPublishHostPres(force){
   if(!NET.code||NET.role!=='host')return;
   var now=Date.now();
-  if(!force&&NET.ntHostPresAt&&now-NET.ntHostPresAt<90000)return;
+  if(!force&&NET.ntHostPresAt&&now-NET.ntHostPresAt<15000)return;
   NET.ntHostPresAt=now;
   ntSendRoom('*',{t:'hostpres',nick:playerNick(),pid:myPlayerId(),v:NET_VERSION,ts:now,
     sid:NET.sessionId,code:NET.code,map:MAP_ID,started:NET.started?1:0});
@@ -16533,7 +16605,7 @@ function ntHostRoomStart(){
       var c=NET.conns[k];
       if(c&&c.ntfy){
         hasNtfy=true;
-        if(c.lastSeen&&Date.now()-c.lastSeen>115000){
+        if(c.lastSeen&&Date.now()-c.lastSeen>30000){
           try{c.close();}catch(e){}
         }
       }
@@ -16655,8 +16727,8 @@ function ntGuestRelayStart(){
     NET.ntHelloT=setTimeout(sendHello,wait);
   };
   sendHello();
-  /* keepalive no lobby a cada 25s: é ele que prova pro dono que você
-     continua aí — fechou o jogo, em ~70s a plataforma libera.
+  /* keepalive no lobby a cada 12s: é ele que prova pro dono que você
+     continua aí — fechou o jogo, em 30s a plataforma libera.
      A cada 3º sinal vai um hello (idempotente): se o dono te removeu
      por timeout enquanto o app estava em segundo plano, você volta
      pra plataforma sozinho em vez de ficar "na sala" só na sua tela. */
@@ -16676,7 +16748,7 @@ function ntGuestRelayStart(){
       var h3=netHelloData();h3.v=NET_VERSION;
       NET.ntHelloAt=Date.now();vc.send(h3);
     }else vc.send({t:'ping',ts:Date.now()});
-  },40000);
+  },12000);
   setTimeout(function(){
     if(NET.rosterSelf||!NET.active)return;
     var hp=MQ.hostPres[NET.code];
@@ -16759,8 +16831,8 @@ function renderNetDiag(){
    beforeunload disparam o bye da sala + presença offline por
    sendBeacon/fetch keepalive (sobrevivem ao fechamento da página);
    quem recebe remove da plataforma/lista na hora. Se o aviso se
-   perder (kill do Android, sem rede), o timeout curto do vigia
-   libera a plataforma em ~70s e a lista em ~210s. */
+   perder (kill do Android, sem rede), a presença expira em 30s e
+   o vigia da sala libera a plataforma no mesmo prazo. */
 function ntBeacon(topic,obj){
   var body=JSON.stringify(obj);
   try{
@@ -16784,6 +16856,8 @@ function netAnnounceLeave(){
   ntBeacon(ntTopic('pres',myPlayerId()),
     {t:'pres',fromId:myPlayerId(),nick:playerNick(),v:NET_VERSION,
      avail:0,off:1,ts:now});
+  /* servidor principal: offline + fora da sala na hora também */
+  if(typeof srvAnnounceLeave==='function')srvAnnounceLeave();
   if(!NET.active||!NET.code)return;
   var bye={t:'bye',pid:myPlayerId(),sid:NET.sessionId,ts:now};
   if(NET.role==='host'){
@@ -16983,19 +17057,27 @@ function srvQueryPresenceSoon(){
 setInterval(function(){
   if(!SAVE.profileChosen)return;
   if(!srvConnected()){srvEnsure();return;}
+  /* heartbeat curto: o servidor sabe na hora quem sumiu (sem ping/
+     pong ele derruba a conexão fantasma) e a lista reconfirma o
+     online/offline dos amigos a cada 10s */
   srvSend({type:'ping',t:Date.now()});
   if(mqAvail())srvQueryPresence();
-},20000);
+},10000);
 function srvNotePresence(p){
   if(!p||!p.id)return;
   var id=cleanIdInput(p.id);
   if(!id||id===myPlayerId())return;
+  var prevSrv=SRV.presence[id];
   SRV.presence[id]={status:p.status,nick:p.nick||null,ts:Date.now()};
-  /* servidor diz offline mas um canal reserva viu o amigo agora há
-     pouco (versão antiga, sem servidor): não apaga o online de verdade */
+  /* servidor diz offline: se o amigo já foi visto ONLINE no servidor,
+     o offline dele é verdade na hora (fechou o jogo) — o heartbeat
+     velho do canal reserva não segura o fantasma. Só segura quem
+     nunca apareceu no servidor (versão antiga, só reserva) e foi
+     visto há pouquinho por lá. */
   var cur=MQ.presence[id];
-  if(p.status==='offline'&&cur&&cur.via!=='server'&&cur.ts&&
-     Date.now()-cur.ts<90000&&presenceState(cur,id)!=='off')return;
+  var seenOnServer=prevSrv&&prevSrv.status&&prevSrv.status!=='offline';
+  if(p.status==='offline'&&!seenOnServer&&cur&&cur.via!=='server'&&cur.ts&&
+     Date.now()-cur.ts<35000&&presenceState(cur,id)!=='off')return;
   notePresence(id,{nick:p.nick||null,ts:Date.now(),
     avail:p.status==='in_match'?0:1,off:p.status==='offline'?1:0,
     via:'server',seenAt:Date.now()});
@@ -17121,6 +17203,27 @@ function srvLeaveRoom(clearSaved){
   SRV.joinWanted=null;SRV.solo=false;SRV.soloMatchWanted=false;
   if(clearSaved){SAVE.srvRoom=null;SAVE.srvJoin=null;saveGame();}
   srvSyncProfile();
+}
+/* fechou/escondeu o jogo: avisa o servidor NA HORA e fecha o
+   WebSocket — ele marca offline, tira da sala/plataforma e avisa
+   os amigos no mesmo instante, sem esperar timeout de heartbeat.
+   Vale PC (fechar aba), APK (fechar/minimizar o app) e iPhone/
+   Safari (fechar aba ou trocar de app). Ao voltar, o
+   visibilitychange/pageshow reconecta e entra de novo. */
+function srvAnnounceLeave(){
+  var ws=SRV.ws;
+  if(!ws)return;
+  try{
+    if(ws.readyState===1){
+      ws.send(JSON.stringify({type:'match_leave'}));
+      if(SRV.roomCode)ws.send(JSON.stringify({type:'room_leave'}));
+    }
+  }catch(e){}
+  SRV.ws=null;SRV.connected=false;SRV.welcome=false;SRV.connecting=false;
+  SRV.waking=false;
+  if(SRV.reconnectT){clearTimeout(SRV.reconnectT);SRV.reconnectT=null;}
+  try{ws.close();}catch(e){}
+  refreshPresenceStatus();renderNetDiag();
 }
 function srvRoomCreated(m){
   SRV.createWanted=false;
@@ -17805,7 +17908,9 @@ function probeFriendsPresence(){
   (SAVE.friends||[]).forEach(function(f){
     var pres=MQ.presence[f.id];
     var st=presenceState(pres,f.id);
-    if((st==='on'||st==='busy')&&pres&&now-(pres.ts||0)<150000)return;
+    /* online expira em 30s: reconfirma por ping direto antes disso;
+       sem pong, o amigo cai pra offline no prazo */
+    if((st==='on'||st==='busy')&&pres&&now-(pres.ts||0)<10000)return;
     needPoll=true;
     if(sent>=4||!peerOn)return;
     if(MQ.pinging[f.id])return;
@@ -17813,6 +17918,7 @@ function probeFriendsPresence(){
     var last=_probeAt[f.id]||0;
     if(st==='off'&&now-last<45000)return;
     if(st==='unknown'&&now-last<30000)return;
+    if((st==='on'||st==='busy')&&now-last<12000)return;
     _probeAt[f.id]=now;sent++;
     pingFriend(f.id,function(){updateFriendDots();});
   });
@@ -17836,10 +17942,24 @@ setInterval(function(){
   else
     refreshPresenceStatus();
 },8000);
-/* voltar pro jogo (trocar de app, desbloquear a tela) religa a presença */
+/* escondeu o jogo (minimizou, trocou de app, bloqueou a tela,
+   fechou no APK/iPhone): avisa o servidor na hora e sai do online —
+   nada de continuar "online" na lista do amigo com o jogo fechado.
+   Voltar pro jogo religa a presença e entra de novo na sala. */
 document.addEventListener('visibilitychange',function(){
+  if(document.hidden){
+    if(SAVE.profileChosen){
+      ntBeacon(ntTopic('pres',myPlayerId()),
+        {t:'pres',fromId:myPlayerId(),nick:playerNick(),v:NET_VERSION,
+         avail:0,off:1,ts:Date.now()});
+      if(typeof srvAnnounceLeave==='function')srvAnnounceLeave();
+    }
+    return;
+  }
   if(!document.hidden){
+    NET.leaveAnnounced=false;
     startPresence();ntEnsure();ntPublishPresence(true);
+    if(typeof srvEnsure==='function')srvEnsure();
     ntPollOnce(true);updateFriendDots();
     /* voltou pro jogo: se o dono te removeu por timeout enquanto o
        app estava em segundo plano, o hello te coloca de volta */
@@ -19629,41 +19749,46 @@ function applyQuality(){
   }
   /* CELULAR: o nível baixo corta EFEITOS (sombra, partículas,
      distância de desenho, grama, brasas) — a resolução continua
-     nítida, nada de imagem borrada. Alto/ultra mantêm a beleza. */
+     nítida (1.5x a tela CSS), nada de imagem borrada. O automático
+     já nasce num ponto que celular médio aguenta (resolução 1.6,
+     sombra 1024) e o perfAutoTick sobe/desce pelo FPS real; antes
+     ele nascia em 2x + sombra 2048 e travava até se ajustar. */
   if(q==='baixa'){
-    renderer.setPixelRatio(Math.min(dpr,1.75));shadow(0);aniso(1);grass(false);
-    PERF.particle=.35;PERF.smoke=.4;PERF.animDist=95;PERF.detailDist=62;
-    PERF.houseDist=300;PERF.hudEvery=.22;PERF.embers=false;
+    renderer.setPixelRatio(Math.min(dpr,1.5));shadow(0);aniso(1);grass(false);
+    PERF.particle=.3;PERF.smoke=.35;PERF.animDist=85;PERF.detailDist=55;
+    PERF.houseDist=280;PERF.hudEvery=.24;PERF.embers=false;
   }else if(q==='media'){
-    renderer.setPixelRatio(Math.min(dpr,1.9));shadow(1024);aniso(4);grass(true);
-    PERF.particle=.6;PERF.smoke=.65;PERF.animDist=130;PERF.detailDist=88;
-    PERF.houseDist=380;PERF.hudEvery=.16;PERF.embers=true;
+    renderer.setPixelRatio(Math.min(dpr,1.6));shadow(1024);aniso(2);grass(true);
+    PERF.particle=.55;PERF.smoke=.6;PERF.animDist=120;PERF.detailDist=80;
+    PERF.houseDist=360;PERF.hudEvery=.18;PERF.embers=true;
   }else if(q==='ultra'){
-    renderer.setPixelRatio(Math.min(dpr,2.5));shadow(3072);aniso(16);grass(true);
+    renderer.setPixelRatio(Math.min(dpr,2.2));shadow(3072);aniso(8);grass(true);
     PERF.particle=1;PERF.smoke=1;PERF.animDist=185;PERF.detailDist=118;
     PERF.houseDist=470;PERF.hudEvery=.12;PERF.embers=true;
   }else if(q==='alta'){
-    renderer.setPixelRatio(Math.min(dpr,2.2));shadow(2048);aniso(8);grass(true);
-    PERF.particle=.9;PERF.smoke=.9;PERF.animDist=165;PERF.detailDist=108;
-    PERF.houseDist=440;PERF.hudEvery=.13;PERF.embers=true;
-  }else{ /* automática no celular: começa bonito e se ajusta
-            sozinha pelo FPS real (perfAutoTick), sem borrar */
-    renderer.setPixelRatio(Math.min(dpr,2));shadow(2048);aniso(8);grass(true);
-    PERF.particle=.85;PERF.smoke=.85;PERF.animDist=155;PERF.detailDist=100;
+    renderer.setPixelRatio(Math.min(dpr,1.9));shadow(2048);aniso(4);grass(true);
+    PERF.particle=.85;PERF.smoke=.85;PERF.animDist=150;PERF.detailDist=100;
     PERF.houseDist=420;PERF.hudEvery=.14;PERF.embers=true;
+  }else{ /* automática no celular: começa leve e bonito, ajusta
+            sozinha pelo FPS real (perfAutoTick), sem borrar */
+    renderer.setPixelRatio(Math.min(dpr,1.6));shadow(1024);aniso(4);grass(true);
+    PERF.particle=.7;PERF.smoke=.7;PERF.animDist=130;PERF.detailDist=85;
+    PERF.houseDist=380;PERF.hudEvery=.16;PERF.embers=true;
   }
   renderer.setSize(stageW,stageH);
 }
-/* automático mobile: mede o FPS de verdade e desce degraus de
-   efeito (sombra → grama/partículas → distância) antes de mexer
-   na resolução, que nunca cai abaixo de 1.4 (continua nítida).
-   Se sobrar fôlego, sobe de volta. PC nunca entra aqui. */
+/* automático mobile: mede o FPS de verdade (no lobby também, pra
+   já entrar na partida ajustado) e desce degraus de efeito
+   (sombra → grama/partículas → distância) antes de mexer na
+   resolução, que só cai no fim e nunca abaixo de 1.15 (o HUD é
+   DOM e continua nítido; o 3D em 1.25 ainda lê bem no celular).
+   Reage em ~2s por degrau; se sobrar fôlego, sobe de volta.
+   PC nunca entra aqui. */
 function perfAutoTick(dt){
   if(IS_PC||softwareGL||typeof SET==='undefined'||SET.quality!=='auto')return;
-  if(gameState==='menu')return;
-  PERF.frameEma=PERF.frameEma*.94+Math.min(dt*1000,80)*.06;
+  PERF.frameEma=PERF.frameEma*.9+Math.min(dt*1000,80)*.1;
   PERF.frameN++;
-  if(PERF.frameN<150)return;
+  if(PERF.frameN<90)return;
   PERF.frameN=0;
   var fps=1000/Math.max(1,PERF.frameEma);
   var dpr=window.devicePixelRatio||1;
@@ -19678,22 +19803,30 @@ function perfAutoTick(dt){
     PERF.grass=on;
     if(typeof grassMeshes!=='undefined')grassMeshes.forEach(function(g){g.visible=on;});
   }
+  /* cada degrau define TUDO, pra subir de volta sem resto do anterior */
   var tiers=[
-    function(){renderer.setPixelRatio(Math.min(dpr,2));setShadow(2048);setGrass(true);
-      PERF.particle=.85;PERF.smoke=.85;PERF.animDist=155;PERF.detailDist=100;
-      PERF.houseDist=420;PERF.embers=true;},
-    function(){setShadow(1024);PERF.particle=.65;PERF.smoke=.65;
-      PERF.animDist=135;PERF.detailDist=90;PERF.houseDist=390;},
-    function(){setShadow(0);setGrass(false);PERF.particle=.45;PERF.smoke=.5;
-      PERF.animDist=110;PERF.detailDist=72;PERF.houseDist=340;PERF.embers=false;},
-    function(){renderer.setPixelRatio(Math.max(1.4,Math.min(dpr,1.6)));
-      PERF.particle=.35;PERF.smoke=.4;PERF.animDist=95;PERF.detailDist=62;
-      PERF.houseDist=300;}
+    function(){renderer.setPixelRatio(Math.min(dpr,1.6));setShadow(1024);setGrass(true);
+      PERF.particle=.7;PERF.smoke=.7;PERF.animDist=130;PERF.detailDist=85;
+      PERF.houseDist=380;PERF.hudEvery=.16;PERF.embers=true;},
+    function(){renderer.setPixelRatio(Math.min(dpr,1.6));setShadow(512);setGrass(true);
+      PERF.particle=.55;PERF.smoke=.6;PERF.animDist=115;PERF.detailDist=75;
+      PERF.houseDist=350;PERF.hudEvery=.18;PERF.embers=true;},
+    function(){renderer.setPixelRatio(Math.min(dpr,1.5));setShadow(0);setGrass(false);
+      PERF.particle=.4;PERF.smoke=.45;PERF.animDist=100;PERF.detailDist=65;
+      PERF.houseDist=320;PERF.hudEvery=.2;PERF.embers=false;},
+    function(){renderer.setPixelRatio(Math.max(1.3,Math.min(dpr,1.4)));
+      setShadow(0);setGrass(false);
+      PERF.particle=.3;PERF.smoke=.35;PERF.animDist=88;PERF.detailDist=56;
+      PERF.houseDist=290;PERF.hudEvery=.23;PERF.embers=false;},
+    function(){renderer.setPixelRatio(Math.max(1.15,Math.min(dpr,1.25)));
+      setShadow(0);setGrass(false);
+      PERF.particle=.22;PERF.smoke=.3;PERF.animDist=76;PERF.detailDist=48;
+      PERF.houseDist=260;PERF.hudEvery=.26;PERF.embers=false;}
   ];
-  if(fps<42&&PERF.autoTier<tiers.length-1){
+  if(fps<45&&PERF.autoTier<tiers.length-1){
     PERF.autoTier++;tiers[PERF.autoTier]();
     renderer.setSize(stageW,stageH);
-  }else if(fps>57&&PERF.autoTier>0){
+  }else if(fps>58&&PERF.autoTier>0){
     PERF.autoTier--;tiers[PERF.autoTier]();
     renderer.setSize(stageW,stageH);
   }
