@@ -7,7 +7,9 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
-const MAX_ROOM = parseInt(process.env.MAX_ROOM_PLAYERS || '10', 10); // expandir depois: 20–30
+const MAX_ROOM = parseInt(process.env.MAX_ROOM_PLAYERS || '30', 10); // sala privada: 30 reais + 50 bots
+const QUEUE_MIN = parseInt(process.env.QUEUE_MIN_PLAYERS || '4', 10); // pública forma com 4+ reais
+const QUEUE_WAIT_MS = parseInt(process.env.QUEUE_WAIT_MS || '45000', 10);
 const TEAM_SIZE = parseInt(process.env.TEAM_SIZE || '5', 10);
 const HEARTBEAT_MS = 30000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -32,6 +34,8 @@ function createApp() {
   const nickIndex = new Map(); // nick lowercase -> profileId
   // code -> { code, hostId, map, mode, members: Map<profileId,{nick,skin,team}>, startedAt, seed }
   const rooms = new Map();
+  const queue = []; // fila pública: profileIds esperando aleatórios
+  let queueTimer = null;
 
   const send = (ws, obj) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); };
   const sendTo = (id, obj) => { const p = players.get(id); if (p) send(p.ws, obj); };
@@ -86,6 +90,24 @@ function createApp() {
     if (p) broadcastPresence(id);
   }
 
+  function queueStatus() {
+    const payload = { type: 'queue_status', waiting: queue.length, max: MAX_ROOM };
+    for (const id of queue) sendTo(id, payload);
+  }
+  function formPublicMatch() {
+    clearTimeout(queueTimer); queueTimer = null;
+    const ids = queue.splice(0, MAX_ROOM).filter(id => players.has(id));
+    if (!ids.length) return;
+    const code = newCode();
+    const room = { code, hostId: ids[0], map: 'ilha', mode: 'publico',
+      members: new Map(), startedAt: null, seed: null };
+    ids.forEach((id, i) => { const pl = players.get(id); pl.roomCode = code;
+      room.members.set(id, { nick: pl.nick, skin: pl.skin, team: i < TEAM_SIZE ? 'A' : 'B' }); });
+    rooms.set(code, room);
+    for (const id of ids) sendTo(id, { type: 'match_found', code, players: roster(room), count: ids.length, max: MAX_ROOM });
+    broadcastRoom(room);
+    queueStatus();
+  }
   function handle(ws, me, msg) {
     const type = msg.type;
     if (type === 'hello') {
@@ -174,6 +196,22 @@ function createApp() {
         return broadcastRoom(room);
       }
       case 'room_leave': return leaveRoom(me.id, 'saiu da sala');
+      case 'queue_join': { // partida pública: espera aleatórios
+        if (msg.map) p.queueMap = msg.map;
+        if (!queue.includes(me.id)) queue.push(me.id);
+        send(ws, { type: 'queue_status', waiting: queue.length, max: MAX_ROOM });
+        queueStatus();
+        if (queue.length >= MAX_ROOM) formPublicMatch();
+        else if (queue.length >= QUEUE_MIN && !queueTimer)
+          queueTimer = setTimeout(formPublicMatch, QUEUE_WAIT_MS);
+        return;
+      }
+      case 'queue_leave': {
+        const i = queue.indexOf(me.id); if (i >= 0) queue.splice(i, 1);
+        if (queue.length < QUEUE_MIN && queueTimer) { clearTimeout(queueTimer); queueTimer = null; }
+        queueStatus();
+        return send(ws, { type: 'queue_left' });
+      }
       case 'match_start': { // só o dono; servidor fixa o relógio pra todos
         const room = rooms.get(p.roomCode);
         if (!room || room.hostId !== me.id) return send(ws, { type: 'error', error: 'só o dono começa' });
@@ -223,7 +261,7 @@ function createApp() {
     if (url.pathname === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
     if (url.pathname === '/api/status') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ online: players.size, rooms: rooms.size, maxRoom: MAX_ROOM }));
+      return res.end(JSON.stringify({ online: players.size, rooms: rooms.size, maxRoom: MAX_ROOM, queue: queue.length }));
     }
     // estático de public/ (link direto ?sala=CODIGO cai no index)
     let file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
@@ -257,6 +295,7 @@ function createApp() {
       if (!me.id) return;
       const p = players.get(me.id);
       if (p && p.ws === ws) { // desconectou de verdade: sem fantasma
+        const qi = queue.indexOf(me.id); if (qi >= 0) { queue.splice(qi, 1); queueStatus(); }
         leaveRoom(me.id, 'desconectou');
         players.delete(me.id);
         if (nickIndex.get(p.nick.toLowerCase()) === me.id) nickIndex.delete(p.nick.toLowerCase());

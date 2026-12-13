@@ -122,8 +122,8 @@ body.playing #btnMap{display:block}
 #shopSearch{flex:1;min-width:140px;min-height:42px;border-radius:8px;border:2px solid rgba(255,255,255,.4);background:rgba(8,18,26,.85);color:#fff;padding:8px 12px;font-family:inherit;font-weight:700;font-size:14px}
 #shopRarity{min-height:42px;border-radius:8px;border:2px solid rgba(255,255,255,.4);background:#0c1a26;color:#fff;padding:8px;font-family:inherit;font-weight:800}
 #shopMsg{width:100%;max-width:1060px;min-height:20px;font-weight:900;color:#ffd98a;font-size:13.5px;margin-bottom:6px;text-align:left}
-.cardGrid{width:100%;max-width:1060px;flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;padding:2px 2px 14px;align-content:start;-webkit-overflow-scrolling:touch}
-.skinCard{background:rgba(10,24,36,.92);border:2px solid rgba(255,255,255,.22);border-radius:12px;padding:8px;text-align:left;position:relative}
+.cardGrid{width:100%;max-width:1060px;flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;padding:2px 2px 14px;align-content:start;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin}
+.skinCard{background:rgba(10,24,36,.92);border:2px solid rgba(255,255,255,.22);border-radius:12px;padding:8px;text-align:left;position:relative;content-visibility:auto;contain-intrinsic-size:auto 216px}
 .skinCard canvas{width:100%;height:104px;border-radius:8px;display:block;background:#122636}
 .skinCard .nm{font-weight:900;font-size:13.5px;margin:7px 0 2px;line-height:1.2;min-height:32px}
 .skinCard .rr{font-weight:900;font-size:11px;letter-spacing:.08em}
@@ -174,6 +174,28 @@ body.playing #btnMap{display:block}
 .lobbyPlayer .dot{width:11px;height:11px;border-radius:50%;background:#37e05a;box-shadow:0 0 9px #37e05a}
 .lobbyPlayer small{margin-left:auto;color:#cfe6f2;font-weight:800}
 #lobbyStatus{font-weight:900;color:#ffd98a;font-size:14px;line-height:1.5;min-height:42px}
+/* seleção de equipe estilo CS: Equipe 1..6 (5 vagas) + SOLO */
+#teamPick{margin:12px 0 4px}
+#teamPick h4{margin:0 0 4px;font-size:14px;letter-spacing:.06em;color:#ffb02e}
+#teamPick .teamHint{margin:0 0 10px;font-size:12.5px;line-height:1.5;color:#cfe6f2;font-weight:700}
+.teamGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media (max-width:520px){.teamGrid{grid-template-columns:1fr}}
+.teamCard{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.2);border-radius:11px;padding:10px 12px}
+.teamCard.mine{border-color:#37e05a;background:rgba(55,224,90,.12);box-shadow:0 0 0 1px #37e05a inset}
+.teamCard.full{opacity:.62}
+.teamCard.soloCard{grid-column:1/-1;border-color:rgba(255,176,46,.55)}
+.teamCard.soloCard.mine{border-color:#ffb02e;background:rgba(255,176,46,.14);box-shadow:0 0 0 1px #ffb02e inset}
+.teamHead{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14.5px;color:#fff}
+.teamHead .vagas{margin-left:auto;font-size:12px;color:#bfe9ff;font-weight:800;white-space:nowrap}
+.teamMembers{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0;min-height:24px}
+.teamMember{background:rgba(5,15,25,.75);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:3px 10px;font-size:12.5px;font-weight:800;color:#eaf6ff}
+.teamMember.me{border-color:#37e05a;color:#a6f04c}
+.teamEmpty{font-size:12.5px;font-weight:700;color:#8fb6c9;padding:3px 2px}
+.teamBtn{width:100%;min-height:42px;border-radius:9px;border:1.5px solid rgba(122,224,255,.7);background:linear-gradient(180deg,#1a6a9a,#0f4a6e);color:#fff;font-family:inherit;font-weight:900;font-size:13.5px;letter-spacing:.04em;cursor:pointer}
+.teamBtn:hover:not(:disabled){background:linear-gradient(180deg,#2284bc,#145a86)}
+.teamBtn:disabled{cursor:default;opacity:.75;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#cfe6f2}
+.teamCard.mine .teamBtn:disabled{background:rgba(55,224,90,.25);border-color:#37e05a;color:#c9ffd6;opacity:1}
+.teamCard.soloCard.mine .teamBtn:disabled{background:rgba(255,176,46,.25);border-color:#ffb02e;color:#ffe2b0}
 #spectateBar{position:fixed;z-index:14;left:50%;bottom:calc(18px + var(--padB));transform:translateX(-50%);display:none;align-items:center;gap:10px;background:rgba(8,18,26,.86);border:1.5px solid rgba(255,190,90,.75);border-radius:13px;padding:10px 14px;max-width:94cqw}
 body.spectating #spectateBar{display:flex}
 body.spectating #controls{display:none!important}
@@ -218,7 +240,15 @@ body.spectating #btnMatchInv{display:none!important}
 .lobbyLabel{font-weight:900;letter-spacing:.18em;font-size:11.5px;color:#bfe9ff;text-shadow:0 1px 5px #000;margin:2px 0 7px}
 @media (max-width:760px){.lobbyPanel{width:64cqw;padding:10px 12px}#showcaseTag{left:3cqw}}
 /* inventário + emotes */
-.invGrid{width:100%;max-width:920px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;overflow-y:auto;padding-bottom:16px}
+.invGrid{width:100%;max-width:1060px;display:block;overflow-y:auto;padding-bottom:16px;overscroll-behavior:contain;scrollbar-width:thin}
+.invSection{margin-bottom:18px;text-align:left}
+.invSection>h3{margin:0 0 3px;color:#ffb02e;font-size:16px;letter-spacing:.06em}
+.invSection>.invHint{margin:0 0 9px;color:#cfe6f2;font-size:12.5px;font-weight:700;line-height:1.45}
+.invCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.invEmpty{background:rgba(10,24,36,.92);border:1.5px dashed rgba(255,190,90,.5);border-radius:12px;padding:14px;color:#eaf6ff;font-weight:700;font-size:13.5px;line-height:1.5}
+.invEmpty .buy{width:auto;padding:0 18px;margin-top:9px;min-height:40px;border:none;border-radius:8px;background:linear-gradient(180deg,#ffb02e,#f2760a);color:#241100;font-weight:900;font-family:inherit;font-size:13px;cursor:pointer;display:block}
+.emoteSlotBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+.emoteSlotBtns .buy{margin-top:0;min-height:36px;font-size:12px}
 .invCard{background:rgba(10,24,36,.92);border:1.5px solid rgba(255,190,90,.5);border-radius:12px;padding:14px;text-align:left}
 .invCard h3{margin:0 0 6px;color:#ffb02e;font-size:14px;letter-spacing:.08em}
 .invCard .cur{font-weight:900;font-size:16px;color:#fff;line-height:1.35}
@@ -240,6 +270,7 @@ h1 em{font-style:normal;color:#ffb02e}
 .sub{margin:10px 0 4px;font-weight:800;letter-spacing:.22em;font-size:clamp(11px,2.6cqw,15px);color:#dff4ff;text-shadow:0 1px 6px #000}
 .desc{max-width:560px;font-size:14px;line-height:1.5;color:#eaf6ff;text-shadow:0 1px 5px #000;margin:8px 0 16px}
 #stormTint{inset:0;background:radial-gradient(transparent 34%,rgba(196,118,44,.62) 82%,rgba(140,78,30,.85));opacity:0}
+#rtVignette{inset:0;background:radial-gradient(transparent 58%,rgba(4,10,18,.34) 100%);opacity:0;transition:opacity .6s}
 .mapRow{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;justify-content:center}
 .mapBtn{min-height:58px;padding:9px 22px;border-radius:10px;border:2px solid rgba(255,255,255,.45);background:rgba(8,18,26,.72);color:#fff;font-weight:900;font-family:inherit;font-size:16px;letter-spacing:.04em;cursor:pointer;line-height:1.25}
 .mapBtn small{display:block;font-size:11px;font-weight:700;color:#cfe6f2;letter-spacing:.02em}
@@ -699,6 +730,7 @@ html.needs-profile #profileCreate{display:flex}
 <div class="hud" id="vignette"></div>
 <div class="hud" id="zoneTint"></div>
 <div class="hud" id="stormTint"></div>
+<div class="hud" id="rtVignette"></div>
 <div class="hud" id="minimapWrap"><canvas id="minimap" width="236" height="236"></canvas></div>
 <div class="hud" id="topbar">
   <div class="pill">VIVOS <b id="aliveCount">80</b></div>
@@ -924,7 +956,6 @@ html.needs-profile #profileCreate{display:flex}
       <option value="epica">Épica</option>
       <option value="lendaria">Lendária</option>
       <option value="mitica">Mítica</option>
-      <option value="owned">Minhas skins</option>
     </select>
   </div>
   <div id="shopMsg"></div>
@@ -960,6 +991,7 @@ html.needs-profile #profileCreate{display:flex}
     <div class="setRow"><label>Qualidade gráfica<small>texturas, sombras e resolução</small></label>
       <select id="setQuality">
         <option value="auto">Automática</option>
+        <option value="rt">Ultra RT — PC (reflexos e luz avançados)</option>
         <option value="ultra">Ultra (texturas máximas)</option>
         <option value="alta">Alto</option>
         <option value="media">Médio</option>
@@ -1030,7 +1062,7 @@ html.needs-profile #profileCreate{display:flex}
     </div>
     <div class="lobbyCard" id="lobbyCreateCard">
       <h3>🔒 SALA PRIVADA</h3>
-      <p><b>CRIAR SALA</b> gera um <b>código curto</b>: copia o <b>link direto da sala</b> e manda pro amigo — ele abre o link e já cai na sua plataforma, sem precisar de notificação. Também dá pra ele colar só o código em ENTRAR NA SALA. Até <b>30 jogadores reais</b> + bots completando até 80 (sala cheia: 30 reais + 50 bots). O dono começa quando quiser, mesmo com só 3 amigos.</p>
+      <p><b>CRIAR SALA</b> gera um <b>código curto</b>: copia o <b>link direto da sala</b> e manda pro amigo — ele abre o link e já cai na sua sala, sem precisar de notificação. Também dá pra ele colar só o código em ENTRAR NA SALA. Até <b>30 jogadores reais</b> + bots completando até 80 (sala cheia: 30 reais + 50 bots). Na sala, cada um <b>escolhe a equipe</b> (Equipe 1 a 6, 5 vagas cada, estilo CS) ou joga <b>SOLO</b> sem time — no lobby só aparecem as 5 plataformas do seu time. O dono começa quando quiser, mesmo com só 3 amigos.</p>
       <div class="friendBtnRow">
         <button class="bigBtn" id="btnCreateRandom">CRIAR SALA</button>
         <button class="closeBtn" id="btnCreateRoom">SALA NO MEU ID</button>
@@ -1048,6 +1080,7 @@ html.needs-profile #profileCreate{display:flex}
       <h3>SALA <span id="roomCode">------</span></h3>
       <p id="lobbyMapInfo">Mapa: Island of Chaos</p>
       <div id="roomCount"></div>
+      <div id="teamPick"></div>
       <div id="lobbyPlayers"></div>
       <div id="lobbyStatus">Conectando...</div>
       <div class="netDiag">📡 Diagnóstico do canal: ligando...</div>
@@ -2195,8 +2228,9 @@ if(IS_PC){isTouch=false;document.body.classList.add('pc-mode');}
    animDist/detailDist/houseDist = distâncias de desenho e animação,
    hudEvery = intervalo do HUD/minimapa, embers = brasas da safe. */
 var PERF={particle:1,smoke:1,animDist:185,detailDist:118,houseDist:470,
-  hudEvery:.12,embers:true,grass:true,wind:1,sun:1,fogFar:1,
+  hudEvery:.12,embers:true,grass:true,wind:1,sun:1,fogFar:1,rt:false,
   autoTier:0,frameEma:16,frameN:0,autoAt:0};
+var groundMatRef=null,iceMatRef=null;
 /* na sala online, as contagens de geração são as mesmas em todo aparelho */
 var GEN_TOUCH=SEEDED_WORLD?true:isTouch;
 /* celular sem MSAA: o antialias de tela cheia é um dos custos mais
@@ -3126,9 +3160,10 @@ TEX.gunMetal=canvasTex(256,256,function(ctx,w,h){
   for(var x=0;x<w;x+=18){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x,0,5,h);}
 },2,1);
 /* tecido do velame: painéis alternados, costuras, faixas de reforço */
-function parachuteTex(colA,colB){
+function parachuteTex(colA,colB,skin){
   var t=canvasTex(1024,512,function(ctx,w,h){
-    var panels=14,pw=w/panels;
+    /* nº de painéis varia por skin: velame próprio, não o mesmo molde */
+    var panels=skin?[12,14,16,18][Math.abs(skin.seed)%4]:14,pw=w/panels;
     for(var i=0;i<panels;i++){
       ctx.fillStyle=i%2?colB:colA;
       ctx.fillRect(i*pw,0,pw+1,h);
@@ -3160,6 +3195,12 @@ function parachuteTex(colA,colB){
     ctx.fillStyle='rgba(60,32,12,.72)';ctx.fillRect(0,h-30,w,30);
     ctx.fillStyle='rgba(255,246,230,.7)';
     for(var x2=4;x2<w;x2+=18)ctx.fillRect(x2,h-38,9,3.4);
+    /* estampa + brasão da skin por cima dos painéis */
+    if(skin){
+      ctx.save();ctx.globalAlpha=.34;
+      drawPattern(ctx,w,h,skin.pattern,skin.shirt,skin.accent,skin.seed);
+      ctx.restore();
+    }
   });
   return t;
 }
@@ -3667,6 +3708,58 @@ function drawPattern(ctx,w,h,pattern,baseHex,accentHex,seed){
     ctx.globalAlpha=1;
     ctx.fillStyle=accent;ctx.globalAlpha=.8;ctx.fillRect(0,h*.46,w,7);ctx.globalAlpha=1;
   }
+  /* brasão próprio da skin (pela semente): estrela, raio, losango,
+     anel, triângulo, cruz, lua ou caveirinha — detalhe que separa
+     uma skin da outra mesmo com estampa parecida */
+  (function emblem(){
+    var kind=Math.abs(seed||7)%8;
+    var ex=w*(.28+((Math.abs(seed||7)*13)%45)/100);
+    var ey=h*(.3+((Math.abs(seed||7)*29)%40)/100);
+    var er=Math.min(w,h)*.13;
+    ctx.save();
+    ctx.globalAlpha=.88;ctx.fillStyle=accent;ctx.strokeStyle=accent;
+    ctx.lineWidth=Math.max(3,er*.22);ctx.lineJoin='round';
+    ctx.beginPath();
+    if(kind===0){ /* estrela */
+      for(var k=0;k<10;k++){
+        var a=-Math.PI/2+k*Math.PI/5,rr=k%2?er*.45:er;
+        var px=ex+Math.cos(a)*rr,py=ey+Math.sin(a)*rr;
+        if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+      }
+      ctx.closePath();ctx.fill();
+    }else if(kind===1){ /* raio */
+      ctx.moveTo(ex+er*.25,ey-er);ctx.lineTo(ex-er*.55,ey+er*.15);
+      ctx.lineTo(ex-er*.05,ey+er*.15);ctx.lineTo(ex-er*.3,ey+er);
+      ctx.lineTo(ex+er*.6,ey-er*.18);ctx.lineTo(ex+er*.05,ey-er*.18);
+      ctx.closePath();ctx.fill();
+    }else if(kind===2){ /* losango */
+      ctx.moveTo(ex,ey-er);ctx.lineTo(ex+er*.7,ey);ctx.lineTo(ex,ey+er);
+      ctx.lineTo(ex-er*.7,ey);ctx.closePath();ctx.fill();
+      ctx.globalAlpha=.5;ctx.fillStyle='#ffffff';
+      ctx.beginPath();ctx.arc(ex,ey,er*.22,0,7);ctx.fill();
+    }else if(kind===3){ /* anel */
+      ctx.arc(ex,ey,er*.78,0,7);ctx.stroke();
+      ctx.beginPath();ctx.arc(ex,ey,er*.3,0,7);ctx.fill();
+    }else if(kind===4){ /* triângulo */
+      ctx.moveTo(ex,ey-er);ctx.lineTo(ex+er*.9,ey+er*.75);
+      ctx.lineTo(ex-er*.9,ey+er*.75);ctx.closePath();ctx.fill();
+    }else if(kind===5){ /* cruz */
+      ctx.fillRect(ex-er*.28,ey-er,er*.56,er*2);
+      ctx.fillRect(ex-er,ey-er*.28,er*2,er*.56);
+    }else if(kind===6){ /* lua crescente */
+      ctx.arc(ex,ey,er*.85,Math.PI*.35,Math.PI*1.65);
+      ctx.quadraticCurveTo(ex+er*.15,ey,ex+Math.cos(Math.PI*.35)*er*.85,
+        ey+Math.sin(Math.PI*.35)*er*.85);
+      ctx.closePath();ctx.fill();
+    }else{ /* caveirinha */
+      ctx.beginPath();ctx.ellipse(ex,ey-er*.1,er*.72,er*.66,0,0,7);ctx.fill();
+      ctx.fillRect(ex-er*.42,ey+er*.42,er*.84,er*.5);
+      ctx.globalAlpha=.9;ctx.fillStyle='#14100c';
+      ctx.beginPath();ctx.arc(ex-er*.3,ey-er*.08,er*.2,0,7);ctx.fill();
+      ctx.beginPath();ctx.arc(ex+er*.3,ey-er*.08,er*.2,0,7);ctx.fill();
+    }
+    ctx.restore();
+  })();
   /* trama de tecido por cima de tudo */
   ctx.globalAlpha=.07;ctx.fillStyle='#000000';
   for(y=0;y<h;y+=3)ctx.fillRect(0,y,w,1);
@@ -3723,15 +3816,67 @@ var GUN_EFFECTS={
 var SKINS=[],SKIN_BY_ID={};
 (function buildSkinCatalog(){
   var rnd=seededRand(20261212);
+  /* cor própria por skin: matiz ancorada no tema do nome + variação
+     áurea pelo índice, saturação pela raridade e acento complementar
+     — nenhuma skin repete a cor da outra (antes eram 30 paletas
+     recicladas pra 2.387 skins, por isso parecia tudo igual) */
+  function hslHex(h,s,l){
+    h=((h%360)+360)%360;s=clamp(s,0,100)/100;l=clamp(l,0,100)/100;
+    var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+    var r=0,g=0,b=0;
+    if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}
+    else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
+    return (Math.round((r+m)*255)<<16)|(Math.round((g+m)*255)<<8)|
+      Math.round((b+m)*255);
+  }
+  var THEME_HUE={'Fúria':8,'Sombra':262,'Tempestade':212,'Relâmpago':48,
+    'Vulcão':16,'Geleira':196,'Nebulosa':276,'Predador':122,'Caçador':92,
+    'Espectro':190,'Titã':232,'Lobo':222,'Falcão':202,'Dragão':350,
+    'Viper':132,'Trovão':46,'Eclipse':266,'Aurora':162,'Abismo':242,
+    'Ciclone':186,'Meteoro':26,'Fantasma':176,'Guerreiro':20,
+    'Sentinela':206,'Rei':44,'Rainha':322,'Lenda':40,'Caos':302,
+    'Vazio':256,'Solar':42};
+  var TYPE_HUE_OFF={char:0,gun:47,chute:93,trail:141,plane:197};
+  var RAR_SAT={comum:44,incomum:54,rara:64,epica:72,lendaria:80,mitica:88};
+  function uniquePalette(type,idx,rarity,name,usedHex){
+    var anchor=null;
+    Object.keys(THEME_HUE).forEach(function(k){
+      if(anchor===null&&name.indexOf(k)>=0)anchor=THEME_HUE[k];
+    });
+    if(anchor===null)anchor=(TYPE_HUE_OFF[type]||0)+idx*137.508;
+    var hue=anchor+(((idx*137.508+ (TYPE_HUE_OFF[type]||0))%110)-55);
+    var sat=RAR_SAT[rarity]+((idx*29)%15)-7;
+    var light=36+((idx*17)%17);
+    var accentOff=[150,180,210,120,90,240][idx%6];
+    var shirt=hslHex(hue,sat,light),guard=0;
+    while(usedHex[shirt]&&guard++<60){
+      hue+=11;light=32+((light-32+5)%24);
+      shirt=hslHex(hue,sat,light);
+    }
+    usedHex[shirt]=1;
+    return {
+      shirt:shirt,
+      pants:hslHex(hue+18,Math.max(18,sat-22),17+((idx*13)%10)),
+      accent:hslHex(hue+accentOff,88,58+((idx*7)%10))
+    };
+  }
   function makeSkins(type,counts){
-    var usedNames={},idx=0;
+    var usedNames={},usedHex={},idx=0;
     Object.keys(counts).forEach(function(rarity){
       for(var i=0;i<counts[rarity];i++,idx++){
         var pal=SKIN_PALETTES[Math.floor(rnd()*SKIN_PALETTES.length)];
         var pattern=SKIN_PATTERNS[Math.floor(rnd()*SKIN_PATTERNS.length)];
-        var name=SKIN_THEMES[Math.floor(rnd()*SKIN_THEMES.length)]+' '+
+        var themeWord=SKIN_THEMES[Math.floor(rnd()*SKIN_THEMES.length)];
+        var name=themeWord+' '+
                  SKIN_SUFFIX[Math.floor(rnd()*SKIN_SUFFIX.length)];
-        if(usedNames[name])name=name+' '+(idx+2);
+        /* nome repetido ganha outro sobrenome/epíteto, sem número */
+        var nameGuard=0;
+        while(usedNames[name]&&nameGuard++<40){
+          name=themeWord+' '+SKIN_SUFFIX[(idx*7+nameGuard*3)%SKIN_SUFFIX.length]+
+            (nameGuard>12?' '+['do Amanhecer','da Meia-Noite','do Horizonte',
+              'da Tempestade','do Abismo','da Aurora','do Eclipse',
+              'da Fronteira'][(idx+nameGuard)%8]:'');
+        }
         usedNames[name]=1;
         var pr=RARITIES[rarity].price;
         var price=Math.round((pr[0]+rnd()*(pr[1]-pr[0]))/10)*10;
@@ -3744,9 +3889,20 @@ var SKINS=[],SKIN_BY_ID={};
             rarity==='rara'?['fogo','gelo','toxico','estrelas'][Math.floor(rnd()*4)]:
             rarity==='epica'?['eletrico','galaxia','arcoiris','fogo'][Math.floor(rnd()*4)]:
             rarity==='lendaria'?['arcoiris','ouro','galaxia','eletrico'][Math.floor(rnd()*4)]:'prisma';
-        }else if(type==='chute'||type==='plane'){
-          effect=rarity==='epica'?'brilho':
-            (rarity==='lendaria'||rarity==='mitica')?'aura':'nenhum';
+        }else if(type==='plane'){
+          /* avião rara pra cima solta efeito próprio na partida:
+             brilho/aura, rastro nas asas, fogo, gelo, elétrico... */
+          if(rarity==='rara')effect=['brilho','aura'][idx%2];
+          else if(rarity==='epica')
+            effect=['aura','rastro','fogo','gelo'][idx%4];
+          else if(rarity==='lendaria')
+            effect=['rastro','eletrico','galaxia','ouro'][idx%4];
+          else if(rarity==='mitica')effect='prisma';
+        }else if(type==='chute'){
+          if(rarity==='rara')effect='brilho';
+          else if(rarity==='epica')effect=['aura','brilho'][idx%2];
+          else if(rarity==='lendaria')effect='aura';
+          else if(rarity==='mitica')effect='prisma';
         }else if(type==='gun'){
           if(rarity==='incomum')effect='brilho';
           else if(rarity==='rara')effect=['brilho','fogo','gelo','toxico'][Math.floor(rnd()*4)];
@@ -3775,12 +3931,14 @@ var SKINS=[],SKIN_BY_ID={};
           if(rarity==='lendaria')effect=['aura','fogo','gelo','particulas'][Math.floor(rnd()*4)];
           if(rarity==='mitica')effect=['aura','fogo','galaxia','prisma'][Math.floor(rnd()*4)];
         }
+        var upal=uniquePalette(type,idx,rarity,name,usedHex);
         var skin={
           id:type+'-'+idx,type:type,name:name,rarity:rarity,price:price,bodyTheme:bodyTheme,
           cape:(type==='char'&&(rarity==='epica'||rarity==='lendaria'||rarity==='mitica'||
             (rarity==='rara'&&rnd()<.45)))?pick(['medieval','sombria','fogo','galaxia','gelo','real','rasgada']):null,
-          pattern:pattern,shirt:pal[0],pants:pal[1],accent:pal[2],
-          helmet:pal[2],effect:effect,seed:1000+idx*17+(type==='gun'?500000:0)
+          pattern:pattern,shirt:upal.shirt,pants:upal.pants,accent:upal.accent,
+          helmet:upal.accent,effect:effect,detail:idx%8,
+          seed:1000+idx*17+(type==='gun'?500000:0)
         };
         SKINS.push(skin);SKIN_BY_ID[skin.id]=skin;
       }
@@ -4323,6 +4481,7 @@ function groundY(x,z,fromY){
     shader.fragmentShader=head+'\n'+shader.fragmentShader.replace('#include <map_fragment>',splat);
   };
   groundMat.customProgramCacheKey=function(){return 'groundSplat';};
+  groundMatRef=groundMat;
   var ground=new THREE.Mesh(geo,groundMat);
   ground.receiveShadow=true;scene.add(ground);
 })();
@@ -4336,7 +4495,8 @@ var waterUniforms={
   uSkyRef:{value:new THREE.Color(0xfa9e57)},
   uSpecCol:{value:new THREE.Color(0xffc773)},
   uFogCol:{value:new THREE.Color(0xf2b183)},
-  uSpecAmt:{value:1.35}
+  uSpecAmt:{value:1.35},
+  uRT:{value:0}
 };
 var water=new THREE.Mesh(new THREE.PlaneGeometry(2700,2700,96,96),
   new THREE.ShaderMaterial({uniforms:waterUniforms,transparent:true,depthWrite:false,
@@ -4361,7 +4521,7 @@ var water=new THREE.Mesh(new THREE.PlaneGeometry(2700,2700,96,96),
   fragmentShader:[
     'uniform float uTime;uniform vec3 uCamPos;uniform vec3 uSunDir;',
     'uniform vec3 uDeep;uniform vec3 uShallow;uniform vec3 uSkyRef;',
-    'uniform vec3 uSpecCol;uniform vec3 uFogCol;uniform float uSpecAmt;',
+    'uniform vec3 uSpecCol;uniform vec3 uFogCol;uniform float uSpecAmt;uniform float uRT;',
     'varying vec3 vWorld;varying float vCrest;',
     'void main(){',
     ' float d=length(vWorld.xz);',
@@ -4373,9 +4533,10 @@ var water=new THREE.Mesh(new THREE.PlaneGeometry(2700,2700,96,96),
     ' n=normalize(n);',
     ' vec3 viewDir=normalize(uCamPos-vWorld);',
     ' float fres=pow(1.0-max(dot(n,viewDir),0.0),3.0);',
-    ' col=mix(col,uSkyRef,fres*0.32);',
+    ' col=mix(col,uSkyRef,fres*(0.32+0.38*uRT));',
     ' vec3 hv=normalize(viewDir+uSunDir);',
-    ' float spec=pow(max(dot(n,hv),0.0),110.0);',
+    ' float spec=pow(max(dot(n,hv),0.0),110.0+190.0*uRT);',
+    ' spec+=pow(max(dot(n,hv),0.0),24.0)*0.18*uRT;',
     ' col+=uSpecCol*spec*uSpecAmt;',
     ' float lap=sin(d*0.5+uTime*1.9+sin(atan(vWorld.z,vWorld.x)*7.0)*1.6);',
     ' float foamBand=smoothstep(754.0,738.0,d)*smoothstep(718.0,732.0,d);',
@@ -4389,8 +4550,9 @@ var water=new THREE.Mesh(new THREE.PlaneGeometry(2700,2700,96,96),
 water.rotation.x=-Math.PI/2;water.position.y=.15;water.renderOrder=2;scene.add(water);
 /* lago congelado do Pico Nevado: gelo rachado e brilhante pra andar em cima */
 if(!IS_DESERT){
-  var ice=new THREE.Mesh(new THREE.CircleGeometry(FROZEN_LAKE.r,44),
-    new THREE.MeshStandardMaterial({map:TEX.ice,roughness:.22,metalness:.08}));
+  iceMatRef=new THREE.MeshStandardMaterial({map:TEX.ice,roughness:.16,
+    metalness:.22,envMapIntensity:1.3});
+  var ice=new THREE.Mesh(new THREE.CircleGeometry(FROZEN_LAKE.r,44),iceMatRef);
   ice.rotation.x=-Math.PI/2;
   ice.position.set(FROZEN_LAKE.x,FROZEN_LAKE.h+.32,FROZEN_LAKE.z);
   ice.receiveShadow=true;scene.add(ice);
@@ -5496,7 +5658,7 @@ var treePositions=[];
   var pineCoreItems=[],pineTopItems=[],leafCoreItems=[];
   pines.forEach(function(s2){
     e.set(0,s2.rot,0);q.setFromEuler(e);
-    var snowy=s2.snow>.45;
+    var snowy=s2.snow>.3;
     tint.setHSL(.34,.32,snowy?.34:.15+Math.random()*.07);
     pineCoreItems.push({m:new THREE.Matrix4().compose(
       v.set(s2.x,s2.h+6.0*s2.s,s2.z),q.clone(),sc.set(s2.s*.36,s2.s*.94,s2.s*.36)).clone(),
@@ -5566,7 +5728,7 @@ var treePositions=[];
           new THREE.Vector3(cw,cw*rand(.78,.98),cw*.95));
         var col=new THREE.Color().setRGB(rand(.72,.95),rand(.82,1),rand(.6,.85));
         col.multiplyScalar(shadeF*(dir.y<-.3?.78:(dir.y>.45?1:.94)));
-        var bucket=s2.snow>.45?2:(ci%2);
+        var bucket=s2.snow>.3?2:(ci%2);
         leafCards[bucket].push({m:cm,c:col,x:px,z:pz});
       }
     });
@@ -5578,16 +5740,25 @@ var treePositions=[];
      no pico, os mesmos galhos cobertos de neve */
   var tiers=GEN_SOFT?4:(GEN_TOUCH?8:9);
   var perTier=GEN_SOFT?5:(GEN_TOUCH?10:11);
-  var pineCards=[],snowPineCards=[];
+  var pineCards=[],snowPineCards=[],snowCapItems=[];
   var xAx=new THREE.Vector3(),yAx=new THREE.Vector3(),zAx=new THREE.Vector3(),
       basis=new THREE.Matrix4();
   pines.forEach(function(s2){
-    var s=s2.s,snowy=s2.snow>.45;
+    var s=s2.s,snowy=s2.snow>.3;
     var target=snowy?snowPineCards:pineCards;
     for(var ti=0;ti<tiers;ti++){
       var t=tiers===1?0:ti/(tiers-1);
       var ty=s2.h+(3.55+t*5.5)*s;
       var branchLen=lerp(2.95,1.3,t)*s,cardH=lerp(1.5,.88,t)*s;
+      /* neve pousada em cima de cada andar de galhos */
+      if(snowy&&ti%2===0){
+        e.set(0,s2.rot+ti*.7,0);q.setFromEuler(e);
+        snowCapItems.push({m:new THREE.Matrix4().compose(
+          v.set(s2.x,ty+cardH*.32,s2.z),q.clone(),
+          sc.set(branchLen*.66,.34*s,branchLen*.66)).clone(),
+          c:new THREE.Color().setRGB(rand(.93,1),rand(.95,1),1),
+          x:s2.x,z:s2.z});
+      }
       for(var b=0;b<perTier;b++){
         var az=b/perTier*Math.PI*2+ti*.55+s2.rot+rand(-.18,.18);
         var droop=lerp(.33,.1,t)+rand(-.06,.09);
@@ -5627,6 +5798,24 @@ var treePositions=[];
   });
   cardMesh(pineCardGeo,pineCardMat,pineCards);
   cardMesh(pineCardGeo,snowPineMat,snowPineCards);
+  /* capas de neve nos galhos dos pinheiros + topo das folhosas
+     nevadas: instanciado por setores, leve no celular */
+  leafy.forEach(function(s2){
+    if(s2.snow<=.3)return;
+    e.set(0,s2.rot,0);q.setFromEuler(e);
+    snowCapItems.push({m:new THREE.Matrix4().compose(
+      v.set(s2.x,s2.h+7.6*s2.s,s2.z),q.clone(),
+      sc.set(2.5*s2.s,.8*s2.s,2.5*s2.s)).clone(),
+      c:new THREE.Color(.96,.98,1),x:s2.x,z:s2.z});
+    snowCapItems.push({m:new THREE.Matrix4().compose(
+      v.set(s2.x+Math.cos(s2.rot)*1.6*s2.s,s2.h+8.2*s2.s,
+            s2.z+Math.sin(s2.rot)*1.6*s2.s),q.clone(),
+      sc.set(1.7*s2.s,.6*s2.s,1.7*s2.s)).clone(),
+      c:new THREE.Color(.94,.97,1),x:s2.x,z:s2.z});
+  });
+  var snowCapMat=addBurn(texMat(TEX.snow,0xffffff,.88),'burn');
+  instancedChunked(new THREE.ConeGeometry(1,.62,10),snowCapMat,
+    snowCapItems,true,true);
 })();
 /* pedras instanciadas por setores + caixas/barris de cobertura */
 (function buildRocksCrates(){
@@ -6527,20 +6716,16 @@ function buildLobbyDioramas(){
   des.visible=lobbyMap==='deserto';
 }
 
-/* ===== plataformas do lobby: no máximo 5 no total — você no centro
-   e 2 amigos de cada lado ===== */
+/* ===== plataformas do lobby: SÓ 5 no total — você no centro e
+   2 amigos de cada lado, igual Fortnite. A sala continua aceitando
+   até 30 jogadores reais + 50 bots e a partida pública continua
+   existindo: os outros jogadores/squads simplesmente NÃO aparecem
+   em plataformas aqui, só o seu time (você + até 4). ===== */
 var lobbyStage=null,lobbyPlusSprites=[],lobbyRingMats=[],lobbyFriendChars=[];
 var lobbyFriendSig='__none__';
-var LOBBY_SLOTS=(function(){
-  var slots=[{x:0,z:0,r:2.35},
-    {x:-5.0,z:.6,r:1.9},{x:5.0,z:.6,r:1.9},
-    {x:-10.0,z:1.35,r:1.9},{x:10.0,z:1.35,r:1.9}];
-  /* resto da sala (até 29 amigos) em fileiras atrás */
-  for(var row=0;row<3;row++)
-    for(var col=0;col<9&&slots.length<30;col++)
-      slots.push({x:-14.4+col*3.6,z:4.6+row*3.4,r:1.35});
-  return slots;
-})();
+var LOBBY_SLOTS=[{x:0,z:0,r:2.35},
+  {x:-5.0,z:.6,r:1.9},{x:5.0,z:.6,r:1.9},
+  {x:-10.0,z:1.35,r:1.9},{x:10.0,z:1.35,r:1.9}];
 function buildLobbyStage(){
   if(lobbyStage)return;
   lobbyStage=new THREE.Group();
@@ -6571,7 +6756,7 @@ function buildLobbyStage(){
     glow.rotation.x=-Math.PI/2;
     glow.position.set(slot.x,.035,slot.z);
     lobbyStage.add(glow);
-    if(!center&&i<=4){
+    if(!center){
       var plus=labelSprite('+','#7ae0ff',true);
       plus.scale.set(1.15,1.15,1);
       plus.position.set(slot.x,1.75,slot.z);
@@ -6581,15 +6766,72 @@ function buildLobbyStage(){
   });
   scene.add(lobbyStage);
 }
+/* ===== seleção de equipe estilo CS na sala de 30 =====
+   6 equipes de 5 vagas (Equipe 1..6) + opção SOLO (-1: sem time,
+   cada um por si). Quem entra cai na primeira equipe com vaga e
+   pode trocar na tela da sala se a equipe destino tiver vaga; o
+   dono da sala valida e sincroniza pelo roster (canal da sala,
+   vale pra sala privada e pra partida pública, que usa a mesma
+   sala). No lobby, sempre só as 5 plataformas do seu time; SOLO
+   mostra só você na plataforma do centro. */
+var TEAM_COUNT=6,TEAM_SIZE=5,SOLO_TEAM=-1;
+function validTeamPick(t){
+  return t===SOLO_TEAM||(typeof t==='number'&&t>=0&&t<TEAM_COUNT&&
+    Math.floor(t)===t);
+}
+function teamPickOf(r){
+  return (r&&validTeamPick(r.team))?r.team:null;
+}
+function rosterTeamMembers(roster,t){
+  return (roster||[]).filter(function(r){return teamPickOf(r)===t;});
+}
+function teamHasSlot(roster,t,except){
+  if(t===SOLO_TEAM)return true; /* solo não tem limite de vaga */
+  return rosterTeamMembers(roster,t).filter(function(r){
+    return r!==except;
+  }).length<TEAM_SIZE;
+}
+function firstTeamWithSlot(roster){
+  for(var t=0;t<TEAM_COUNT;t++)
+    if(teamHasSlot(roster,t,null))return t;
+  return SOLO_TEAM; /* 30 reais: todas cheias só se ninguém foi solo */
+}
+function myRosterEntry(){
+  if(typeof NET==='undefined'||!NET.roster)return null;
+  return NET.roster.filter(function(r){return r.self;})[0]||null;
+}
+function myTeamPick(){
+  var me=myRosterEntry();
+  return me?teamPickOf(me):null;
+}
+/* quem aparece nas plataformas: só o SEU time (a equipe que você
+   escolheu na sala). SOLO: ninguém — só você no centro. Os outros
+   jogadores da sala de 30 não ganham plataforma aqui. */
 function lobbyOthers(){
   if(typeof NET==='undefined'||!NET.active||!NET.roster)return[];
-  return NET.roster.filter(function(r){return !r.self;});
+  var mine=myTeamPick();
+  if(mine===SOLO_TEAM)return[];
+  if(mine===null){
+    /* ainda sem equipe confirmada (entrando na sala): bloco de 5
+       pela ordem de entrada, como antes */
+    var selfIdx=-1;
+    NET.roster.forEach(function(r,i){if(r.self)selfIdx=i;});
+    if(selfIdx<0)return NET.roster.filter(function(r){
+      return !r.self;}).slice(0,4);
+    var block=Math.floor(selfIdx/5);
+    return NET.roster.filter(function(r,i){
+      return !r.self&&Math.floor(i/5)===block;
+    }).slice(0,4);
+  }
+  return NET.roster.filter(function(r){
+    return !r.self&&teamPickOf(r)===mine;
+  }).slice(0,4);
 }
 /* quando um amigo entra na sala, o boneco dele aparece na plataforma ao
    lado, com a skin/personagem dele e o nick em cima */
 function refreshLobbyFriends(){
   if(!lobbyStage)return;
-  var others=lobbyOthers().slice(0,MAX_REAL_PLAYERS-1);
+  var others=lobbyOthers().slice(0,4); /* só o time: máx. 4 nas plataformas */
   var sig=others.map(function(r){
     return [r.pid||'',r.nick||'',r.charId||'',r.charSkin||'',r.gunSkin||''].join('|');
   }).join(';');
@@ -6616,9 +6858,13 @@ function refreshLobbyFriends(){
         x:LOBBY_POS.x+slot.x,z:LOBBY_POS.z+slot.z});
     });
   }
-  lobbyPlusSprites.forEach(function(sp,i){sp.visible=i>=others.length;});
+  /* SOLO: só você no centro — sem + de chamar nas plataformas */
+  var solo=myTeamPick()===SOLO_TEAM;
+  lobbyPlusSprites.forEach(function(sp,i){
+    sp.visible=!solo&&i>=others.length;
+  });
   document.querySelectorAll('.lobbyCallBtn').forEach(function(b,i){
-    b.style.display=i<others.length?'none':'block';
+    b.style.display=(solo||i<others.length)?'none':'block';
   });
   if(player&&player.char.nameplate&&gameState==='menu')
     player.char.nameplate.visible=true;
@@ -7331,6 +7577,8 @@ function updateLivingWorld(dt,time){
    chegar perto. */
 var weather={
   stormI:0,stormState:'idle',stormT:0,stormNext:rand(75,120),stormDur:42,
+  rainI:0,rainState:'idle',rainT:0,rainNext:rand(80,150),rainDur:50,
+  netRainI:0,
   tornadoState:'idle',tornadoT:0,tornadoNext:rand(50,85),tornadoDur:62,
   tornadoX:0,tornadoZ:0,tornadoHeading:0,tornadoSpeed:11,tornadoGroup:null,
   tornadoSpin:0,tornadoHitCd:0,snowAmt:0,matchT:0
@@ -7362,26 +7610,108 @@ function makeParticleCloud(n,size,color,opacity){
 }
 var snowPoints=makeParticleCloud(GEN_SOFT?350:1100,.34,0xffffff,0);
 var sandPoints=makeParticleCloud(GEN_SOFT?500:1700,.3,0xe8b878,0);
-/* pegadas na neve e na areia: rastro que fica pra trás */
-var footprintMesh=null,footprintIdx=0,footprintLast={x:0,z:0,side:1,init:false};
+/* --- chuva ocasional: riscos caindo ao redor da câmera --- */
+var RAIN_N=GEN_SOFT?220:(IS_PC?950:520);
+var rainLines=null,rainDrops=null;
+(function buildRain(){
+  var pos=new Float32Array(RAIN_N*6);
+  rainDrops=[];
+  for(var i=0;i<RAIN_N;i++)
+    rainDrops.push({x:rand(-46,46),y:rand(0,42),z:rand(-46,46),
+      v:rand(30,44)});
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  rainLines=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({
+    color:0xbdd8ea,transparent:true,opacity:0,depthWrite:false}));
+  rainLines.frustumCulled=false;rainLines.renderOrder=7;
+  rainLines.visible=false;
+  scene.add(rainLines);
+})();
+/* poças nas ruas/cidades: aparecem com a chuva, refletem o céu
+   (e no Ultra RT brilham de verdade) */
+var puddleMat=new THREE.MeshStandardMaterial({color:0x9fc4d8,
+  roughness:.06,metalness:.85,transparent:true,opacity:0,
+  depthWrite:false,envMapIntensity:1.5});
+var puddleMesh=null;
+(function buildPuddles(){
+  if(IS_DESERT)return;
+  var geo=new THREE.CircleGeometry(1,18);geo.rotateX(-Math.PI/2);
+  var items=[];
+  var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
+  for(var i=0;i<900&&items.length<170;i++){
+    var poi=pick(POIS),a=rand(0,6.28),r=rand(4,66);
+    var x=poi.x+Math.cos(a)*r,z=poi.z+Math.sin(a)*r;
+    var h=heightAt(x,z);
+    if(h<2.4||slopeAt(x,z)>.16)continue;
+    if(houseAt(x,z,1.5))continue;
+    e.set(0,rand(0,6.28),0);q.setFromEuler(e);
+    items.push({m:new THREE.Matrix4().compose(
+      new THREE.Vector3(x,groundY(x,z)+.055,z),q.clone(),
+      new THREE.Vector3(rand(1.6,4.4),1,rand(1.1,2.6))).clone(),x:x,z:z});
+  }
+  if(!items.length)return;
+  puddleMesh=new THREE.InstancedMesh(geo,puddleMat,items.length);
+  items.forEach(function(it,i){puddleMesh.setMatrixAt(i,it.m);});
+  puddleMesh.frustumCulled=false;puddleMesh.renderOrder=1;
+  puddleMesh.visible=false;
+  scene.add(puddleMesh);
+})();
+/* som da chuva: ruído filtrado, volume acompanha a intensidade */
+var rainGain=null;
+function ensureRainAudio(){
+  var ac=(typeof AC!=='undefined')?AC:null;
+  if(!ac||rainGain)return;
+  var len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),
+      d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*.6;
+  var src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+  var filt=ac.createBiquadFilter();filt.type='lowpass';
+  filt.frequency.value=1500;
+  rainGain=ac.createGain();rainGain.gain.value=0;
+  src.connect(filt);filt.connect(rainGain);
+  rainGain.connect((typeof ambGain!=='undefined'&&ambGain)||ac.destination);
+  src.start();
+}
+/* pegadas na neve e na areia: rastro que fica pra trás — do
+   jogador, dos bots e dos amigos online (a posição deles já vem
+   sincronizada, então a pegada nasce igual em todo aparelho,
+   sem gastar rede). Instanciado e com teto, leve no celular. */
+var FOOTPRINT_MAX=GEN_SOFT?420:950;
+var footprintMesh=null,footprintIdx=0,footprintDirty=false;
 (function buildFootprints(){
   var geo=new THREE.CircleGeometry(.21,10);
   geo.rotateX(-Math.PI/2);geo.scale(.72,1,1.5);
   var m=new THREE.MeshBasicMaterial({color:IS_DESERT?0x9a743f:0xaec6da,
     transparent:true,opacity:.42,depthWrite:false});
-  footprintMesh=new THREE.InstancedMesh(geo,m,150);
+  footprintMesh=new THREE.InstancedMesh(geo,m,FOOTPRINT_MAX);
   var zero=new THREE.Matrix4().makeScale(0,0,0);
-  for(var i=0;i<150;i++)footprintMesh.setMatrixAt(i,zero);
+  for(var i=0;i<FOOTPRINT_MAX;i++)footprintMesh.setMatrixAt(i,zero);
   footprintMesh.frustumCulled=false;footprintMesh.renderOrder=1;
   scene.add(footprintMesh);
 })();
+var _fpQ=new THREE.Quaternion(),_fpE=new THREE.Euler(),
+    _fpV=new THREE.Vector3(),_fpS=new THREE.Vector3(1,1,1),
+    _fpM=new THREE.Matrix4();
 function dropFootprint(x,z,yaw){
-  var q=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,yaw,0));
-  var m=new THREE.Matrix4().compose(
-    new THREE.Vector3(x,groundY(x,z)+.045,z),q,new THREE.Vector3(1,1,1));
-  footprintMesh.setMatrixAt(footprintIdx,m);
-  footprintMesh.instanceMatrix.needsUpdate=true;
-  footprintIdx=(footprintIdx+1)%150;
+  _fpQ.setFromEuler(_fpE.set(0,yaw,0));
+  _fpM.compose(_fpV.set(x,groundY(x,z)+.045,z),_fpQ,_fpS);
+  footprintMesh.setMatrixAt(footprintIdx,_fpM);
+  footprintDirty=true;
+  footprintIdx=(footprintIdx+1)%FOOTPRINT_MAX;
+}
+function entityFootprints(ent,px,pz){
+  if(!ent||!ent.alive||ent.downed||ent.falling||ent.inPlane)return;
+  if((ent.speedNow||0)<1.2)return;
+  if(dist2d(ent.x,ent.z,px,pz)>175)return; /* só perto: leve */
+  if(!IS_DESERT&&snowAt(ent.x,ent.z,ent.y)<=.38)return;
+  var last=ent._fp;
+  if(!last){ent._fp={x:ent.x,z:ent.z,side:1};return;}
+  if(dist2d(ent.x,ent.z,last.x,last.z)>.62){
+    last.side*=-1;
+    dropFootprint(ent.x+Math.cos(ent.yaw)*.24*last.side,
+      ent.z-Math.sin(ent.yaw)*.24*last.side,ent.yaw);
+    last.x=ent.x;last.z=ent.z;
+  }
 }
 /* arbustos rolantes do deserto */
 var tumbleweeds=[];
@@ -7587,6 +7917,79 @@ function updateWeather(dt,time){
     sun.intensity*=1-.5*sI;
     hemi.intensity*=1-.22*sI;
   }
+  /* --- chuva ocasional (ilha): de vez em quando, nunca toda hora.
+     Dono da sala manda no clima; convidado recebe a intensidade no
+     snapshot, então chove igual pra todo mundo. --- */
+  var rainGuest=(typeof NET!=='undefined'&&NET.active&&NET.role==='guest');
+  if(!IS_DESERT&&inMatch&&!rainGuest){
+    if(weather.rainState==='idle'){
+      weather.rainNext-=dt;
+      weather.rainI=Math.max(0,weather.rainI-dt*.06);
+      if(weather.rainNext<=0){
+        weather.rainState='active';weather.rainT=0;
+        weather.rainDur=rand(38,72);
+        toast('🌧️ COMEÇOU A CHOVER!',3200);
+      }
+    }else{
+      weather.rainT+=dt;
+      var rEnv=Math.sin(clamp(weather.rainT/weather.rainDur,0,1)*Math.PI);
+      weather.rainI=Math.min(1,weather.rainI+dt*.14)*(.35+.65*Math.pow(rEnv,.6));
+      if(weather.rainT>=weather.rainDur){
+        weather.rainState='idle';
+        weather.rainNext=rand(150,260);
+        toast('A CHUVA PASSOU. O céu limpou!',3000);
+      }
+    }
+  }else if(rainGuest){
+    weather.rainI+=(weather.netRainI-weather.rainI)*Math.min(1,dt*.8);
+    if(weather.rainI<.01)weather.rainI=0;
+  }else{
+    weather.rainI=Math.max(0,weather.rainI-dt*.08);
+  }
+  var rI=weather.rainI;
+  if(rainLines){
+    rainLines.visible=rI>.02;
+    if(rI>.02){
+      ensureRainAudio();
+      var rp=rainLines.geometry.attributes.position;
+      var rgy=groundY(px,pz);
+      var shown=Math.floor(RAIN_N*clamp(rI*(PERF.particle<.5?.55:1),0,1));
+      for(var ri2=0;ri2<RAIN_N;ri2++){
+        var dr=rainDrops[ri2];
+        dr.y-=dr.v*dt;dr.x+=dt*3.2;
+        if(dr.y<rgy-1){dr.y=rgy+rand(30,44);
+          dr.x=px+rand(-46,46);dr.z=pz+rand(-46,46);}
+        if(dr.x-px>48)dr.x-=96;if(dr.x-px<-48)dr.x+=96;
+        if(dr.z-pz>48)dr.z-=96;if(dr.z-pz<-48)dr.z+=96;
+        var on=ri2<shown;
+        rp.setXYZ(ri2*2,on?dr.x:px,on?dr.y:-999,on?dr.z:pz);
+        rp.setXYZ(ri2*2+1,on?dr.x-.14:px,on?dr.y-1.15:-999,on?dr.z:pz);
+      }
+      rp.needsUpdate=true;
+      rainLines.material.opacity=rI*.5;
+      /* céu fecha, neblina encurta, sol some atrás da nuvem */
+      scene.fog.near=lerp(scene.fog.near,90,rI*.8);
+      scene.fog.far=lerp(scene.fog.far,620,rI*.8);
+      scene.fog.color.lerp(new THREE.Color(0x8fa3b5),rI*.75);
+      skyUniforms.uTop.value.lerp(new THREE.Color(0x3d4c5e),rI*.8);
+      skyUniforms.uMid.value.lerp(new THREE.Color(0x64788c),rI*.8);
+      skyUniforms.uHor.value.lerp(new THREE.Color(0x9db2c2),rI*.8);
+      skyUniforms.uSunAmt.value*=1-.8*rI;
+      sun.intensity*=1-.45*rI;
+      hemi.intensity*=1-.15*rI;
+    }
+  }
+  if(puddleMesh){
+    puddleMesh.visible=rI>.03;
+    puddleMat.opacity=rI*(PERF.rt?.88:.68);
+  }
+  /* chão molhado brilha: rugosidade cai com a chuva */
+  if(typeof groundMatRef!=='undefined'&&groundMatRef)
+    groundMatRef.roughness=.96-rI*(PERF.rt?.62:.42);
+  if(rainGain){
+    var rTarget=rI*.16;
+    rainGain.gain.value+=(rTarget-rainGain.gain.value)*Math.min(1,dt*2);
+  }
   /* --- tornado --- */
   if(inMatch){
     if(weather.tornadoState==='idle'){
@@ -7728,19 +8131,14 @@ function updateWeather(dt,time){
       }
     }
   }
-  /* --- pegadas do jogador na neve/areia --- */
-  if(player&&player.alive&&gameState==='playing'&&player.speedNow>1.2){
-    var onSoft=IS_DESERT||snowAt(player.x,player.z,player.y)>.4;
-    if(onSoft){
-      if(!footprintLast.init){
-        footprintLast={x:player.x,z:player.z,side:1,init:true};
-      }else if(dist2d(player.x,player.z,footprintLast.x,footprintLast.z)>.62){
-        footprintLast.side*=-1;
-        var fx=player.x+Math.cos(player.yaw)*.24*footprintLast.side;
-        var fz=player.z-Math.sin(player.yaw)*.24*footprintLast.side;
-        dropFootprint(fx,fz,player.yaw);
-        footprintLast.x=player.x;footprintLast.z=player.z;
-      }
+  /* --- pegadas de todo mundo na neve/areia --- */
+  if(gameState==='playing'){
+    if(player)entityFootprints(player,px,pz);
+    for(var fpi=0;fpi<bots.length;fpi++)
+      entityFootprints(bots[fpi],px,pz);
+    if(footprintDirty){
+      footprintMesh.instanceMatrix.needsUpdate=true;
+      footprintDirty=false;
     }
   }
   /* --- arbustos rolantes --- */
@@ -7771,10 +8169,13 @@ function updateWeather(dt,time){
 function resetWeather(){
   weather.stormState='idle';weather.stormI=0;weather.stormT=0;
   weather.stormNext=rand(75,120);weather.matchT=0;
+  weather.rainState='idle';weather.rainI=0;weather.rainT=0;
+  weather.rainNext=rand(80,150);weather.netRainI=0;
   weather.tornadoState='idle';weather.tornadoT=0;
   weather.tornadoNext=rand(50,85);
   if(weather.tornadoGroup)weather.tornadoGroup.visible=false;
-  footprintLast.init=false;
+  if(player)player._fp=null;
+  if(typeof bots!=='undefined')bots.forEach(function(b){b._fp=null;});
 }
 /* ============ ciclo dia/noite em tempo real ============
    Começa de tarde (15:24), o sol desce, anoitece no meio da partida com
@@ -8530,6 +8931,20 @@ function setCharWeapon(c,key,skin){
   c.weaponKey=key;c.gunSkin=skin||null;
   c.muzzle.position.set(.34,1.86,.5+model.userData.muzzleZ);
 }
+/* mira o braço pra mão cair EXATAMENTE no ponto do veículo
+   (manopla do guidão, aro do volante, costas do piloto...) */
+var _armDir=new THREE.Vector3(),_armDown=new THREE.Vector3(0,-1,0);
+function aimArmAt(c,arm,side,target,lean){
+  var s=c.seatScale||1,seat=c.seatLocal||{x:0,y:.7,z:0};
+  /* ponto do veículo -> espaço do boneco -> espaço do tronco (lean) */
+  var tx=(target.x-seat.x)/s,ty=(target.y-seat.y)/s,tz=(target.z-seat.z)/s;
+  var cos=Math.cos(-lean),sin=Math.sin(-lean);
+  var by=ty*cos-tz*sin,bz=ty*sin+tz*cos;
+  _armDir.set(tx-side*.6,by-1.94,bz);
+  var len=Math.max(.2,_armDir.length());
+  arm.quaternion.setFromUnitVectors(_armDown,_armDir.normalize());
+  arm.scale.set(1,clamp(len,.55,1.22),1);
+}
 function animateChar(c,speed,time,aiming){
   if(c.auraSprite){
     var ap=1+Math.sin(time*3.2)*.09;
@@ -8537,18 +8952,50 @@ function animateChar(c,speed,time,aiming){
   }
   updateCape(c,speed||0,time,c.fallingNow);
   if(c.seated){
-    c.legL.rotation.x=-1.32;c.legR.rotation.x=-1.32;
-    c.legL.rotation.z=.14;c.legR.rotation.z=-.14;
-    if(aiming){c.armR.rotation.x=-1.45;c.armL.rotation.x=-1.2;c.armL.rotation.z=.45;}
-    else if(c.seated==='driver'){
-      c.armL.rotation.x=-.92;c.armR.rotation.x=-.92;
-      c.armL.rotation.z=.34;c.armR.rotation.z=-.34;
-    }else{c.armL.rotation.x=-.55;c.armR.rotation.x=-.55;
-      c.armL.rotation.z=.18;c.armR.rotation.z=-.18;}
-    if(c.body){c.body.position.y=0;c.body.rotation.x=.05;c.body.rotation.z=0;}
-    if(c.headGroup)c.headGroup.rotation.y=aiming?0:Math.sin(time*.7)*.12;
+    var moto=c.seatedKind==='moto',driver=c.seated==='driver';
+    var steer=c.seatedSteer||0;
+    /* pernas dobradas: na moto abertas abraçando o tanque */
+    c.legL.rotation.set(moto?-1.12:-1.28,0,moto?.4:.13);
+    c.legR.rotation.set(moto?-1.12:-1.28,0,moto?-.4:-.13);
+    c.legL.scale.set(1,1,1);c.legR.scale.set(1,1,1);
+    var lean=moto?(driver?.16:.1):(driver?.07:.03);
+    if(c.body){c.body.position.y=0;c.body.rotation.x=lean;
+      c.body.rotation.y=0;c.body.rotation.z=moto?-steer*.14:0;}
+    if(c.headGroup){c.headGroup.rotation.y=aiming?0:Math.sin(time*.7)*.1;
+      c.headGroup.rotation.x=-lean*.7;}
+    /* arma só aparece na mão do passageiro mirando; piloto dirige
+       com as duas mãos no guidão/volante, sem arma flutuando */
+    if(c.gunMount)c.gunMount.visible=!driver&&!!aiming;
+    if(!driver&&aiming){
+      c.armR.scale.set(1,1,1);c.armL.scale.set(1,1,1);
+      c.armR.rotation.set(-1.45,0,-.08);
+      c.armL.rotation.set(-1.22,0,.48);
+    }else if(driver&&moto){
+      aimArmAt(c,c.armL,-1,{x:-.8,y:1.98,z:1.18},lean);
+      aimArmAt(c,c.armR,1,{x:.8,y:1.98,z:1.18},lean);
+    }else if(driver){
+      /* mãos no aro do volante, acompanhando o giro dele */
+      var spin=steer*1.9;
+      [-1,1].forEach(function(side){
+        var a=(side<0?Math.PI:0)+spin;
+        var rx=Math.cos(a)*.34,ry=Math.sin(a)*.34;
+        aimArmAt(c,side<0?c.armL:c.armR,side,
+          {x:-.68+rx,y:1.98+ry*.878,z:.62-ry*.479},lean);
+      });
+    }else if(moto){
+      /* garupa segurando nas costas/cintura do piloto */
+      aimArmAt(c,c.armL,-1,{x:-.4,y:1.85,z:-.12},lean);
+      aimArmAt(c,c.armR,1,{x:.4,y:1.85,z:-.12},lean);
+    }else{
+      /* passageiro do carro: mãos no colo, sentado direito */
+      aimArmAt(c,c.armL,-1,{x:.42,y:1.52,z:.42},lean);
+      aimArmAt(c,c.armR,1,{x:.94,y:1.52,z:.42},lean);
+    }
     return;
   }
+  if(c.gunMount&&!c.gunMount.visible)c.gunMount.visible=true;
+  if(c.armL.scale.y!==1)c.armL.scale.set(1,1,1);
+  if(c.armR.scale.y!==1)c.armR.scale.set(1,1,1);
   if(c.emoteId){
     var et=performance.now()/1000-c.emoteStart;
     if(et>c.emoteDur){c.emoteId=null;if(c.body){c.body.rotation.y=0;c.body.position.y=0;}}
@@ -9029,7 +9476,7 @@ function spawnDebris(x,y,z,color,n,big){
       mat(color,.95));
     m.position.set(x+rand(-2.4,2.4),y+rand(0,2.6),z+rand(-2.4,2.4));
     m.rotation.set(rand(0,3),rand(0,3),rand(0,3));
-    m.castShadow=true;scene.add(m);
+    m.castShadow=!big;scene.add(m);
     debris.push({mesh:m,vx:rand(-3.4,3.4),vy:rand(-1,3.4),vz:rand(-3.4,3.4),
       rx:rand(-4,4),rz:rand(-4,4),life:rand(1.6,3.2),rest:0});
   }
@@ -9428,7 +9875,7 @@ function makeBots(mode){
     var botChar=pick(CHARACTERS);
     var botSkin=randomBotSkin();
     var botGunSkin=randomBotGunSkin();
-    var botWeapon=pick(['pistola','smg','fuzil','fuzil','escopeta','sniper','smg']);
+    var botWeapon=pick(['pistola','smg','fuzil','fuzil','escopeta','sniper','smg','dmr','fuzilPesado','smgTatica']);
     if(reuse){
       c=b.char;chute=b.chute;
       if(!chute){chute=makeParachute(pick(TEX.chutes));scene.add(chute);}
@@ -9557,25 +10004,69 @@ function setupSquadOffline(){
   });
   refreshTeamVisuals();
 }
-/* online: squads de 5 até fechar 80 — até 30 jogadores reais
-   (dono + 29 amigos/aleatórios) e bots completando o resto (50 bots
-   com a sala cheia). Quem entra junto cai no mesmo squad do dono
-   (primeiros 4), os próximos formam os squads adversários. */
+/* online: equipes escolhidas na sala (Equipe 1..6 de 5, ou SOLO)
+   até fechar 80 — até 30 jogadores reais e bots completando o
+   resto (50 bots com a sala cheia). Bots primeiro completam as
+   vagas das 6 equipes (quem escolheu equipe ganha companheiros),
+   depois formam squads próprios. SOLO ganha um time único: sem
+   companheiro, sem revive, cada um por si. */
 function setupSquadOnlineHost(guests){
   SQUAD.active=true;SQUAD.online5v5=true;
-  player.team=0;
-  var squadAnchors={};
+  var hostPick=myTeamPick();
+  player.team=(hostPick===SOLO_TEAM)?1000:
+    (hostPick===null?0:hostPick);
+  var teamCount=[0,0,0,0,0,0];
+  if(player.team<TEAM_COUNT)teamCount[player.team]++;
+  /* convidados ocupam bots[0..n-1] na ordem do roster */
+  guests.forEach(function(r,i){
+    var b=bots[i];if(!b)return;
+    var pick=teamPickOf(r);
+    if(pick===SOLO_TEAM)b.team=1001+i;
+    else if(pick!==null)b.team=pick;
+    else{ /* sem escolha registrada: primeira equipe com vaga */
+      b.team=firstTeamWithSlot(NET.roster);
+      if(b.team===SOLO_TEAM)b.team=1001+i;
+    }
+    if(b.team<TEAM_COUNT)teamCount[b.team]++;
+  });
+  var realInTeam=teamCount.slice();
+  var botSquad=TEAM_COUNT,botSquadFill=0;
   bots.forEach(function(b,i){
-    var entity=i+1; /* dono é a entidade 0 */
-    b.team=Math.floor(entity/5);
     b.alive=true;
-    if(b.team===0&&!b.remote){
-      var lx=dropMarker.active?dropMarker.x:0,lz=dropMarker.active?dropMarker.z:10;
+    if(b.remote)return; /* convidado: equipe já definida acima */
+    /* completa primeiro as equipes que têm jogador de verdade
+       (a mais vazia antes), depois as equipes só de bots */
+    var best=-1;
+    for(var pass=0;pass<2&&best<0;pass++)
+      for(var t=0;t<TEAM_COUNT;t++){
+        if(teamCount[t]>=TEAM_SIZE)continue;
+        if(pass===0&&realInTeam[t]===0)continue;
+        if(best<0||teamCount[t]<teamCount[best])best=t;
+      }
+    if(best>=0){b.team=best;teamCount[best]++;}
+    else{
+      if(botSquadFill>=5){botSquad++;botSquadFill=0;}
+      b.team=botSquad;botSquadFill++;
+    }
+  });
+  /* pouso: companheiros do dono caem perto da marca dele; cada
+     outro squad cai junto, não espalhado um por canto */
+  var squadAnchors={};
+  bots.forEach(function(b){
+    if(b.remote)return;
+    if(b.team===player.team&&player.team<TEAM_COUNT){
+      var lx=dropMarker.active?dropMarker.x:0,
+          lz=dropMarker.active?dropMarker.z:10;
       b.landX=lx+rand(-24,24);b.landZ=lz+rand(-24,24);
-    }else if(!b.remote&&b.team>0){
-      /* squad de bots cai junto, não espalhado um por canto */
-      if(!squadAnchors[b.team])
-        squadAnchors[b.team]={x:b.landX,z:b.landZ};
+    }else{
+      if(!squadAnchors[b.team]){
+        var mate=null;
+        bots.forEach(function(o){
+          if(!mate&&o!==b&&o.team===b.team)mate=o;
+        });
+        squadAnchors[b.team]=mate?{x:mate.landX,z:mate.landZ}:
+          {x:b.landX,z:b.landZ};
+      }
       var a=squadAnchors[b.team];
       b.landX=a.x+rand(-26,26);b.landZ=a.z+rand(-26,26);
     }
@@ -10141,8 +10632,23 @@ function buildVehicleMesh(kind,color){
     part(boxGeo(2.5,.3,.9),seatM,0,1.3,-1.75);
     part(boxGeo(2.5,1.05,.24),seatM,0,1.85,-2.2,-.14);
     part(boxGeo(2.7,.5,.55),dark,0,1.95,1.28);                  /* painel */
-    var swheel=part(new THREE.TorusGeometry(.34,.055,8,20),dark,-.68,2.05,.92);
-    swheel.rotation.x=-.5;
+    /* volante de verdade: pivô inclinado + aro que GIRA ao virar,
+       com raios, cubo e coluna até o painel */
+    var swPivot=new THREE.Group();swPivot.position.set(-.68,1.98,.62);
+    swPivot.rotation.x=-.5;g.add(swPivot);
+    var swSpin=new THREE.Group();swPivot.add(swSpin);
+    var swheel=new THREE.Mesh(new THREE.TorusGeometry(.34,.055,8,22),dark);
+    swheel.castShadow=true;swSpin.add(swheel);
+    [-.6,.6,Math.PI].forEach(function(a){
+      var spoke=new THREE.Mesh(boxGeo(.07,.34,.05),dark);
+      spoke.position.set(Math.sin(a)*.17,Math.cos(a)*.17,0);
+      spoke.rotation.z=-a;swSpin.add(spoke);
+    });
+    var swHub=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.1,12),chrome);
+    swHub.rotation.x=Math.PI/2;swSpin.add(swHub);
+    var swCol=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.72,8),dark);
+    swCol.position.set(-.68,1.9,.95);swCol.rotation.x=1.12;g.add(swCol);
+    g.userData.steerSpin=swSpin;
     part(boxGeo(2.2,.55,.14),dark,0,1.18,3.58);                 /* grade */
     [-.95,.95].forEach(function(x){
       part(boxGeo(.72,.34,.14),new THREE.MeshStandardMaterial({
@@ -10169,14 +10675,17 @@ function buildVehicleMesh(kind,color){
     var tank=part(new THREE.SphereGeometry(.62,16,12),paint,0,1.52,.72);
     tank.scale.set(.72,.62,1.5);
     part(boxGeo(.78,.3,1.7),seatM,0,1.5,-.78,-.06);             /* banco */
+    var grab=part(new THREE.TorusGeometry(.34,.045,8,16,Math.PI),chrome,0,1.66,-1.58);
+    grab.rotation.y=Math.PI/2;grab.rotation.z=0;                /* alça do garupa */
     part(boxGeo(.6,.72,1.05),paint,0,1.42,1.62,-.38);           /* carenagem */
     var shield2=part(boxGeo(.78,.95,.07),glass,0,2.05,1.78,-.42); /* bolha */
-    var bar=part(new THREE.CylinderGeometry(.06,.06,1.7,8),chrome,0,2.02,1.42);
+    var bar=part(new THREE.CylinderGeometry(.06,.06,1.66,8),chrome,0,1.98,1.18);
     bar.rotation.z=Math.PI/2;
-    [-.82,.82].forEach(function(x){
-      part(boxGeo(.34,.13,.16),dark,x,2.02,1.42);               /* manopla */
-      part(boxGeo(.06,.42,.06),dark,x*.92,2.32,1.4);            /* haste do espelho */
-      part(boxGeo(.3,.2,.06),chrome,x*.92,2.56,1.38);           /* espelho */
+    part(boxGeo(.16,.5,.16),dark,0,1.72,1.24);                  /* mesa do guidão */
+    [-.8,.8].forEach(function(x){
+      part(boxGeo(.36,.14,.17),dark,x,1.98,1.18);               /* manopla */
+      part(boxGeo(.06,.42,.06),dark,x*.92,2.28,1.16);           /* haste do espelho */
+      part(boxGeo(.3,.2,.06),chrome,x*.92,2.52,1.14);           /* espelho */
       var fork=part(new THREE.CylinderGeometry(.07,.07,1.9,8),chrome,x*.42,1.15,1.78);
       fork.rotation.x=.42;                                      /* garfo */
       part(boxGeo(.3,.5,.9),dark,x*.85,.82,-.55);               /* alforje */
@@ -10218,21 +10727,53 @@ function spawnVehicles(){
   });
   updateVehicleHud();
 }
+function vehicleSeatLocal(v,passenger){
+  return v.kind==='carro'?
+    (passenger?{x:.68,y:.6,z:-.02}:{x:-.68,y:.6,z:-.02}):
+    (passenger?{x:0,y:.72,z:-.82}:{x:0,y:.72,z:.38});
+}
+function vehicleCharScale(v){return v.kind==='carro'?.8:.84;}
 function vehicleSeatPos(v,passenger){
-  var local=v.kind==='carro'?
-    (passenger?{x:.68,z:-.1}:{x:-.68,z:-.1}):
-    (passenger?{x:0,z:-1.05}:{x:0,z:.1});
+  var local=vehicleSeatLocal(v,passenger);
   var cos=Math.cos(v.yaw),sin=Math.sin(v.yaw);
   return {x:v.x+local.x*cos+local.z*sin,z:v.z-local.x*sin+local.z*cos,
-    y:v.y+(v.kind==='carro'?.62:.8)};
+    y:v.y+local.y};
+}
+/* marca o boneco como sentado neste veículo (pose de pilotar/dirigir
+   com as mãos no guidão/volante) — vale jogador, aliado e amigo online */
+function seatCharInVehicle(ent,v,passenger){
+  if(!ent||!ent.char||!v)return;
+  var c=ent.char;
+  c.seated=passenger?'pass':'driver';
+  c.seatedKind=v.kind;
+  c.seatLocal=vehicleSeatLocal(v,passenger);
+  c.seatScale=vehicleCharScale(v);
+  c.seatedSteer=v.steer||0;
+  c.group.scale.setScalar(c.seatScale);
+  c.group.rotation.order='YXZ';
+}
+function netOccupantId(ent){
+  if(!ent)return null;
+  if(ent===player)return 'host';
+  var i=(typeof bots!=='undefined')?bots.indexOf(ent):-1;
+  return i>=0?i:null;
+}
+function resetSeatedChar(c){
+  if(!c)return;
+  c.seated=null;c.seatedKind=null;c.seatLocal=null;
+  c.group.scale.setScalar(1);
+  [c.armL,c.armR].forEach(function(a){
+    if(a){a.scale.set(1,1,1);a.rotation.set(0,0,0);}
+  });
+  if(c.gunMount)c.gunMount.visible=true;
+  if(c.body){c.body.rotation.x=0;c.body.rotation.z=0;c.body.position.y=0;}
 }
 function enterVehicle(v,asPassenger){
   if(!v||v.dead||!player||player.downed)return;
   if(asPassenger&&v.passenger){toast('CARONA JÁ OCUPADA!',1800);return;}
   if(!asPassenger&&v.driver){toast('JÁ TEM MOTORISTA!',1800);return;}
   exitVehicle(true);
-  player.char.seated=asPassenger?'pass':'driver';
-  player.char.group.scale.setScalar(v.kind==='carro'?.8:.92);
+  seatCharInVehicle(player,v,asPassenger);
   if(asPassenger){riding=v;v.passenger=player;}
   else{
     driving=v;v.driver=player;
@@ -10246,8 +10787,7 @@ function enterVehicle(v,asPassenger){
     });
     if(best&&!v.passenger){
       v.passenger=best;best.ridingVehicle=v;
-      best.char.seated='pass';
-      best.char.group.scale.setScalar(v.kind==='carro'?.8:.92);
+      seatCharInVehicle(best,v,true);
       toast(best.name.toUpperCase()+' entrou de carona!',2400);
     }
   }
@@ -10258,12 +10798,12 @@ function enterVehicle(v,asPassenger){
   updateVehicleHud();
 }
 function exitVehicle(silent){
-  if(player&&player.char){player.char.seated=null;player.char.group.scale.setScalar(1);}
+  if(player&&player.char)resetSeatedChar(player.char);
   if(driving){
     if(driving.passenger&&driving.passenger!==player){
       var p=driving.passenger;
       if(p.ridingVehicle)p.ridingVehicle=null;
-      if(p.char){p.char.seated=null;p.char.group.scale.setScalar(1);}
+      if(p.char)resetSeatedChar(p.char);
       p.x=driving.x+2.4;p.z=driving.z;p.y=groundY(p.x,p.z);
     }
     driving.driver=null;driving.passenger=null;driving=null;
@@ -10303,8 +10843,10 @@ function damageVehicle(v,dmg,byPlayer){
     v.dead=true;v.hp=0;v.speed=0;v.explodeT=0;v.smokeT=0;
     explosionFx(v.x,v.y+1.5,v.z,v.kind==='carro'?1.35:.95);
     breakWindowsNear(v.x,v.z,16);
+    if(!damageVehicle.charredMat)
+      damageVehicle.charredMat=mat(0x1c1a18,.96);
     v.group.traverse(function(m){
-      if(m.material&&m.material.color)m.material=mat(0x1c1a18,.96);
+      if(m.material&&m.material.color)m.material=damageVehicle.charredMat;
     });
     /* quem estava dentro sai machucado e arremessado */
     if(driving===v||riding===v){
@@ -10314,7 +10856,7 @@ function damageVehicle(v,dmg,byPlayer){
     bots.forEach(function(b){
       var bd=dist2d(b.x,b.z,v.x,v.z);
       if(b.ridingVehicle===v){b.ridingVehicle=null;
-        if(b.char){b.char.seated=null;b.char.group.scale.setScalar(1);}
+        if(b.char)resetSeatedChar(b.char);
         b.airVy=8;b.airY=Math.max(b.airY||0,.4);
         damageBotFromBot(null,b,30);}
       else if(b.alive&&bd<11){
@@ -10333,7 +10875,7 @@ function damageVehicle(v,dmg,byPlayer){
     zombies.forEach(function(z){
       if(z.alive&&dist2d(z.x,z.z,v.x,v.z)<11)damageZombie(z,220,byPlayer,false);
     });
-    toast('💥 O '+(v.kind==='carro'?'CARRO':'MOTO')+' EXPLODIU!',2400);
+    /* sem texto na tela: a explosão fala por si */
   }
   updateVehicleHud();
 }
@@ -10506,7 +11048,8 @@ function updateVehicles(dt,time){
       vehicleRunOver(v,player,true);
       setEngineLevel(clamp(.05+Math.abs(v.speed)/maxSpeed*.2,0,.25));
       if(guest)netSendToHost({t:'vehiclePos',id:v.id,x:r2(v.x),z:r2(v.z),y:r2(v.y),
-        yaw:Math.round(v.yaw*100)/100,speed:r2(v.speed)});
+        yaw:Math.round(v.yaw*100)/100,speed:r2(v.speed),
+        steer:Math.round(v.steer*100)/100});
     }else if(guest&&v.netX!==undefined){
       var k=clamp(dt*8,0,1);
       v.x=lerp(v.x,v.netX,k);v.z=lerp(v.z,v.netZ,k);v.y=lerp(v.y,v.netY,k);
@@ -10560,25 +11103,42 @@ function updateVehicles(dt,time){
         burst(new THREE.Vector3(v.x,v.y+1.5,v.z),v.hp<v.maxHp*.16?0xff6a12:0x666666,2,1.4);
       }
     }
-    /* motorista e passageiro acompanham o veículo */
+    /* volante gira junto com a direção (e volta ao centro) */
+    v.steerVis=lerp(v.steerVis||0,v.steer||0,clamp(dt*9,0,1));
+    if(v.group.userData.steerSpin)
+      v.group.userData.steerSpin.rotation.z=v.steerVis*1.9;
+    var leanRoll=v.kind==='moto'?-v.steerVis*.32*clamp(Math.abs(v.speed)/14,0,1):0;
+    /* motorista e passageiro acompanham o veículo, retos no banco
+       e inclinando junto com a moto nas curvas */
     if(driving===v&&player){
       var seat=vehicleSeatPos(v,false);
       player.x=seat.x;player.z=seat.z;player.y=seat.y;player.yaw=v.yaw;
       player.speedNow=Math.abs(v.speed);
+      player.char.seatedSteer=v.steerVis;
       player.char.group.position.set(seat.x,seat.y,seat.z);
-      player.char.group.rotation.set(0,v.yaw,0);
+      player.char.group.rotation.set(0,v.yaw,leanRoll);
     }
     if(riding===v&&player){
       var seat2=vehicleSeatPos(v,true);
       player.x=seat2.x;player.z=seat2.z;player.y=seat2.y;
+      player.speedNow=Math.abs(v.speed);
+      player.char.seatedSteer=v.steerVis;
       player.char.group.position.set(seat2.x,seat2.y,seat2.z);
+      /* garupa olha pra frente da moto/carro (antes ficava torto,
+         virado pra onde a câmera apontava) — mirando, vira com a mira */
+      player.char.group.rotation.set(0,
+        (aiming||firing)?player.yaw:v.yaw,leanRoll);
     }
+    if(v.driver&&v.driver!==player&&v.driver.char)
+      v.driver.char.seatedSteer=v.steerVis;
     if(v.passenger&&v.passenger!==player&&v.passenger.char){
       var b=v.passenger,seat3=vehicleSeatPos(v,true);
       b.x=seat3.x;b.z=seat3.z;b.y=seat3.y;b.yaw=v.yaw;b.speedNow=Math.abs(v.speed);
+      b.char.seatedSteer=v.steerVis;
       b.char.group.position.set(seat3.x,seat3.y,seat3.z);
-      b.char.group.rotation.set(0,v.yaw,0);
-      animateChar(b.char,0,time+b.walkTime,true);
+      b.char.group.rotation.set(0,v.yaw,leanRoll);
+      b.rideAimT=Math.max(0,(b.rideAimT||0)-dt);
+      animateChar(b.char,0,time+b.walkTime,b.rideAimT>0);
       /* aliado de carona atira nos inimigos/zumbis perto */
       b.rideShootCd=(b.rideShootCd||0)-dt;
       if(b.rideShootCd<=0&&!guest){
@@ -10593,6 +11153,7 @@ function updateVehicles(dt,time){
           }
         });
         if(tgt){
+          b.rideAimT=1.1; /* levanta a arma, atira, volta a segurar */
           var mp=new THREE.Vector3();b.char.muzzle.getWorldPosition(mp);
           tracer(mp,new THREE.Vector3(tgt.x,tgt.y+1.5,tgt.z),0xffd27a);
           if(Math.random()<.62){
@@ -10847,17 +11408,26 @@ function tracer(from,to,color){
     new THREE.MeshBasicMaterial({color:0xffe2a0,transparent:true,opacity:.95}));
   flash.position.copy(from);scene.add(flash);tracers.push({line:flash,life:.05});
 }
+/* geometria e materiais das partículas reaproveitados: criar
+   centenas de meshes novos na explosão travava o jogo */
+var _burstGeo=null,_burstMats={};
 function burst(pos,color,n,speed){
   n=Math.max(2,Math.round((n||10)*PERF.particle));
+  if(!_burstGeo)_burstGeo=new THREE.SphereGeometry(.09,6,5);
+  if(!_burstMats[color])
+    _burstMats[color]=new THREE.MeshBasicMaterial({color:color});
   for(var i=0;i<n;i++){
-    var p=new THREE.Mesh(new THREE.SphereGeometry(.09,6,5),new THREE.MeshBasicMaterial({color:color}));
+    var p=new THREE.Mesh(_burstGeo,_burstMats[color]);
     p.position.copy(pos);
     particles.push({mesh:p,vx:rand(-1,1)*(speed||4),vy:rand(1,5),vz:rand(-1,1)*(speed||4),life:rand(.3,.7)});
     scene.add(p);
   }
 }
 var explosionFxList=[];
-var explosionLight=null;
+/* luz da explosão já nasce na cena (apagada): ligar uma luz NOVA no
+   meio da partida recompila todos os shaders e congela o jogo */
+var explosionLight=new THREE.PointLight(0xff8a30,0,70,1.6);
+scene.add(explosionLight);
 function explosionFx(x,y,z,scale){
   scale=scale||1;
   var pos=new THREE.Vector3(x,y,z);
@@ -10883,17 +11453,13 @@ function explosionFx(x,y,z,scale){
   ring.rotation.x=-Math.PI/2;
   ring.position.set(x,groundY(x,z)+.35,z);ring.renderOrder=7;scene.add(ring);
   /* luz quente que acende tudo em volta e apaga */
-  if(!explosionLight){
-    explosionLight=new THREE.PointLight(0xff8a30,0,70,1.6);
-    scene.add(explosionLight);
-  }
   explosionLight.position.copy(pos);
   explosionLight.intensity=900*scale;
   explosionFxList.push({t:0,scale:scale,x:x,y:y,z:z,
     flash:flash,ball:ball,core:core,ring:ring,smokeT:0,second:0});
-  burst(pos,0xff6a12,Math.round(46*scale),10*scale);
-  burst(pos,0xffd27a,Math.round(26*scale),13*scale);
-  burst(new THREE.Vector3(x,y+.8,z),0x2e2a26,Math.round(30*scale),6*scale);
+  burst(pos,0xff6a12,Math.round(30*scale),10*scale);
+  burst(pos,0xffd27a,Math.round(18*scale),13*scale);
+  burst(new THREE.Vector3(x,y+.8,z),0x2e2a26,Math.round(18*scale),6*scale);
   spawnDebris(x,y,z,0x2a2521,Math.round(10*scale*PERF.particle)+3,true);
   spawnDebris(x,y,z,0x8a4a22,Math.round(7*scale*PERF.particle)+2,true);
   /* som em camadas: baque grave + estouro + crepitar depois */
@@ -10933,7 +11499,7 @@ function updateExplosionFx(dt){
     /* explosão secundária do tanque/combustível */
     if(!e.second&&k>.55&&e.scale>=1){
       e.second=1;
-      burst(new THREE.Vector3(e.x,e.y+1.6,e.z),0xff8a20,30,8);
+      burst(new THREE.Vector3(e.x,e.y+1.6,e.z),0xff8a20,18,8);
       noiseBurst(.5,.34,260);tone(72,.6,'sawtooth',.22,34);
     }
     if(k>3.8){
@@ -11852,18 +12418,44 @@ function rayBlockPoint(ax,ay,az,bx,by,bz){
    ou o jogador, sem preferência injusta pelo jogador. Quem apanha revida
    contra quem atirou. Bots longe do jogador se enfrentam de verdade.
    Navegação com desvio de obstáculos e libertação automática se prender. */
+/* alcance de visão/tiro do bot pela arma: sniper e DMR enxergam e
+   engajam de longe de verdade, escopeta só de perto */
+function botWeaponRange(b){
+  switch(b.weaponKey){
+    case 'sniper50':return 260;
+    case 'sniper':return 235;
+    case 'dmr':return 205;
+    case 'fuzilPesado':return 175;
+    case 'fuzil':return 155;
+    case 'magnum':return 135;
+    case 'smgTatica':return 118;
+    case 'smg':return 105;
+    case 'escopeta':case 'escopetaAuto':return 64;
+    default:return 110;
+  }
+}
 function botAcquire(b,ent,diff){
-  if(b.target!==ent){b.target=ent;b.reactT=diff.react;b.shootCd=Math.max(b.shootCd,diff.react);}
+  if(b.target!==ent){
+    /* alvo longe: demora um pouco mais pra reagir, dá tempo de
+       procurar cobertura em vez de tomar tiro do nada */
+    var d=dist2d(b.x,b.z,ent.x,ent.z);
+    var react=diff.react*(d>130?2.1:(d>85?1.55:1));
+    b.target=ent;b.reactT=react;b.shootCd=Math.max(b.shootCd,react);
+  }
   b.seenAgo=0;b.lastTX=ent.x;b.lastTZ=ent.z;
 }
 function botScan(b,diff){
   var early=matchElapsed()<60&&!ZOMBIE.mode;
-  var detect=diff.detect*(1-.45*weather.stormI)*(early?.74:1);
-  if(b.character&&b.character.id==='falcao')detect*=1.3;
+  /* visão de longe pela arma (sniper enxerga a 200m+), sempre com
+     linha de visão — parede continua bloqueando tudo */
+  var range=botWeaponRange(b);
+  var detect=Math.max(diff.detect,range*.94)*
+    (1-.45*weather.stormI)*(1-.28*(weather.rainI||0))*(early?.74:1);
+  if(b.character&&b.character.id==='falcao')detect*=1.18;
   /* revide em andamento: não troca de alvo à toa */
   if(b.aggroT>0&&b.target&&b.target.alive){
     var da=dist2d(b.x,b.z,b.target.x,b.target.z);
-    if(da<detect*1.45){
+    if(da<range*1.18){
       if(hasLOS(b.x,b.y+1.9,b.z,b.target.x,b.target.y+1.6,b.target.z))botAcquire(b,b.target,diff);
       return;
     }
@@ -11878,7 +12470,7 @@ function botScan(b,diff){
     var o=bots[i];
     if(o===b||!o.alive||o.downed||o.falling||sameTeam(b,o))continue;
     var d=dist2d(b.x,b.z,o.x,o.z);
-    if(d<detect*1.3)cands.push({ent:o,d:d});
+    if(d<detect*1.05)cands.push({ent:o,d:d});
   }
   cands.sort(function(p,q){return p.d-q.d;});
   for(var k=0;k<Math.min(4,cands.length);k++){
@@ -12114,7 +12706,7 @@ function updateBots(dt,time){
     if(b.aggroT>0)b.aggroT-=dt;
     if(b.reactT>0)b.reactT-=dt;
     b.scanT-=dt;
-    if(b.scanT<=0){b.scanT=rand(.26,.42)*(dPlayer>230?2.7:(dPlayer>125?1.6:1));botScan(b,diff);}
+    if(b.scanT<=0){b.scanT=rand(.26,.42)*(dPlayer>320?2.2:(dPlayer>180?1.45:1));botScan(b,diff);}
     var tgt=(b.target&&b.target.alive)?b.target:null;
     if(tgt&&b.seenAgo<.5){b.lastTX=tgt.x;b.lastTZ=tgt.z;}
     var fighting=!!tgt&&b.seenAgo<3.2;
@@ -12219,18 +12811,30 @@ function updateBots(dt,time){
         b.strafeT-=dt;
         if(b.strafeT<=0){b.strafeT=rand(.7,1.6);b.strafe=Math.random()<.5?-1:1;}
         var toX=(tgt.x-b.x)/Math.max(1,dTgt),toZ=(tgt.z-b.z)/Math.max(1,dTgt);
-        var want=dTgt>26?1:(dTgt<11?-1:0);
+        /* distância ideal pela arma: sniper/DMR lutam de longe e
+           recuam se o alvo encosta; escopeta quer colar */
+        var range=botWeaponRange(b);
+        var idealMax=range*.62,idealMin=Math.min(46,range*.22);
+        var want=dTgt>idealMax?1:(dTgt<idealMin?-1:0);
         moveX=toX*want+(-toZ)*b.strafe*.8;
         moveZ=toZ*want+(toX)*b.strafe*.8;
-        speed=4.6;
-        /* atira no alvo — seja bot ou jogador */
+        speed=want!==0?5.4:4.2;
+        /* atira no alvo — seja bot ou jogador, até o alcance da arma */
         b.shootCd-=dt;
-        if(b.shootCd<=0&&b.reactT<=0&&dTgt<diff.detect+8){
-          b.shootCd=rand(.55,1.15);
+        if(b.shootCd<=0&&b.reactT<=0&&dTgt<range){
+          var longGun=(b.weaponKey==='sniper'||b.weaponKey==='sniper50');
+          var dmrGun=b.weaponKey==='dmr';
+          b.shootCd=(longGun?rand(1.7,2.5):(dmrGun?rand(1.05,1.65):rand(.55,1.15)))*
+            (dTgt>95?1.35:1);
           b.lastShotAt=time;
           var mp=new THREE.Vector3();b.char.muzzle.getWorldPosition(mp);
           var isPlayerTgt=(tgt===player);
-          var hitChance=(isPlayerTgt?diff.botAcc:Math.max(diff.botAcc,.23))*(isPlayerTgt?1:.98)*clamp(1.25-dTgt/75,.25,1)*((tgt.speedNow||0)>6?.6:1);
+          /* precisão cai com a distância conforme a arma: sniper
+             acerta de longe, mas longe ninguém é laser */
+          var accFactor=clamp(1.18-dTgt/(range*1.12),.1,1);
+          if(dTgt>95&&!longGun&&!dmrGun)accFactor*=.62;
+          var hitChance=(isPlayerTgt?diff.botAcc:Math.max(diff.botAcc,.23))*
+            (isPlayerTgt?1:.98)*accFactor*((tgt.speedNow||0)>6?.55:1);
           if(matchElapsed()<60&&!isPlayerTgt)hitChance*=.72;
           if(b.character&&b.character.id==='trovao')hitChance*=1.35;
           var tPos=new THREE.Vector3(tgt.x+rand(-1,1),tgt.y+rand(1,1.9),tgt.z+rand(-1,1));
@@ -12241,29 +12845,36 @@ function updateBots(dt,time){
           var losOk=!wallPt&&hasLOS(mp.x,mp.y,mp.z,tgt.x,tgt.y+1.5,tgt.z);
           if(!losOk){
             b.seenAgo=Math.max(b.seenAgo,.55); /* perdeu de vista */
-            if(dPlayer<120){
+            if(dPlayer<260){
               tracer(mp,wallPt||tPos,gunTracerColor(b.gunSkin,0xff8a5a));
               if(wallPt)burst(wallPt,0xcbb98a,5,2.4);
             }
-            if(dPlayer<72)noiseBurst(.09,.1,2200);
+            if(dPlayer<120)noiseBurst(.09,.1,2200);
           }else if(Math.random()<hitChance){
             tPos.set(tgt.x,tgt.y+1.5,tgt.z);
-            if(dPlayer<120)tracer(mp,tPos,gunTracerColor(b.gunSkin,0xff8a5a));
+            if(dPlayer<260)tracer(mp,tPos,gunTracerColor(b.gunSkin,0xff8a5a));
             var botDmgMul=(b.character&&b.character.id==='maya'&&dTgt<18)?1.25:1;
+            /* dano pela arma e distância: sniper de longe machuca
+               de verdade, sem apagar ninguém num tiro só */
+            var farMul=(longGun||dmrGun)?1:clamp(1-(dTgt-90)/280,.7,1);
+            var dmgP=(longGun?rand(17,27):(dmrGun?rand(12,19):rand(6,13)))*
+              diff.botDmg*botDmgMul*farMul*Math.min(1.15,b.lootDmg||1);
             if(isPlayerTgt&&(driving||riding)&&Math.random()<.68)
               damageVehicle(driving||riding,rand(14,26)*diff.botDmg,false);
-            else if(isPlayerTgt)damagePlayer(rand(6,13)*diff.botDmg*botDmgMul*
-              Math.min(1.15,b.lootDmg||1),b.x,b.z,b);
+            else if(isPlayerTgt)damagePlayer(dmgP,b.x,b.z,b);
             else if(tgt.ridingVehicle&&Math.random()<.62)
               damageVehicle(tgt.ridingVehicle,rand(13,24)*diff.botDmg,false);
-            else damageBotFromBot(b,tgt,rand(13,22)*(.7+Math.max(diff.botDmg,.8)*.45)*
-              botDmgMul*(b.lootDmg||1));
+            else damageBotFromBot(b,tgt,
+              (longGun?rand(30,46):(dmrGun?rand(22,34):rand(13,22)))*
+              (.7+Math.max(diff.botDmg,.8)*.45)*botDmgMul*farMul*(b.lootDmg||1));
           }else{
-            tPos.x+=rand(-3.4,3.4);tPos.z+=rand(-3.4,3.4);tPos.y+=rand(-.6,1.2);
+            var missSpread=3.4+dTgt*.045;
+            tPos.x+=rand(-missSpread,missSpread);
+            tPos.z+=rand(-missSpread,missSpread);tPos.y+=rand(-.6,1.2);
             var missWall=rayBlockPoint(mp.x,mp.y,mp.z,tPos.x,tPos.y,tPos.z);
-            if(dPlayer<120)tracer(mp,missWall||tPos,gunTracerColor(b.gunSkin,0xff8a5a));
+            if(dPlayer<260)tracer(mp,missWall||tPos,gunTracerColor(b.gunSkin,0xff8a5a));
           }
-          if(dPlayer<72)noiseBurst(.09,.1,2200);
+          if(dPlayer<120)noiseBurst(.09,.1,2200);
           /* tiro atrai quem está perto e sem alvo */
           for(var hi=0;hi<bots.length;hi++){
             var hb=bots[hi];
@@ -13081,15 +13692,17 @@ var chuteTexCache={};
 function chuteSkinTexture(skin){
   if(!skin)return TEX.chutes[0];
   if(!chuteTexCache[skin.id])
-    chuteTexCache[skin.id]=parachuteTex(css(skin.shirt),css(skin.accent));
+    chuteTexCache[skin.id]=parachuteTex(css(skin.shirt),css(skin.accent),skin);
   return chuteTexCache[skin.id];
 }
 function applyChuteSkin(g,skin){
   if(!g||!g.userData.canopy)return;
   var m=g.userData.canopy.material;
   m.map=chuteSkinTexture(skin);
-  m.emissive=new THREE.Color(skin&&skin.effect==='aura'?skin.accent:0x000000);
-  m.emissiveIntensity=skin&&skin.effect==='aura'?.38:0;
+  var glow=skin&&(skin.effect==='aura'||skin.effect==='brilho'||
+    skin.effect==='prisma');
+  m.emissive=new THREE.Color(glow?skin.accent:0x000000);
+  m.emissiveIntensity=glow?(skin.effect==='brilho'?.2:.38):0;
   m.needsUpdate=true;
 }
 function playerChuteTex(){return chuteSkinTexture(equippedChuteSkin());}
@@ -13100,12 +13713,15 @@ function trailColor(skin,t){
   if(!skin)return 0xffffff;
   if(skin.effect==='arcoiris'||skin.effect==='prisma')
     return new THREE.Color().setHSL((t*.55)%1,.95,.62).getHex();
-  if(skin.effect==='fumaca')return 0xf2f2f2;
-  if(skin.effect==='fogo')return Math.random()<.5?0xff6a12:0xffc02e;
-  if(skin.effect==='gelo')return 0x9fe8ff;
-  if(skin.effect==='eletrico')return 0x7ae0ff;
-  if(skin.effect==='ouro')return 0xffd24d;
-  if(skin.effect==='estrelas')return 0xfff2a8;
+  /* cor do efeito misturada com a cor própria da skin: dois rastros
+     de fogo não são idênticos */
+  if(skin.effect==='fumaca')return Math.random()<.75?0xf2f2f2:skin.shirt;
+  if(skin.effect==='fogo')
+    return Math.random()<.4?skin.accent:(Math.random()<.5?0xff6a12:0xffc02e);
+  if(skin.effect==='gelo')return Math.random()<.45?skin.accent:0x9fe8ff;
+  if(skin.effect==='eletrico')return Math.random()<.45?skin.accent:0x7ae0ff;
+  if(skin.effect==='ouro')return Math.random()<.4?skin.accent:0xffd24d;
+  if(skin.effect==='estrelas')return Math.random()<.45?skin.accent:0xfff2a8;
   return Math.random()<.6?skin.accent:skin.shirt;
 }
 function emitTrail(x,y,z,skin,dt,rate){
@@ -13278,6 +13894,12 @@ function planeTexture(skin){
   var stripe=skin?css(skin.accent):'#e86a17';
   var t=canvasTex(1024,512,function(ctx,w,h){
     ctx.fillStyle=base;ctx.fillRect(0,0,w,h);
+    /* estampa própria da skin na fuselagem inteira */
+    if(skin){
+      ctx.save();ctx.globalAlpha=.5;
+      drawPattern(ctx,w,h,skin.pattern,skin.shirt,skin.accent,skin.seed);
+      ctx.restore();
+    }
     /* painéis e desgaste */
     speckle(ctx,w,h,900,['#5a6852','#72826a','#4e5c48','#7d8c72'],6,42,.4);
     ctx.strokeStyle='rgba(40,48,38,.5)';ctx.lineWidth=2;
@@ -13396,10 +14018,16 @@ function buildPlane(){
   var navL=navLight(0xff2a2a,-16.6,3.35,1.2);
   var navR=navLight(0x2aff5a,16.6,3.35,1.2);
   var strobe=navLight(0xffffff,0,7.6,-17.6);
+  /* aura da skin do avião (rara pra cima): halo colorido no avião */
+  var auraGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:sunHaloTex,
+    transparent:true,opacity:0,color:0xffb02e,depthWrite:false,
+    blending:THREE.AdditiveBlending}));
+  auraGlow.scale.set(46,20,1);auraGlow.position.set(0,1.4,-2);
+  auraGlow.visible=false;g.add(auraGlow);
   g.visible=false;
   scene.add(g);
   return {group:g,props:props,rampPivot:rampPivot,jumpLightMat:jumpLightMat,
-    jumpGlow:jumpGlow,navL:navL,navR:navR,strobe:strobe,
+    jumpGlow:jumpGlow,navL:navL,navR:navR,strobe:strobe,auraGlow:auraGlow,
     bodyMat:olive,plainMat:olivePlain,accentMat:orange};
 }
 /* som do motor: ronco grave + ruído, volume pela distância */
@@ -13440,21 +14068,61 @@ function planeSeatPos(b,out){
   var i=Math.max(0,bots.indexOf(b));
   return planeLocalToWorld(i%2?1.05:-1.05,-1.72,-5.2-(i%6)*1.2,out);
 }
+var PLANE_EFFECTS={nenhum:'Pintura especial do avião',
+  brilho:'Brilho colorido no avião',aura:'Aura brilhante no avião',
+  rastro:'Rastro colorido nas asas',fogo:'Rastro de fogo nas asas',
+  gelo:'Cristais de gelo nas asas',eletrico:'Raios elétricos no avião',
+  galaxia:'Poeira de galáxia no rastro',ouro:'Pó de ouro no rastro',
+  prisma:'Aura prisma multicolor'};
 function applyPlaneSkin(skin){
   if(!plane)return;
   plane.bodyMat.map=planeTexture(skin);
   plane.bodyMat.needsUpdate=true;
   plane.plainMat.color.setHex(skin?skin.shirt:0x66755e);
   plane.accentMat.color.setHex(skin?skin.accent:0xe86a17);
-  if(skin&&skin.effect==='aura'){
-    plane.plainMat.emissive=new THREE.Color(skin.accent);
-    plane.plainMat.emissiveIntensity=.16;
-  }else{
-    plane.plainMat.emissive=new THREE.Color(0x000000);
-    plane.plainMat.emissiveIntensity=0;
+  /* rara pra cima: brilho/aura na fuselagem + halo; o rastro de
+     partículas sai em updatePlaneFlight */
+  var fx=skin?skin.effect:'nenhum';
+  var glow=fx&&fx!=='nenhum';
+  plane.plainMat.emissive=new THREE.Color(glow?skin.accent:0x000000);
+  plane.plainMat.emissiveIntensity=glow?
+    (fx==='brilho'?.1:(fx==='prisma'?.3:.2)):0;
+  if(plane.auraGlow){
+    plane.auraGlow.visible=!!glow;
+    if(glow){
+      plane.auraGlow.material.color.setHex(skin.accent);
+      plane.auraGlow.material.opacity=fx==='brilho'?.22:
+        (fx==='prisma'?.55:.4);
+      var sc=fx==='prisma'?58:(fx==='aura'?50:42);
+      plane.auraGlow.scale.set(sc,sc*.44,1);
+    }
   }
 }
+/* partículas do efeito da skin do avião: pontas das asas + cauda,
+   cor do efeito misturada com a cor própria da skin */
+var planeFxAcc=0;
+function emitPlaneFx(dt,time){
+  var skin=equippedPlaneSkin();
+  if(!skin||!skin.effect||skin.effect==='nenhum')return;
+  if(skin.effect==='brilho'&&Math.random()>.5)return;
+  planeFxAcc+=dt*(skin.effect==='brilho'?14:42);
+  var spots=[[-15.6,3.3,1.2],[15.6,3.3,1.2],[0,3.4,-17.4]];
+  while(planeFxAcc>=1){
+    planeFxAcc-=1;
+    var s=spots[Math.floor(Math.random()*spots.length)];
+    planeLocalToWorld(s[0]+rand(-.6,.6),s[1]+rand(-.4,.4),
+      s[2]+rand(-.6,.6),_pw);
+    var col=skin.effect==='prisma'?
+      new THREE.Color().setHSL((time*.5)%1,.95,.62).getHex():
+      trailColor({effect:skin.effect,accent:skin.accent,
+        shirt:skin.shirt},time);
+    burst(new THREE.Vector3(_pw.x,_pw.y,_pw.z),col,2,1.6);
+  }
+  if(skin.effect==='prisma'&&plane.auraGlow)
+    plane.auraGlow.material.color.setHSL((time*.5)%1,.95,.62);
+}
 function setupFlight(mode,targetX,targetZ){
+  if(mode==='intro'&&typeof cancelEmote==='function')cancelEmote();
   if(!plane)plane=buildPlane();
   applyPlaneSkin(equippedPlaneSkin());
   var f=planeFlight;
@@ -13561,6 +14229,8 @@ function updatePlaneFlight(dt,time){
   plane.group.position.set(px,f.alt+bobY,pz);
   plane.group.rotation.set(Math.sin(f.t*.9)*.012,f.heading,Math.sin(f.t*.7)*.02);
   plane.props.forEach(function(p,i){p.rotation.z+=dt*(52+i*3);});
+  /* efeito da skin do avião soltando na partida (rara pra cima) */
+  if(plane.group.visible)emitPlaneFx(dt,time);
   /* strobe piscando */
   var strobeOn=(time*1.4)%1<.07;
   plane.strobe.emissiveIntensity=strobeOn?5:.25;
@@ -13965,6 +14635,7 @@ function preLobbySpot(i,total){
   return{x:PRELOBBY.x+Math.cos(a)*r,z:PRELOBBY.z+Math.sin(a)*r,y:PRELOBBY.y+.4};
 }
 function beginPreLobby(seconds,total){
+  if(typeof cancelEmote==='function')cancelEmote();
   buildPreLobbyIsland();
   PRELOBBY.group.visible=true;
   PRELOBBY.active=true;
@@ -14100,6 +14771,7 @@ function updatePreLobby(dt,time){
   if(PRELOBBY.t<=0)endPreLobby();
 }
 function startGame(){
+  if(typeof cancelEmote==='function')cancelEmote();
   /* dono online já ligou o relógio em netHostStartMatch (antes de
      mandar o start); offline o relógio liga aqui */
   if(!(typeof NET!=='undefined'&&NET.active&&NET.role==='host'&&NET.started)){
@@ -14397,13 +15069,16 @@ var NET={
      entrada nova do mesmo jogador */
   sessionId:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,9),
   pendingStart:{},lastHostSignalAt:0,hostSid:null,startingAt:0,
-  leaveAnnounced:false,watchT:null
+  leaveAnnounced:false,watchT:null,
+  myTeamPick:null, /* equipe escolhida (0..5) ou -1 SOLO; dono confirma */
+  zombie:'' /* modo zumbi da sala (convidado aprende pelo roster) */
 };
 var NET_START_RESEND_MS=7000; /* reenvio do start até o amigo confirmar */
 function netPeerId(code){return 'ilha-do-caos-sala-'+code.toLowerCase();}
 function netHelloData(){
   return {t:'hello',nick:playerNick(),pid:myPlayerId(),charId:SAVE.charId,
     charSkin:SAVE.charSkin,gunSkin:SAVE.gunSkin,map:MAP_ID,seed:WORLD_SEED,
+    team:validTeamPick(NET.myTeamPick)?NET.myTeamPick:null,
     sid:NET.sessionId};
 }
 function netSendHello(){
@@ -14447,14 +15122,24 @@ function netUpdateSelfRoster(){
   self.nick=playerNick();self.pid=myPlayerId();self.charId=SAVE.charId;
   self.charSkin=SAVE.charSkin;self.gunSkin=SAVE.gunSkin;
   self.id=NET.role==='host'?'host':(NET.peer?NET.peer.id:self.id);
+  /* dono entra na primeira equipe com vaga (ou na que ele já
+     escolheu); convidado recebe a equipe do dono pelo roster */
+  if(NET.role==='host'&&teamPickOf(self)===null){
+    self.team=(validTeamPick(NET.myTeamPick)&&
+      teamHasSlot(NET.roster,NET.myTeamPick,self))?
+      NET.myTeamPick:firstTeamWithSlot(NET.roster);
+    NET.myTeamPick=self.team;
+  }
 }
 function netBroadcastRoster(){
   netBroadcast({t:'roster',code:NET.code,map:MAP_ID,seed:WORLD_SEED,mapName:MAP_NAME,squad:!!SAVE.squad,
+    zombie:SAVE.zombieMode||'',
     srv:(typeof SRV!=='undefined'?SRV.roomCode:null),
     sid:NET.sessionId,
     players:NET.roster.map(function(r){
       return {id:r.id||null,nick:r.nick,pid:r.pid||null,charId:r.charId,
-        charSkin:r.charSkin||null,gunSkin:r.gunSkin||null,host:!!r.host};
+        charSkin:r.charSkin||null,gunSkin:r.gunSkin||null,host:!!r.host,
+        team:teamPickOf(r)};
     })});
 }
 function syncLobbyUI(){
@@ -14469,18 +15154,26 @@ function syncLobbyUI(){
     $('lobbyMapInfo').textContent='Mapa: '+MAP_NAME+
       (NET.role==='host'?' · você é o dono da sala':' · sala do seu amigo')+
       ' · '+NET.roster.length+' de '+MAX_REAL_PLAYERS+' jogadores reais · '+(80-NET.roster.length)+' bots'+
-      (squadMode?' · squads de 5: amigos no mesmo time, bots completam':' · bots completam até 80');
+      ' · escolha sua equipe abaixo (ou SOLO): bots completam até 80';
+    /* seleção de equipe substitui o liga/desliga de squad na sala */
     var squadBtn=$('btnSquadLobby');
-    if(squadBtn)squadBtn.textContent='SQUADS DE 5: '+(squadMode?'LIGADO':'DESLIGADO');
+    if(squadBtn)squadBtn.style.display='none';
+    renderTeamPick();
     var list=$('lobbyPlayers');
     list.innerHTML='';
-    NET.roster.forEach(function(r,ri){
+    var myPick=myTeamPick();
+    NET.roster.forEach(function(r){
       var ch=characterById(r.charId||'rex');
       var div=document.createElement('div');
       div.className='lobbyPlayer';
-      div.innerHTML='<span class="dot"'+(squadMode&&ri>=5?' style="background:#ff5a3c;box-shadow:0 0 9px #ff5a3c"':'')+'></span>'+escHtml(r.nick)+
+      var pick=teamPickOf(r);
+      var sameTeam=pick!==null&&pick===myPick&&pick!==SOLO_TEAM;
+      var teamLabel=pick===SOLO_TEAM?'SOLO':
+        (pick===null?'':(sameTeam||r.self?'SEU TIME · EQUIPE '+(pick+1):
+          'EQUIPE '+(pick+1)));
+      div.innerHTML='<span class="dot"'+(!r.self&&!sameTeam?' style="background:#ff5a3c;box-shadow:0 0 9px #ff5a3c"':'')+'></span>'+escHtml(r.nick)+
         (r.self?' (você)':'')+'<small>'+ch.name+' · '+ch.ability+
-        (r.host?' · DONO':'')+(squadMode?' · '+(ri<5?'TIME A':'TIME B'):'')+
+        (r.host?' · DONO':'')+(teamLabel?' · '+teamLabel:'')+
         (r.pid?' · ID '+formatId(r.pid):'')+'</small>';
       list.appendChild(div);
     });
@@ -14503,6 +15196,103 @@ function syncLobbyUI(){
   refreshLobbyFriends();
   syncModeUI();
 }
+/* tela de selecionar equipe estilo CS, dentro do card da sala:
+   Equipe 1..6 com vagas e integrantes + SOLO. Vale pra sala
+   privada de 30 e pra partida pública (mesma sala/lobby). */
+function renderTeamPick(){
+  var box=$('teamPick');if(!box)return;
+  var zombie=NET.role==='host'?SAVE.zombieMode:NET.zombie;
+  if(zombie){box.innerHTML='';box.style.display='none';return;}
+  box.style.display='';
+  var mine=myTeamPick();
+  var canPick=!NET.started&&(NET.role==='host'||NET.rosterSelf);
+  var html='<h4>⚔️ ESCOLHER EQUIPE</h4>'+
+    '<p class="teamHint">Toca numa equipe pra entrar ou trocar '+
+    '(só se tiver vaga). No lobby só aparece o seu time nas 5 '+
+    'plataformas — os outros jogadores da sala ficam nas equipes '+
+    'deles. <b>SOLO</b> é sem time: só você na plataforma do centro, '+
+    'cada um por si.</p><div class="teamGrid">';
+  for(var t=0;t<TEAM_COUNT;t++){
+    var members=rosterTeamMembers(NET.roster,t);
+    var isMine=mine===t,full=members.length>=TEAM_SIZE;
+    html+='<div class="teamCard'+(isMine?' mine':'')+(full&&!isMine?' full':'')+'">'+
+      '<div class="teamHead">EQUIPE '+(t+1)+
+      '<span class="vagas">'+members.length+'/'+TEAM_SIZE+
+      (full?' · LOTADA':' · '+(TEAM_SIZE-members.length)+' vaga'+
+        (TEAM_SIZE-members.length===1?'':'s'))+'</span></div>'+
+      '<div class="teamMembers">'+
+      (members.length?members.map(function(r){
+        return '<span class="teamMember'+(r.self?' me':'')+'">'+
+          escHtml(r.nick||'Jogador')+(r.self?' (você)':'')+
+          (r.host?' ★':'')+'</span>';
+      }).join(''):'<span class="teamEmpty">Ninguém ainda — entra aí!</span>')+
+      '</div>'+
+      '<button type="button" class="teamBtn" data-team="'+t+'"'+
+      ((!canPick||isMine||full)?' disabled':'')+'>'+
+      (isMine?'✓ VOCÊ ESTÁ NESTA EQUIPE':
+        (full?'EQUIPE LOTADA':'ENTRAR NA EQUIPE '+(t+1)))+
+      '</button></div>';
+  }
+  var solos=rosterTeamMembers(NET.roster,SOLO_TEAM);
+  var soloMine=mine===SOLO_TEAM;
+  html+='<div class="teamCard soloCard'+(soloMine?' mine':'')+'">'+
+    '<div class="teamHead">🎯 SOLO — SEM TIME'+
+    '<span class="vagas">cada um por si</span></div>'+
+    '<div class="teamMembers">'+
+    (solos.length?solos.map(function(r){
+      return '<span class="teamMember'+(r.self?' me':'')+'">'+
+        escHtml(r.nick||'Jogador')+(r.self?' (você)':'')+
+        (r.host?' ★':'')+'</span>';
+    }).join(''):'<span class="teamEmpty">Ninguém solo ainda.</span>')+
+    '</div>'+
+    '<button type="button" class="teamBtn" data-team="'+SOLO_TEAM+'"'+
+    ((!canPick||soloMine)?' disabled':'')+'>'+
+    (soloMine?'✓ VOCÊ ESTÁ SOLO':'JOGAR SOLO, SEM EQUIPE')+
+    '</button></div>';
+  html+='</div>';
+  if(!canPick&&!NET.started)
+    html+='<p class="teamHint">Entrando na sala... assim que o dono '+
+      'confirmar sua entrada, dá pra escolher a equipe aqui.</p>';
+  box.innerHTML=html;
+}
+/* tocar numa equipe: dono aplica na hora; convidado pede pro dono,
+   que valida a vaga e sincroniza todo mundo pelo roster */
+function pickTeam(t){
+  if(!validTeamPick(t)||NET.started||!NET.active)return;
+  if(myTeamPick()===t)return;
+  audio();
+  NET.myTeamPick=t;
+  if(NET.role==='host'){
+    var me=myRosterEntry();
+    if(!me)return;
+    if(!teamHasSlot(NET.roster,t,me)){
+      toast('EQUIPE '+(t+1)+' LOTADA (5/5) — escolhe outra ou vai SOLO',3600);
+      NET.myTeamPick=teamPickOf(me);
+      renderTeamPick();return;
+    }
+    me.team=t;
+    netBroadcastRoster();syncLobbyUI();
+    toast(t===SOLO_TEAM?'🎯 VOCÊ ESTÁ SOLO — só você na plataforma do centro':
+      '⚔️ VOCÊ ENTROU NA EQUIPE '+(t+1),3000);
+    tone(760,.12,'sine',.13);
+    return;
+  }
+  if(!NET.rosterSelf){
+    toast('Espera entrar na sala pra escolher a equipe',3000);return;
+  }
+  var msg={t:'teamPick',team:t,pid:myPlayerId(),sid:NET.sessionId};
+  netSendToHost(msg);
+  if(NET.relayConn&&NET.relayConn!==NET.hostConn&&NET.relayConn.open){
+    try{NET.relayConn.send(msg);}catch(e){}
+  }
+  netSetStatus(t===SOLO_TEAM?'🎯 Pedindo pra jogar SOLO...':
+    '⚔️ Pedindo vaga na EQUIPE '+(t+1)+'...');
+}
+document.addEventListener('click',function(e){
+  var btn=e.target&&e.target.closest?e.target.closest('.teamBtn'):null;
+  if(!btn||btn.disabled)return;
+  pickTeam(parseInt(btn.getAttribute('data-team'),10));
+});
 function netMakeCode(){
   var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789',code='';
   for(var i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];
@@ -14637,7 +15427,7 @@ function netPeerOptions(){
     {urls:'turn:turn.anyfirewall.com:443?transport=tcp',username:'webrtc',credential:'webrtc'}
   ]}};
 }
-var NET_VERSION=10; /* v10: 30 reais + fila pública + descartar item + lobby atirando */
+var NET_VERSION=11; /* v11: seleção de equipe estilo CS (6 equipes de 5) + SOLO na sala de 30 */
 function netInit(){
   if(!ROOM_HASH.code)return;
   NET.code=ROOM_HASH.code;
@@ -15025,12 +15815,41 @@ function netHostData(conn,data){
     entry.charId=data.charId||'rex';
     entry.charSkin=data.charSkin||null;
     entry.gunSkin=data.gunSkin||null;
+    /* equipe: quem já estava mantém a dele; quem chegou agora cai
+       na equipe que pediu (se tiver vaga) ou na primeira com vaga */
+    if(teamPickOf(entry)===null){
+      var want=validTeamPick(data.team)?data.team:null;
+      entry.team=(want!==null&&teamHasSlot(NET.roster,want,entry))?
+        want:firstTeamWithSlot(NET.roster);
+    }
     netUpdateSelfRoster();
     netBroadcastRoster();syncLobbyUI();
     netSetStatus('👥 '+NET.roster.length+' de '+MAX_REAL_PLAYERS+' na sala (você + '+
       (NET.roster.length-1)+(NET.roster.length-1===1?' amigo':' amigos')+'). '+
       (NET.roster.length<2?'Esperando 1 amigo pra liberar o começo...':
         'Já pode COMEÇAR — não precisa esperar encher (até 30 reais + bots até 80)!'));
+    return;
+  }
+  if(data.t==='teamPick'){
+    /* convidado quer trocar de equipe (ou ir SOLO): dono valida a
+       vaga e sincroniza todo mundo pelo roster */
+    if(NET.started)return;
+    var pickEntry=NET.roster.filter(function(r){
+      return !r.self&&(r.id===conn.peer||
+        (data.pid&&r.pid===cleanIdInput(data.pid)));
+    })[0];
+    if(!pickEntry||!validTeamPick(data.team))return;
+    pickEntry.lastSeenAt=Date.now();
+    if(teamPickOf(pickEntry)===data.team){
+      netBroadcastRoster();syncLobbyUI();return;
+    }
+    if(!teamHasSlot(NET.roster,data.team,pickEntry)){
+      netSendTo(pickEntry.id,{t:'teamFull',team:data.team});
+      netBroadcastRoster();syncLobbyUI();
+      return;
+    }
+    pickEntry.team=data.team;
+    netBroadcastRoster();syncLobbyUI();
     return;
   }
   var slot=null;
@@ -15166,9 +15985,12 @@ function netHostData(conn,data){
       if(v.driver===slot)v.driver=null;
       if(v.passenger===slot)v.passenger=null;
     });
-    if(data.id>=0&&vehicles[data.id]){
-      if(data.seat==='driver')vehicles[data.id].driver=slot;
-      else if(data.seat==='pass')vehicles[data.id].passenger=slot;
+    resetSeatedChar(slot.char);
+    if(data.id>=0&&vehicles[data.id]&&!vehicles[data.id].dead){
+      if(data.seat==='driver'){vehicles[data.id].driver=slot;
+        seatCharInVehicle(slot,vehicles[data.id],false);}
+      else if(data.seat==='pass'){vehicles[data.id].passenger=slot;
+        seatCharInVehicle(slot,vehicles[data.id],true);}
     }
     return;
   }
@@ -15179,6 +16001,7 @@ function netHostData(conn,data){
       vv.z=clamp(+data.z||0,-ISLAND_R,ISLAND_R);
       vv.y=clamp(+data.y||0,-5,260);
       vv.yaw=+data.yaw||0;vv.speed=+data.speed||0;
+      vv.steer=clamp(+data.steer||0,-1,1);
     }
     return;
   }
@@ -15222,11 +16045,13 @@ function netGuestData(data){
       location.reload();return;
     }
     NET.squad=!!data.squad;
+    NET.zombie=data.zombie||'';
     if(data.srv&&typeof srvJoinRoom==='function')srvJoinRoom(data.srv);
     if(data.sid)NET.hostSid=data.sid;
     NET.roster=data.players.map(function(r){
       return {id:r.id||null,nick:r.nick,pid:r.pid||null,charId:r.charId,
-        charSkin:r.charSkin||null,gunSkin:r.gunSkin||null,host:r.host,self:false};
+        charSkin:r.charSkin||null,gunSkin:r.gunSkin||null,host:r.host,self:false,
+        team:validTeamPick(r.team)?r.team:null};
     });
     /* quem sou eu é pela minha conexão — nick ou ID repetido (ex.: duas
        abas do mesmo aparelho) não faz o dono sumir da plataforma */
@@ -15240,6 +16065,7 @@ function netGuestData(data){
     }
     NET.roster.forEach(function(r){
       if(!r.self&&r.pid)saveFriend(r.pid,r.nick);
+      if(r.self&&teamPickOf(r)!==null)NET.myTeamPick=r.team;
     });
     if(NET.roster.some(function(r){return r.self;})){
       if(!NET.rosterSelf){
@@ -15252,6 +16078,15 @@ function netGuestData(data){
       netSetStatus('✅ Você está na sala! 👥 '+NET.roster.length+
         ' de '+MAX_REAL_PLAYERS+' na sala — o dono pode começar com poucos amigos ou esperar até 30 reais (bots completam até 80).');
     }
+    syncLobbyUI();
+    return;
+  }
+  if(data.t==='teamFull'){
+    /* dono recusou: equipe lotou antes do pedido chegar */
+    var meNow=myRosterEntry();
+    NET.myTeamPick=meNow?teamPickOf(meNow):null;
+    toast('EQUIPE '+((+data.team||0)+1)+' LOTADA (5/5) — escolhe outra ou vai SOLO',3800);
+    tone(220,.16,'square',.12);
     syncLobbyUI();
     return;
   }
@@ -15581,9 +16416,9 @@ function netHostStartMatch(){
     setCharWeapon(b.char,'pistola',b.gunSkin);
     updateNameplate(b.char,b.name,'#ff9a7a');
   });
-  /* online é sempre time com os amigos: cai, revive, bolinha no
-     mapa e HUD do time funcionam igual ao offline (o SOLO do menu
-     vale pro offline; com amigo na sala, vocês são um squad) */
+  /* equipes são as escolhidas na sala (Equipe 1..6 ou SOLO): cai,
+     revive, bolinha no mapa e HUD valem só pra quem tem time;
+     SOLO joga por si, sem revive */
   if(SAVE.zombieMode)setupZombieTeams(guests);
   else setupSquadOnlineHost(guests);
   NET.started=true;
@@ -15624,12 +16459,15 @@ function netHostStartMatch(){
     netSendStartToGuest(r,msg,false);
   });
   closePanel('lobbyMenu');
-  toast('PARTIDA ONLINE COMEÇOU! Seus amigos estão no seu time (verde) — '+
+  toast('PARTIDA ONLINE COMEÇOU! '+(myTeamPick()===SOLO_TEAM?
+    'Você está SOLO — cada um por si!':
+    'Sua equipe está de verde — ')+
     NET.roster.length+' jogadores reais + bots até 80',4200);
   syncLobbyUI();
 }
 function netGuestStartMatch(data){
   if(NET.started)return; /* start repetido por outro canal */
+  if(typeof cancelEmote==='function')cancelEmote();
   data=netExpandStart(data);
   stopLobbyMusic();
   ntPublishPresence(true);
@@ -15709,7 +16547,10 @@ function netGuestStartMatch(data){
   $('killfeed').innerHTML='';
   beginPreLobby(Math.max(0,MATCH.preLobby-matchElapsedSec()),MATCH.preLobby);
   audio();startWindAmbience();tryLandscapeLock();
-  toast('PARTIDA ONLINE! Seu time está de verde — abre o MAPA, marca onde cair e salta na luz verde (junto ou separado, você escolhe)',4400);
+  toast('PARTIDA ONLINE! '+(myTeamPick()===SOLO_TEAM?
+    'Você está SOLO — cada um por si!':
+    'Sua equipe está de verde')+
+    ' — abre o MAPA, marca onde cair e salta na luz verde (junto ou separado, você escolhe)',4400);
 }
 function netRemoteTick(b,dt,time){
   /* a bordo do avião: assento interno sincronizado, sem atraso */
@@ -15880,6 +16721,8 @@ function netTick(dt){
           toR:r2(zone.toR),shrinkDur:zone.shrinkDur},
         alive:aliveCount(),
         planeDist:planeFlight.active?Math.round(planeFlight.dist):-1,
+    rain:Math.round((weather.rainI||0)*100)/100,
+        rain:Math.round((weather.rainI||0)*100)/100,
         you:{hp:slot?Math.ceil(slot.hp):0,shield:slot?Math.ceil(slot.shield||0):0,
           alive:slot?slot.alive:false,downed:slot?!!slot.downed:false,
           bleed:slot?Math.ceil(slot.bleed||0):0},
@@ -15889,7 +16732,9 @@ function netTick(dt){
         wave:ZOMBIE.wave,
         vehicles:vehicles.map(function(v){
           return [v.id,r2(v.x),r2(v.z),r2(v.y),Math.round(v.yaw*100)/100,
-            Math.ceil(v.hp),v.dead?1:0,r2(v.speed)];
+            Math.ceil(v.hp),v.dead?1:0,r2(v.speed),
+            Math.round((v.steer||0)*100)/100,
+            netOccupantId(v.driver),netOccupantId(v.passenger)];
         }),
         ents:ents});
     });
@@ -15918,12 +16763,27 @@ function netApplySnapshot(data){
     zone.toR=data.zone.toR;zone.shrinkDur=data.zone.shrinkDur||30;
   }
   NET.aliveNet=data.alive;
+  if(typeof data.rain==='number')weather.netRainI=clamp(data.rain,0,1);
   if(data.zombies)applyZombieSnapshot(data.zombies);
   if(typeof data.wave==='number')ZOMBIE.wave=data.wave;
   if(data.vehicles)data.vehicles.forEach(function(e){
     var v=vehicles[e[0]];if(!v)return;
     if(driving!==v){v.netX=e[1];v.netZ=e[2];v.netY=e[3];v.netYaw=e[4];v.netSpeed=e[7];}
     v.hp=e[5];
+    if(typeof e[8]==='number'&&driving!==v)v.steer=e[8];
+    /* ocupantes: amigo dirigindo/de carona aparece sentado certo,
+       mãos no guidão/volante, igual no aparelho dele */
+    if(e.length>10){
+      var occ=[[e[9],false],[e[10],true]];
+      occ.forEach(function(pair){
+        var ent=(pair[0]===null||pair[0]===undefined)?null:
+          (pair[0]===NET.mySlot?player:NET.entMap[pair[0]]);
+        var cur=pair[1]?v.passenger:v.driver;
+        if(cur&&cur!==ent&&cur!==player)resetSeatedChar(cur.char);
+        if(pair[1])v.passenger=ent;else v.driver=ent;
+        if(ent&&ent!==player)seatCharInVehicle(ent,v,pair[1]);
+      });
+    }
     if(e[6]&&!v.dead)damageVehicle(v,9999,false);
   });
   if(data.planeDist>=0&&planeFlight.active&&planeFlight.mode==='intro')
@@ -17965,7 +18825,9 @@ function srvHostSnap(guests){
     wave:ZOMBIE.wave,
     vehicles:vehicles.map(function(v){
       return [v.id,r2(v.x),r2(v.z),r2(v.y),Math.round(v.yaw*100)/100,
-        Math.ceil(v.hp),v.dead?1:0,r2(v.speed)];
+        Math.ceil(v.hp),v.dead?1:0,r2(v.speed),
+        Math.round((v.steer||0)*100)/100,
+        netOccupantId(v.driver),netOccupantId(v.passenger)];
     }),
     ents:ents});
 }
@@ -19452,9 +20314,13 @@ var EMOTE_TRACKS={
     mel:[12,0,15,0,19,0,15,12,14,0,17,0,19,0,0,0],
     bass:[0,0,7,0,0,0,7,12],kick:'x.......x...x...',snare:'....x.......x...',hat:'x.x.x.x.x.x.x.x.'}
 };
-var emoteMusic={timer:null,gain:null,step:0,nextT:0,track:null};
+var emoteMusic={timer:null,gain:null,step:0,nextT:0,track:null,
+  endTimer:null,token:0};
 function stopEmoteMusic(){
   if(emoteMusic.timer){clearInterval(emoteMusic.timer);emoteMusic.timer=null;}
+  if(emoteMusic.endTimer){clearTimeout(emoteMusic.endTimer);
+    emoteMusic.endTimer=null;}
+  emoteMusic.token++;
   if(emoteMusic.gain&&AC){
     var g=emoteMusic.gain,t=AC.currentTime;
     try{
@@ -19527,8 +20393,12 @@ function playEmote(id){
   audio();
   if(em.music){
     startEmoteMusic(em.music);
-    setTimeout(function(){
-      if(player&&player.char.emoteId===em.id)stopEmoteMusic();
+    /* para quando o emote acaba, sem depender do personagem atual:
+       ao entrar na partida o boneco é recriado e a conferência antiga
+       nunca parava a música, que invadia a partida */
+    var token=emoteMusic.token;
+    emoteMusic.endTimer=setTimeout(function(){
+      if(emoteMusic.token===token)stopEmoteMusic();
     },em.dur*1000);
   }else{
     stopEmoteMusic();
@@ -19720,75 +20590,185 @@ function updateShowcaseTag(){
   $('showcaseSkin').style.display='none';
   refreshPointsUI();
 }
+/* INVENTÁRIO: só o que é do jogador (comprado/ganhou + grátis
+   iniciais + padrão), pra equipar. Skin da loja NÃO aparece aqui
+   antes de comprar — comprou, entra aqui na hora. */
+function invSection(title,hint){
+  var sec=document.createElement('div');
+  sec.className='invSection';
+  sec.innerHTML='<h3>'+title+'</h3><p class="invHint">'+hint+'</p>';
+  var cards=document.createElement('div');
+  cards.className='invCards';
+  sec.appendChild(cards);
+  return {sec:sec,cards:cards};
+}
+function invEmptyCard(text,shopTabName,btnLabel){
+  var div=document.createElement('div');
+  div.className='invEmpty';
+  div.innerHTML=escHtml(text);
+  var b=document.createElement('button');
+  b.className='buy';b.textContent=btnLabel||'ABRIR A LOJA';
+  b.addEventListener('click',function(){
+    audio();closePanel('invMenu');
+    if(shopTabName){shopTab=shopTabName;syncShopTabs();}
+    openPanel('shopMenu');
+  });
+  div.appendChild(b);
+  return div;
+}
+function invSkinCard(skin,equippedId){
+  var rar=RARITIES[skin.rarity];
+  var card=document.createElement('div');
+  card.className='skinCard';
+  card.style.borderColor=rar.color;
+  card.innerHTML='<canvas width="256" height="150"></canvas>'+
+    '<div class="nm">'+escHtml(skin.name)+'</div>'+
+    '<div class="rr" style="color:'+rar.color+'">'+rar.label+'</div>'+
+    '<div class="fx">'+escHtml(skinFxText(skin))+'</div>';
+  var btn=document.createElement('button');
+  var isEq=equippedId===skin.id;
+  btn.className='buy '+(isEq?'equipped':'owned');
+  btn.textContent=isEq?'EQUIPADA':'EQUIPAR';
+  btn.addEventListener('click',function(){audio();equipSkin(skin);});
+  card.appendChild(btn);
+  drawSkinPreview(card.querySelector('canvas'),skin);
+  return card;
+}
+function invDefaultCard(type,equippedId){
+  var names={char:'Visual do personagem',gun:'Arma padrão',
+    chute:'Paraquedas laranja',trail:'Sem rastro',plane:'Avião do esquadrão'};
+  var card=document.createElement('div');
+  card.className='skinCard';
+  card.innerHTML='<canvas width="256" height="150"></canvas>'+
+    '<div class="nm">'+names[type]+'</div>'+
+    '<div class="rr" style="color:#b8c4cc">PADRÃO · GRÁTIS</div>'+
+    '<div class="fx">O visual original, sempre seu</div>';
+  var btn=document.createElement('button');
+  btn.className='buy '+(!equippedId?'equipped':'owned');
+  btn.textContent=!equippedId?'EQUIPADO':'EQUIPAR';
+  btn.addEventListener('click',function(){audio();equipSkin(null,type);});
+  card.appendChild(btn);
+  drawSkinPreview(card.querySelector('canvas'),
+    type==='char'?characterSkin(playerCharacter()):
+    {id:'def-'+type,type:type,rarity:'comum',pattern:'carbono',
+     shirt:type==='chute'?0xf2760a:0x39424c,pants:0x22282e,
+     accent:0xff8a12,effect:'nenhum',seed:99});
+  return card;
+}
 function renderInventory(){
   var grid=$('invGrid');
   grid.innerHTML='';
-  var ch=playerCharacter(),csk=equippedCharSkin(),gsk=equippedGunSkin();
-  var cards=[
-    {title:'PERSONAGEM',cur:ch.name,sub:ch.ability+' — '+ch.desc,btn:'TROCAR PERSONAGEM',
-     fn:function(){closePanel('invMenu');openPanel('charMenu');}},
-    {title:'SKIN DO PERSONAGEM',cur:csk?csk.name:'Visual do personagem',
-     sub:csk?RARITIES[csk.rarity].label+' · vestida no seu boneco':'Sem skin equipada — compra na loja!',
-     btn:'TROCAR SKIN',fn:function(){closePanel('invMenu');shopTab='char';syncShopTabs();openPanel('shopMenu');}},
-    {title:'SKIN DA ARMA',cur:gsk?gsk.name:'Arma padrão',
-     sub:gsk?RARITIES[gsk.rarity].label+' · '+GUN_EFFECTS[gsk.effect]:'Sem skin de arma equipada',
-     btn:'TROCAR SKIN DA ARMA',fn:function(){closePanel('invMenu');shopTab='gun';syncShopTabs();openPanel('shopMenu');}},
-    {title:'PARAQUEDAS',cur:equippedChuteSkin()?equippedChuteSkin().name:'Paraquedas laranja',
-     sub:equippedChuteSkin()?RARITIES[equippedChuteSkin().rarity].label+' · velame da sua queda':'Compra um velame estiloso na loja!',
-     btn:'TROCAR PARAQUEDAS',fn:function(){closePanel('invMenu');shopTab='chute';syncShopTabs();openPanel('shopMenu');}},
-    {title:'RASTRO DE QUEDA',cur:equippedTrailSkin()?equippedTrailSkin().name:'Sem rastro',
-     sub:equippedTrailSkin()?(TRAIL_EFFECTS[equippedTrailSkin().effect]||'Rastro especial'):'Fumaça, fogo, arco-íris e mais na loja!',
-     btn:'TROCAR RASTRO',fn:function(){closePanel('invMenu');shopTab='trail';syncShopTabs();openPanel('shopMenu');}},
-    {title:'AVIÃO DE DROP',cur:equippedPlaneSkin()?equippedPlaneSkin().name:'Avião do esquadrão',
-     sub:equippedPlaneSkin()?RARITIES[equippedPlaneSkin().rarity].label+' · pintura do seu avião':'Pinta seu avião na loja!',
-     btn:'TROCAR AVIÃO',fn:function(){closePanel('invMenu');shopTab='plane';syncShopTabs();openPanel('shopMenu');}},
-    {title:'PONTOS',cur:fmtPoints(SAVE.points)+' pontos',
-     sub:'Abata NPCs, sobreviva e fique bem colocado pra juntar mais.',
-     btn:'ABRIR LOJA',fn:function(){closePanel('invMenu');openPanel('shopMenu');}}
-  ];
-  cards.forEach(function(card){
-    var div=document.createElement('div');
-    div.className='invCard';
-    div.innerHTML='<h3>'+card.title+'</h3><div class="cur">'+escHtml(card.cur)+'</div>'+
-      '<div class="sub2">'+escHtml(card.sub)+'</div>';
-    var b=document.createElement('button');
-    b.className='buy owned';b.textContent=card.btn;
-    b.addEventListener('click',function(){audio();card.fn();});
-    div.appendChild(b);
-    grid.appendChild(div);
-  });
-  /* emotes equipados: tocar num espaço troca pelo próximo emote que você tem */
-  var emDiv=document.createElement('div');
-  emDiv.className='invCard';
-  emDiv.innerHTML='<h3>EMOTES EQUIPADOS</h3><div class="sub2">Toque num espaço pra trocar o emote dele. Na partida, botão EMOTE ou tecla B.</div>';
-  SAVE.emoteSlots.slice(0,4).forEach(function(id,slot){
-    var em=emoteById(id);
-    var b=document.createElement('button');
-    b.className='buy owned';
-    b.style.marginBottom='7px';
-    b.textContent=(slot+1)+'. '+em.name.toUpperCase();
-    b.addEventListener('click',function(){
-      audio();
-      var owned=EMOTES.filter(function(e){return ownsEmote(e.id);});
-      var idx=owned.map(function(e){return e.id;}).indexOf(id);
-      for(var tries=1;tries<=owned.length;tries++){
-        var cand=owned[(idx+tries)%owned.length].id;
-        if(SAVE.emoteSlots.indexOf(cand)<0||cand===id){
-          SAVE.emoteSlots[slot]=cand;break;
-        }
-      }
-      saveGame();renderInventory();
-      playEmote(SAVE.emoteSlots[slot]);
+  /* personagens que são seus (grátis + comprados) */
+  var chSec=invSection('PERSONAGENS',
+    'Só os personagens que já são seus. Personagem novo se compra '+
+    'na aba PERSONAGEM do lobby.');
+  CHARACTERS.filter(function(ch){return ownsCharacter(ch);})
+    .forEach(function(ch){
+      var card=document.createElement('div');
+      card.className='skinCard'+(SAVE.charId===ch.id?' sel':'');
+      card.innerHTML='<canvas width="256" height="150"></canvas>'+
+        '<div class="nm">'+escHtml(ch.name)+'</div>'+
+        '<div class="rr" style="color:#ffb02e">'+
+        escHtml(ch.ability.toUpperCase())+'</div>'+
+        '<div class="fx">'+escHtml(ch.desc)+'</div>';
+      var btn=document.createElement('button');
+      btn.className='buy '+(SAVE.charId===ch.id?'equipped':'owned');
+      btn.textContent=SAVE.charId===ch.id?'SELECIONADO':'JOGAR COM '+ch.name.toUpperCase();
+      btn.addEventListener('click',function(){
+        selectCharacter(ch);renderInventory();
+      });
+      card.appendChild(btn);
+      chSec.cards.appendChild(card);
+      drawSkinPreview(card.querySelector('canvas'),characterSkin(ch));
     });
-    emDiv.appendChild(b);
+  grid.appendChild(chSec.sec);
+  /* skins compradas, por tipo */
+  var typeInfo=[
+    ['char','SKINS DO PERSONAGEM'],
+    ['gun','SKINS DA ARMA'],
+    ['chute','PARAQUEDAS'],
+    ['trail','RASTROS DE QUEDA'],
+    ['plane','AVIÕES']
+  ];
+  typeInfo.forEach(function(info){
+    var type=info[0];
+    var owned=SKINS.filter(function(sk){
+      return sk.type===type&&ownsSkin(sk.id);});
+    var sec=invSection(info[1],
+      owned.length?('Você tem '+owned.length+' — toca em EQUIPAR pra usar.'):
+      'Nenhuma comprada ainda. Skin da loja só aparece aqui depois de comprada.');
+    sec.cards.appendChild(invDefaultCard(type,equippedSkinForTab(type)));
+    owned.forEach(function(skin){
+      sec.cards.appendChild(invSkinCard(skin,equippedSkinForTab(type)));
+    });
+    if(!owned.length)
+      sec.sec.appendChild(invEmptyCard(
+        'Compra na LOJA e ela entra aqui na hora, pra equipar quando quiser.',
+        type,'VER NA LOJA'));
+    grid.appendChild(sec.sec);
   });
-  var buyBtn=document.createElement('button');
-  buyBtn.className='buy';buyBtn.textContent='COMPRAR EMOTES NA LOJA';
-  buyBtn.addEventListener('click',function(){
-    audio();closePanel('invMenu');shopTab='emote';syncShopTabs();openPanel('shopMenu');
-  });
-  emDiv.appendChild(buyBtn);
-  grid.appendChild(emDiv);
+  /* emotes que são seus: equipar nas teclas 1 a 4 */
+  var emSec=invSection('EMOTES',
+    'Só os emotes que já são seus. Toca numa TECLA pra colocar o '+
+    'emote nela — na partida e no lobby, teclas 1 a 4 (ou botão EMOTE). '+
+    'Agora: '+SAVE.emoteSlots.slice(0,4).map(function(id,i){
+      return 'TECLA '+(i+1)+' = '+emoteById(id).name;
+    }).join(' · '));
+  EMOTES.filter(function(em){return ownsEmote(em.id);})
+    .forEach(function(em){
+      var card=document.createElement('div');
+      card.className='skinCard';
+      var emRar=em.rarity||(em.price===0?'comum':
+        em.price>=20000?'lendaria':em.price>=8000?'epica':'rara');
+      card.style.borderColor=RARITIES[emRar].color;
+      var slotIdx=SAVE.emoteSlots.indexOf(em.id);
+      card.innerHTML='<canvas width="256" height="150"></canvas>'+
+        '<div class="nm">'+escHtml(em.name)+'</div>'+
+        '<div class="rr" style="color:'+RARITIES[emRar].color+'">'+
+        (em.price===0?'GRÁTIS':RARITIES[emRar].label.toUpperCase())+
+        (em.music?' · MUSICAL 🎵':'')+
+        (slotIdx>=0?' · NA TECLA '+(slotIdx+1):'')+'</div>'+
+        '<div class="fx">'+escHtml(em.desc)+'</div>';
+      var btns=document.createElement('div');
+      btns.className='emoteSlotBtns';
+      for(var s=0;s<4;s++)(function(slot){
+        var b=document.createElement('button');
+        b.className='buy '+(slotIdx===slot?'equipped':'owned');
+        b.textContent=slotIdx===slot?'✓ TECLA '+(slot+1):'TECLA '+(slot+1);
+        b.addEventListener('click',function(){
+          audio();
+          /* troca de tecla sem duplicar: quem estava na tecla
+             vai pra tecla antiga deste emote (ou sai da roda) */
+          var oldIdx=SAVE.emoteSlots.indexOf(em.id);
+          var displaced=SAVE.emoteSlots[slot];
+          SAVE.emoteSlots[slot]=em.id;
+          if(oldIdx>=0&&oldIdx!==slot&&displaced&&displaced!==em.id)
+            SAVE.emoteSlots[oldIdx]=displaced;
+          saveGame();
+          toast('Emote "'+em.name+'" equipado na TECLA '+(slot+1)+'!',3000);
+          renderInventory();
+          playEmote(em.id);
+        });
+        btns.appendChild(b);
+      })(s);
+      card.appendChild(btns);
+      var test=document.createElement('button');
+      test.className='buy owned';
+      test.textContent='TESTAR EMOTE';
+      test.addEventListener('click',function(){audio();playEmote(em.id);});
+      card.appendChild(test);
+      emSec.cards.appendChild(card);
+      drawSkinPreview(card.querySelector('canvas'),emotePreviewSkin(em));
+    });
+  grid.appendChild(emSec.sec);
+  /* pontos + atalho pra loja */
+  var ptSec=invSection('PONTOS',
+    'Você tem '+fmtPoints(SAVE.points)+' pontos. Abata NPCs, sobreviva '+
+    'e fique bem colocado pra juntar mais — e gastar na LOJA.');
+  ptSec.sec.appendChild(invEmptyCard(
+    'A loja é o catálogo pra comprar. Comprou, entra aqui no inventário.',
+    null,'ABRIR A LOJA'));
+  grid.appendChild(ptSec.sec);
   refreshPointsUI();
 }
 $('btnInventory').addEventListener('click',function(){audio();openPanel('invMenu');});
@@ -19798,6 +20778,8 @@ var mapOpen=false,shopTab='char',shopShown=96,shopFiltered=[];
 function openPanel(id){
   if(IS_PC&&document.exitPointerLock)document.exitPointerLock();
   firing=false;
+  /* trocou de tela: emote (e a música dele) para na hora */
+  if(typeof cancelEmote==='function')cancelEmote();
   $(id).classList.remove('hidden');
   if(id==='mapMenu'){mapOpen=true;drawBigMap();buildPlaceList();updateMarkerText();}
   if(id==='shopMenu')renderShop(true);
@@ -19810,6 +20792,7 @@ function openPanel(id){
 function closePanel(id){
   $(id).classList.add('hidden');
   if(id==='mapMenu')mapOpen=false;
+  if(typeof cancelEmote==='function')cancelEmote();
 }
 document.querySelectorAll('[data-close]').forEach(function(b){
   b.addEventListener('click',function(){audio();tone(440,.07,'sine',.1);closePanel(b.dataset.close);});
@@ -19936,20 +20919,29 @@ function updateNameplate(c,name,color){
 }
 /* ---------- prévia desenhada das skins ---------- */
 
-/* prévia renderizada do modelo 3D real (cache por skin) */
+/* prévia renderizada do modelo 3D real do item (cache por skin):
+   PERSONAGEM mostra o personagem, ARMA a arma, PARAQUEDAS o
+   velame, RASTRO o rastro, AVIÃO o avião com o efeito, EMOTES o
+   personagem fazendo o emote. Nada de personagem nas outras abas. */
 var previewRenderer=null,previewScene=null,previewCam=null,previewCache={};
+function previewGlowSprite(color,scale,opacity){
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:sunHaloTex,
+    transparent:true,opacity:opacity==null?.55:opacity,color:color,
+    depthWrite:false,blending:THREE.AdditiveBlending}));
+  sp.scale.set(scale,scale,1);
+  return sp;
+}
 function renderSkinThumb(skin){
-  if(previewCache[skin.id])return previewCache[skin.id];
+  var cacheKey=skin.id||('def-'+skin.type+'-'+(skin.seed||0));
+  if(previewCache[cacheKey])return previewCache[cacheKey];
   try{
     if(!previewRenderer){
       previewRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true,
         preserveDrawingBuffer:true});
-      previewRenderer.setSize(320,240);
-      previewRenderer.setPixelRatio(1.5);
+      previewRenderer.setSize(384,225);
+      previewRenderer.setPixelRatio(1);
       previewScene=new THREE.Scene();
-      previewCam=new THREE.PerspectiveCamera(34,320/240,.1,60);
-      previewCam.position.set(2.6,2.1,5.6);
-      previewCam.lookAt(0,1.35,0);
+      previewCam=new THREE.PerspectiveCamera(34,384/225,.1,80);
       previewScene.add(new THREE.HemisphereLight(0xd8ecff,0x2a3a2a,1.15));
       var key=new THREE.DirectionalLight(0xfff2d8,2.0);
       key.position.set(3,5,4);previewScene.add(key);
@@ -19961,6 +20953,7 @@ function renderSkinThumb(skin){
     previewScene.background=new THREE.Color(rarCol);
     var holder=new THREE.Group();
     previewScene.add(holder);
+    var camPos=[2.6,2.1,5.6],lookAt=[0,1.35,0];
     if(skin.type==='char'){
       var ch=buildCharacter(skin.shirt,skin.pants,false,{skin:skin,weaponKey:'fuzil'});
       ch.group.rotation.y=.5;
@@ -19969,23 +20962,91 @@ function renderSkinThumb(skin){
         new THREE.MeshStandardMaterial({color:0x1a2c3c,roughness:.5,metalness:.4,
           emissive:skin.accent,emissiveIntensity:.18}));
       disc.position.y=-.06;holder.add(disc);
+      if(skin.effect==='aura'||skin.effect==='prisma'){
+        var aura=previewGlowSprite(skin.accent,4.6,.4);
+        aura.position.y=1.5;holder.add(aura);
+      }
     }else if(skin.type==='gun'){
       var gun=buildGunModel('fuzil',skin);
       gun.scale.setScalar(2.1);gun.rotation.y=.6;gun.position.y=1.35;
       holder.add(gun);
+      if(skin.effect&&skin.effect!=='nenhum'){
+        var gGlow=previewGlowSprite(skin.accent,3.4,.45);
+        gGlow.position.set(.4,1.35,0);holder.add(gGlow);
+        var grnd=seededRand(skin.seed||7);
+        for(var gi=0;gi<16;gi++){
+          var gs=previewGlowSprite(gi%3?skin.accent:0xffffff,.32,.8);
+          gs.position.set(-1.6+grnd()*3.4,.55+grnd()*1.7,(grnd()-.5)*1.2);
+          holder.add(gs);
+        }
+      }
+      camPos=[1.6,1.9,5.2];lookAt=[0,1.3,0];
     }else if(skin.type==='chute'){
+      /* SÓ o paraquedas: velame grande no quadro, cordas e mochilinha */
       var chute=makeParachute(chuteSkinTexture(skin));
-      chute.position.y=.4;chute.scale.setScalar(1.15);
+      chute.scale.setScalar(.56);
+      chute.position.y=-1.62;
       holder.add(chute);
-      var ch2=buildCharacter(skin.shirt,skin.pants,false,{});
-      ch2.group.position.y=-.4;holder.add(ch2.group);
+      applyChuteSkin(chute,skin);
+      var pack=new THREE.Mesh(boxGeo(.62,.8,.4),
+        new THREE.MeshStandardMaterial({color:skin.pants,roughness:.7}));
+      pack.position.y=.02;holder.add(pack);
+      var packStripe=new THREE.Mesh(boxGeo(.66,.16,.44),
+        new THREE.MeshStandardMaterial({color:skin.accent,roughness:.6,
+          emissive:skin.accent,emissiveIntensity:.25}));
+      packStripe.position.y=.18;holder.add(packStripe);
+      if(skin.effect==='aura'||skin.effect==='prisma'||skin.effect==='brilho'){
+        var cGlow=previewGlowSprite(skin.accent,5.2,
+          skin.effect==='brilho'?.28:.45);
+        cGlow.position.y=1.55;holder.add(cGlow);
+      }
+      camPos=[3.2,2.7,6.6];lookAt=[0,1.05,0];
+    }else if(skin.type==='trail'){
+      /* SÓ o rastro: coluna de partículas do efeito, sem personagem */
+      var trnd=seededRand(skin.seed||7);
+      var beam=new THREE.Mesh(
+        new THREE.CylinderGeometry(.34,.72,3.6,18,1,true),
+        new THREE.MeshBasicMaterial({color:skin.accent,transparent:true,
+          opacity:.16,depthWrite:false,side:THREE.DoubleSide,
+          blending:THREE.AdditiveBlending}));
+      beam.position.y=1.45;holder.add(beam);
+      for(var ti=0;ti<64;ti++){
+        var f=ti/63,ang=f*Math.PI*5+(skin.seed%7);
+        var rad=.14+f*.95;
+        var col=skin.effect==='arcoiris'||skin.effect==='prisma'?
+          new THREE.Color().setHSL(f,.95,.62).getHex():
+          (ti%3?skin.accent:skin.shirt);
+        if(skin.effect==='fumaca')col=ti%4?0xf2f2f2:skin.shirt;
+        if(skin.effect==='fogo')col=ti%3?0xff6a12:0xffc02e;
+        if(skin.effect==='gelo')col=ti%3?0x9fe8ff:skin.accent;
+        var orb=previewGlowSprite(col,.22+f*.75,.35+f*.6);
+        orb.position.set(Math.cos(ang)*rad+(trnd()-.5)*.22,
+          3.15-f*3.35,Math.sin(ang)*rad*.55+(trnd()-.5)*.22);
+        holder.add(orb);
+        if(skin.effect==='gelo'||skin.effect==='estrelas'){
+          var cry=new THREE.Mesh(new THREE.OctahedronGeometry(.09+f*.1),
+            new THREE.MeshStandardMaterial({color:col,roughness:.2,
+              metalness:.3,emissive:col,emissiveIntensity:.7}));
+          cry.position.copy(orb.position);cry.rotation.set(ti,ti*1.7,0);
+          holder.add(cry);
+        }
+      }
+      var head=previewGlowSprite(skin.accent,1.5,.75);
+      head.position.y=3.25;holder.add(head);
+      camPos=[2.2,2.0,6.2];lookAt=[0,1.5,0];
     }else if(skin.type==='plane'){
+      /* SÓ o avião, com o efeito da skin (aura + rastro nas asas) */
       var pl=new THREE.Group();
       var fus=new THREE.Mesh(new THREE.CylinderGeometry(.55,.4,4.6,14),
         texMat(planeTexture(skin),0xffffff,.5,.3));
       fus.rotation.z=Math.PI/2;pl.add(fus);
+      var nose2=new THREE.Mesh(new THREE.SphereGeometry(.55,14,10),
+        new THREE.MeshStandardMaterial({color:skin.shirt,roughness:.5}));
+      nose2.position.x=2.3;nose2.scale.set(1.3,.95,.95);pl.add(nose2);
       var wing=new THREE.Mesh(boxGeo(1.1,.1,4.4),
-        new THREE.MeshStandardMaterial({color:skin.accent,roughness:.5,metalness:.3}));
+        new THREE.MeshStandardMaterial({color:skin.accent,roughness:.5,metalness:.3,
+          emissive:skin.effect&&skin.effect!=='nenhum'?skin.accent:0x000000,
+          emissiveIntensity:.22}));
       wing.position.set(.2,.25,0);pl.add(wing);
       var tailW=new THREE.Mesh(boxGeo(.7,.08,1.9),
         new THREE.MeshStandardMaterial({color:skin.shirt,roughness:.5}));
@@ -19993,28 +21054,112 @@ function renderSkinThumb(skin){
       var fin=new THREE.Mesh(boxGeo(.7,.95,.09),
         new THREE.MeshStandardMaterial({color:skin.accent,roughness:.5}));
       fin.position.set(-2.1,.7,0);pl.add(fin);
-      pl.rotation.y=.65;pl.position.y=1.35;
+      [-1.35,1.35].forEach(function(wz){
+        var nac=new THREE.Mesh(new THREE.CylinderGeometry(.24,.26,1.15,10),
+          new THREE.MeshStandardMaterial({color:skin.pants,roughness:.55}));
+        nac.rotation.z=Math.PI/2;nac.position.set(.35,-.08,wz);pl.add(nac);
+      });
+      pl.rotation.y=.65;pl.position.y=1.45;
       holder.add(pl);
-    }else{
-      var ch3=buildCharacter(skin.shirt,skin.pants,false,{});
-      ch3.group.rotation.y=.5;holder.add(ch3.group);
+      if(skin.effect&&skin.effect!=='nenhum'){
+        var pGlow=previewGlowSprite(skin.accent,6.4,
+          skin.effect==='brilho'?.3:.48);
+        pGlow.position.set(0,1.45,-.4);holder.add(pGlow);
+        /* rastro saindo das pontas das asas e da cauda */
+        var prnd=seededRand(skin.seed||7);
+        [[-1.15,1.7,1.95],[-1.15,1.7,-1.95],[-2.45,1.75,0]].forEach(function(sp0){
+          for(var pi2=0;pi2<15;pi2++){
+            var pf=pi2/14;
+            var pcol=skin.effect==='prisma'?
+              new THREE.Color().setHSL(pf,.95,.62).getHex():
+              (pi2%3?skin.accent:skin.shirt);
+            if(skin.effect==='fogo')pcol=pi2%3?0xff6a12:0xffc02e;
+            if(skin.effect==='gelo')pcol=pi2%3?0x9fe8ff:skin.accent;
+            var porb=previewGlowSprite(pcol,.24+pf*.8,.85-pf*.6);
+            porb.position.set(sp0[0]-pf*2.5,sp0[1]+(prnd()-.5)*.3-pf*.25,
+              sp0[2]+(prnd()-.5)*.3);
+            holder.add(porb);
+          }
+        });
+      }
+      camPos=[3.4,2.5,6.8];lookAt=[-.3,1.35,0];
+    }else if(skin.type==='emote'){
+      /* personagem fazendo o emote, com notas/corações se for musical */
+      var em=emoteById(skin.emoteId);
+      var ech=buildCharacter(skin.shirt,skin.pants,false,{});
+      ech.group.rotation.y=.45;
+      holder.add(ech.group);
+      try{emotePose(ech,em.id,1.15);}catch(e){}
+      var edisc=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.15,.12,28),
+        new THREE.MeshStandardMaterial({color:0x1a2c3c,roughness:.5,metalness:.4,
+          emissive:skin.accent,emissiveIntensity:.25}));
+      edisc.position.y=-.06;holder.add(edisc);
+      var ernd=seededRand(skin.seed||7);
+      for(var ei=0;ei<14;ei++){
+        var eorb=previewGlowSprite(ei%3?skin.accent:0xffd94d,.34,.85);
+        var ea=ei/14*Math.PI*2;
+        eorb.position.set(Math.cos(ea)*1.25,.7+ernd()*2.1,Math.sin(ea)*1.25);
+        holder.add(eorb);
+      }
+      camPos=[2.6,2.1,5.6];lookAt=[0,1.35,0];
     }
+    previewCam.position.set(camPos[0],camPos[1],camPos[2]);
+    previewCam.lookAt(lookAt[0],lookAt[1],lookAt[2]);
     previewRenderer.render(previewScene,previewCam);
-    var url=previewRenderer.domElement.toDataURL('image/png');
+    /* cópia em canvas (sem PNG): desenhar no cartão é instantâneo */
+    var copy=document.createElement('canvas');
+    copy.width=384;copy.height=225;
+    copy.getContext('2d').drawImage(previewRenderer.domElement,0,0);
     previewScene.remove(holder);
-    previewCache[skin.id]=url;
-    return url;
+    previewCache[cacheKey]=copy;
+    return copy;
   }catch(e){return null;}
 }
-function drawSkinPreview(cv,skin){
+/* fila de prévias: só gera a imagem quando o cartão chega perto da
+   tela, poucas por quadro — rolar a loja não engasga mais */
+var previewQueue=[],previewQueued={},previewObserver=null,previewRaf=0;
+function processPreviewQueue(){
+  previewRaf=0;
+  var budget=3;
+  while(previewQueue.length&&budget-->0){
+    var job=previewQueue.shift();
+    delete previewQueued[job.key];
+    if(!job.cv.isConnected)continue;
+    drawSkinPreviewNow(job.cv,job.skin);
+  }
+  if(previewQueue.length)
+    previewRaf=requestAnimationFrame(processPreviewQueue);
+}
+function queueSkinPreview(cv,skin){
+  var key=(skin.id||('def-'+skin.type))+'@'+Math.random().toString(36).slice(2,7);
+  cv._previewSkin=skin;
+  /* fundo imediato na cor da raridade, sem custo */
+  var ctx=cv.getContext('2d');
+  var rarCol={comum:'#2a3a4a',incomum:'#1e4a2e',rara:'#144a6e',
+    epica:'#3a1e5e',lendaria:'#5e3a0a',mitica:'#5e1226'}[skin.rarity]||'#22384a';
+  ctx.fillStyle=rarCol;ctx.fillRect(0,0,cv.width,cv.height);
+  if(!('IntersectionObserver' in window)){drawSkinPreviewNow(cv,skin);return;}
+  if(!previewObserver){
+    previewObserver=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting)return;
+        previewObserver.unobserve(en.target);
+        var k='q'+Math.random().toString(36).slice(2,9);
+        previewQueued[k]=1;
+        previewQueue.push({key:k,cv:en.target,skin:en.target._previewSkin});
+      });
+      if(previewQueue.length&&!previewRaf)
+        previewRaf=requestAnimationFrame(processPreviewQueue);
+    },{root:null,rootMargin:'320px 0px'});
+  }
+  previewObserver.observe(cv);
+}
+function drawSkinPreview(cv,skin){queueSkinPreview(cv,skin);}
+function drawSkinPreviewNow(cv,skin){
   var thumb=renderSkinThumb(skin);
   if(thumb){
-    var img=new Image();
-    img.onload=function(){
-      var c2=cv.getContext('2d');
-      c2.drawImage(img,0,0,cv.width,cv.height);
-    };
-    img.src=thumb;
+    var c2=cv.getContext('2d');
+    c2.drawImage(thumb,0,0,cv.width,cv.height);
     return;
   }
   var ctx=cv.getContext('2d'),w=cv.width,h=cv.height;
@@ -20066,8 +21211,9 @@ function drawSkinPreview(cv,skin){
     [-82,-48,-16,16,48,82].forEach(function(off){
       ctx.beginPath();ctx.moveTo(cx2+off,58);ctx.lineTo(cx2+(off>0?10:-10),126);ctx.stroke();
     });
-    ctx.fillStyle='#e8b88a';ctx.fillRect(cx2-11,116,22,22);
-    ctx.fillStyle=css(skin.pants);ctx.fillRect(cx2-14,136,28,12);
+    /* mochilinha do paraquedas, sem personagem */
+    ctx.fillStyle=css(skin.pants);ctx.fillRect(cx2-15,118,30,26);
+    ctx.fillStyle=css(skin.accent);ctx.fillRect(cx2-15,124,30,6);
   }else if(skin.type==='trail'){
     /* personagem caindo com rastro */
     for(var ti=0;ti<26;ti++){
@@ -20078,8 +21224,11 @@ function drawSkinPreview(cv,skin){
       ctx.beginPath();ctx.arc(tx2,ty2,3+ti*.34,0,7);ctx.fill();
     }
     ctx.globalAlpha=1;
-    ctx.fillStyle='#e8b88a';ctx.fillRect(w/2-10,118,20,20);
-    ctx.fillStyle=css(skin.shirt);ctx.fillRect(w/2-16,136,32,14);
+    /* ponta brilhante do rastro, sem personagem */
+    ctx.fillStyle=css(skin.accent);
+    ctx.beginPath();ctx.arc(w/2,10,9,0,7);ctx.fill();
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath();ctx.arc(w/2,10,4,0,7);ctx.fill();
   }else if(skin.type==='plane'){
     /* avião de perfil com a pintura */
     ctx.save();
@@ -20126,13 +21275,15 @@ function drawSkinPreview(cv,skin){
   ctx.shadowBlur=0;
   ctx.strokeStyle=rar.color;ctx.lineWidth=4;ctx.strokeRect(2,2,w-4,h-4);
 }
-/* ---------- loja ---------- */
+/* ---------- loja: SÓ catálogo pra comprar ----------
+   Skin comprada sai da loja e vai pro INVENTÁRIO (lá é que equipa).
+   Inventário = só o que é do jogador; loja = só o que falta comprar. */
 function shopFilter(){
   var q=($('shopSearch').value||'').toLowerCase().trim();
   var rar=$('shopRarity').value;
   shopFiltered=SKINS.filter(function(sk){
     if(sk.type!==shopTab)return false;
-    if(rar==='owned'&&!ownsSkin(sk.id))return false;
+    if(ownsSkin(sk.id))return false; /* já é sua: tá no inventário */
     if(rar&&rar!=='owned'&&sk.rarity!==rar)return false;
     if(q&&sk.name.toLowerCase().indexOf(q)<0)return false;
     return true;
@@ -20152,88 +21303,126 @@ function equippedSkinForTab(tab){
   return tab==='char'?SAVE.charSkin:tab==='gun'?SAVE.gunSkin:
     tab==='chute'?SAVE.chuteSkin:tab==='trail'?SAVE.trailSkin:SAVE.planeSkin;
 }
+function skinFxText(skin){
+  return skin.type==='gun'?GUN_EFFECTS[skin.effect]:
+    skin.type==='trail'?(TRAIL_EFFECTS[skin.effect]||'Rastro especial'):
+    skin.type==='chute'?(skin.effect==='aura'?'Velame com aura brilhante':
+      skin.effect==='prisma'?'Velame prisma multicolor':
+      skin.effect==='brilho'?'Velame com brilho colorido':
+      'Velame premium estampado'):
+    skin.type==='plane'?(PLANE_EFFECTS[skin.effect]||'Pintura especial do avião'):
+    (skin.effect==='aura'?'Aura brilhante pulsante':
+     skin.effect==='prisma'?'Aura prisma multicolor':
+     skin.effect==='fogo'?'Chamas no corpo':
+     skin.effect==='gelo'?'Cristais de gelo no corpo':
+     skin.effect==='galaxia'?'Poeira de galáxia no corpo':
+     skin.effect==='olhos'?'Olhos brilhantes':
+     skin.effect==='particulas'?'Partículas ao redor':
+     skin.effect==='brilho'?'Detalhes brilhantes':'Textura premium')+
+     (skin.bodyTheme?' · personagem inteiro':'')+
+     (skin.cape?' · capa que se mexe':'');
+}
+var SHOP_PAGE=48;
+function buildShopCard(skin){
+  var rar=RARITIES[skin.rarity];
+  var card=document.createElement('div');
+  card.className='skinCard';
+  card.style.borderColor=rar.color;
+  card.innerHTML='<canvas width="256" height="150"></canvas>'+
+    '<div class="nm">'+escHtml(skin.name)+'</div>'+
+    '<div class="rr" style="color:'+rar.color+'">'+rar.label+'</div>'+
+    '<div class="fx">'+escHtml(skinFxText(skin))+'</div>';
+  var btn=document.createElement('button');
+  btn.className='buy'+(SAVE.points<skin.price?' cant':'');
+  btn.textContent='COMPRAR · '+fmtPoints(skin.price)+' PONTOS';
+  btn.addEventListener('click',function(){buyOrEquipSkin(skin);});
+  card.appendChild(btn);
+  drawSkinPreview(card.querySelector('canvas'),skin);
+  return card;
+}
 function renderShop(reset){
   if(shopTab==='emote'){renderEmoteShop();return;}
-  if(reset)shopShown=96;
-  shopFilter();
   var grid=$('shopGrid');
-  grid.innerHTML='';
-  var equipped=equippedSkinForTab(shopTab);
-  /* cartão padrão (sem skin) */
-  var defCard=document.createElement('div');
-  defCard.className='skinCard';
-  defCard.innerHTML='<canvas width="256" height="150"></canvas>'+
-    '<div class="nm">'+({char:'Visual do personagem',gun:'Arma padrão',chute:'Paraquedas laranja',
-      trail:'Sem rastro',plane:'Avião do esquadrão'}[shopTab])+'</div>'+
-    '<div class="rr" style="color:#b8c4cc">PADRÃO</div>'+
-    '<div class="fx">Sem custo</div>';
-  var defBtn=document.createElement('button');
-  defBtn.className='buy'+(!equipped?' equipped':' owned');
-  defBtn.textContent=!equipped?'EQUIPADO':'EQUIPAR';
-  defBtn.addEventListener('click',function(){equipSkin(null);});
-  defCard.appendChild(defBtn);
-  grid.appendChild(defCard);
-  drawSkinPreview(defCard.querySelector('canvas'),
-    shopTab==='char'?characterSkin(playerCharacter()):
-    {type:shopTab,rarity:'comum',pattern:'carbono',shirt:0x39424c,pants:0x22282e,accent:0xff8a12,effect:'nenhum',seed:99});
-  var list=shopFiltered.slice(0,shopShown);
-  list.forEach(function(skin){
-    var rar=RARITIES[skin.rarity];
-    var card=document.createElement('div');
-    card.className='skinCard';
-    card.style.borderColor=rar.color;
-    var fxText=skin.type==='gun'?GUN_EFFECTS[skin.effect]:
-      skin.type==='trail'?(TRAIL_EFFECTS[skin.effect]||'Rastro especial'):
-      skin.type==='chute'?(skin.effect==='aura'?'Velame com aura brilhante':'Velame premium estampado'):
-      skin.type==='plane'?(skin.effect==='aura'?'Pintura com luzes e aura':'Pintura especial do avião'):
-      (skin.effect==='aura'?'Aura brilhante pulsante':(skin.effect==='brilho'?'Detalhes brilhantes':'Textura premium'));
-    card.innerHTML='<canvas width="256" height="150"></canvas>'+
-      '<div class="nm">'+skin.name+'</div>'+
-      '<div class="rr" style="color:'+rar.color+'">'+rar.label+'</div>'+
-      '<div class="fx">'+fxText+'</div>';
-    var btn=document.createElement('button');
-    var isEquipped=equipped===skin.id,isOwned=ownsSkin(skin.id);
-    btn.className='buy'+(isEquipped?' equipped':(isOwned?' owned':(SAVE.points<skin.price?' cant':'')));
-    btn.textContent=isEquipped?'EQUIPADA':(isOwned?'EQUIPAR':fmtPoints(skin.price)+' PONTOS');
-    btn.addEventListener('click',function(){buyOrEquipSkin(skin);});
-    card.appendChild(btn);
-    grid.appendChild(card);
-    drawSkinPreview(card.querySelector('canvas'),skin);
-  });
+  if(reset||!grid.querySelector('.skinCard')){
+    if(reset===true)shopShown=SHOP_PAGE;
+    var keepScroll=reset==='keep'?grid.scrollTop:0;
+    shopFilter();
+    grid.innerHTML='';
+    if(!shopFiltered.length){
+      var empty=document.createElement('div');
+      empty.className='invCard';
+      empty.innerHTML='<h3>NADA PRA COMPRAR AQUI</h3><div class="sub2">'+
+        'Você já tem todas as skins de '+(SKIN_TYPE_LABEL[shopTab]||shopTab)+
+        ' deste filtro — elas estão no seu INVENTÁRIO, pra equipar.</div>';
+      grid.appendChild(empty);
+    }
+    shopFiltered.slice(0,shopShown).forEach(function(skin){
+      grid.appendChild(buildShopCard(skin));
+    });
+    if(keepScroll)grid.scrollTop=keepScroll;
+  }
+  /* "mostrar mais" só acrescenta o próximo lote, sem redesenhar
+     os cartões que já estão na tela (era o engasgo da rolagem) */
+  var more=grid.querySelector('.moreBtn');
+  if(more)more.remove();
   if(shopFiltered.length>shopShown){
-    var more=document.createElement('button');
+    more=document.createElement('button');
     more.className='moreBtn';
     more.textContent='MOSTRAR MAIS ('+(shopFiltered.length-shopShown)+' skins restantes)';
-    more.addEventListener('click',function(){shopShown+=144;renderShop(false);});
+    more.addEventListener('click',function(){
+      var from=shopShown;
+      shopShown+=SHOP_PAGE;
+      var frag=document.createDocumentFragment();
+      shopFiltered.slice(from,shopShown).forEach(function(skin){
+        frag.appendChild(buildShopCard(skin));
+      });
+      grid.insertBefore(frag,more);
+      if(shopFiltered.length>shopShown)
+        more.textContent='MOSTRAR MAIS ('+(shopFiltered.length-shopShown)+' skins restantes)';
+      else more.remove();
+      updateShopMsg();
+    });
     grid.appendChild(more);
   }
-  $('shopMsg').textContent=SKINS.length.toLocaleString('pt-BR')+' skins no catálogo · mostrando '+
-    Math.min(shopShown,shopFiltered.length)+' de '+shopFiltered.length+
-    ' skins de '+(SKIN_TYPE_LABEL[shopTab]||shopTab)+' · abata NPCs pra ganhar pontos';
+  updateShopMsg();
   refreshPointsUI();
 }
-function equipSkin(skin){
-  if(shopTab==='char'){
+function updateShopMsg(){
+  var ownedCount=SKINS.filter(function(sk){
+    return sk.type===shopTab&&ownsSkin(sk.id);}).length;
+  $('shopMsg').textContent='LOJA · mostrando '+
+    Math.min(shopShown,shopFiltered.length)+' de '+shopFiltered.length+
+    ' skins de '+(SKIN_TYPE_LABEL[shopTab]||shopTab)+' pra comprar'+
+    (ownedCount?' · '+ownedCount+' sua'+(ownedCount===1?'':'s')+
+      ' no INVENTÁRIO':'')+
+    ' · abata NPCs pra ganhar pontos';
+}
+function equipSkin(skin,tab){
+  tab=tab||(skin?skin.type:shopTab);
+  if(tab==='char'){
     SAVE.charSkin=skin?skin.id:null;
     if(player)applyCharSkin(player.char,skin||characterSkin(playerCharacter()));
-  }else if(shopTab==='gun'){
+  }else if(tab==='gun'){
     SAVE.gunSkin=skin?skin.id:null;
     if(player)setCharWeapon(player.char,player.weapons[player.cur].key,skin);
-  }else if(shopTab==='chute'){
+  }else if(tab==='chute'){
     SAVE.chuteSkin=skin?skin.id:null;
     if(parachute)applyChuteSkin(parachute,skin);
-  }else if(shopTab==='trail'){
+  }else if(tab==='trail'){
     SAVE.trailSkin=skin?skin.id:null;
-  }else if(shopTab==='plane'){
+  }else if(tab==='plane'){
     SAVE.planeSkin=skin?skin.id:null;
     applyPlaneSkin(skin);
   }
   saveGame();
   if(typeof NET!=='undefined'&&NET.active)netSendHello();
   updateShowcaseTag();
-  $('shopMsg').textContent=skin?('Skin "'+skin.name+'" equipada!'):'Visual padrão equipado.';
   tone(880,.12,'sine',.14);
-  renderShop(false);
+  toast(skin?('✓ "'+skin.name+'" equipada!'):'✓ Visual padrão equipado',2600);
+  /* redesenha só a tela aberta: loja continua catálogo (sem perder
+     o lugar da rolagem), inventário continua só o que é seu */
+  if(!$('shopMenu').classList.contains('hidden'))renderShop('keep');
+  if(!$('invMenu').classList.contains('hidden'))renderInventory();
 }
 function buyOrEquipSkin(skin){
   audio();
@@ -20249,7 +21438,8 @@ function buyOrEquipSkin(skin){
   saveGame();refreshPointsUI();
   sfxKill();
   equipSkin(skin);
-  $('shopMsg').textContent='Você comprou e equipou "'+skin.name+'" ('+RARITIES[skin.rarity].label+')!';
+  $('shopMsg').textContent='Você comprou "'+skin.name+'" ('+RARITIES[skin.rarity].label+
+    ')! Ela saiu da loja, entrou no seu INVENTÁRIO e já tá equipada.';
 }
 $('tabChar').addEventListener('click',function(){
   shopTab='char';syncShopTabs();audio();renderShop(true);
@@ -20269,11 +21459,42 @@ $('tabTrail').addEventListener('click',function(){
 $('tabPlane').addEventListener('click',function(){
   shopTab='plane';syncShopTabs();audio();renderShop(true);
 });
+function emotePreviewSkin(em){
+  var emRar=em.rarity||(em.price===0?'comum':em.price>=20000?'lendaria':
+    em.price>=8000?'epica':'rara');
+  var hues={acenar:210,palmas:45,danca:320,provocar:8,passinho:150,
+    giro:265,robo:190,reverencia:280,flexao:20,coracao:340,salto:120,
+    dancaCaos:300};
+  var hue=hues[em.id]!=null?hues[em.id]:(em.price*7)%360;
+  function hsl(h,s,l){
+    h=((h%360)+360)%360;s/=100;l/=100;
+    var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+    var r=0,g=0,b=0;
+    if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}
+    else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
+    return (Math.round((r+m)*255)<<16)|(Math.round((g+m)*255)<<8)|
+      Math.round((b+m)*255);
+  }
+  return {id:'emote-'+em.id,type:'emote',emoteId:em.id,rarity:emRar,
+    pattern:em.music?'neon':(em.id==='dancaCaos'?'chamas':
+      (em.id==='coracao'?'floral':'listras')),
+    shirt:hsl(hue,62,42),pants:hsl(hue+24,40,20),accent:hsl(hue+160,90,60),
+    helmet:hsl(hue+160,90,60),effect:em.music?'brilho':'nenhum',
+    seed:em.price+7};
+}
 function renderEmoteShop(){
   var grid=$('shopGrid');
   grid.innerHTML='';
-  EMOTES.forEach(function(em){
-    var owned=ownsEmote(em.id);
+  /* loja de emotes: só os que você ainda NÃO tem */
+  var forSale=EMOTES.filter(function(em){return !ownsEmote(em.id);});
+  if(!forSale.length){
+    var empty=document.createElement('div');
+    empty.className='invCard';
+    empty.innerHTML='<h3>VOCÊ JÁ TEM TODOS OS EMOTES!</h3><div class="sub2">'+
+      'Eles estão no seu INVENTÁRIO — equipa nas teclas 1 a 4 por lá.</div>';
+    grid.appendChild(empty);
+  }
+  forSale.forEach(function(em){
     var card=document.createElement('div');
     card.className='skinCard';
     var emRar=em.rarity||(em.price===0?'comum':em.price>=20000?'lendaria':em.price>=8000?'epica':'rara');
@@ -20281,37 +21502,46 @@ function renderEmoteShop(){
     card.innerHTML='<canvas width="256" height="150"></canvas>'+
       '<div class="nm">'+escHtml(em.name)+'</div>'+
       '<div class="rr" style="color:'+RARITIES[emRar].color+'">'+
-      (em.price===0?'GRÁTIS':RARITIES[emRar].label.toUpperCase()+(em.music?' · MUSICAL 🎵':''))+'</div>'+
+      RARITIES[emRar].label.toUpperCase()+(em.music?' · MUSICAL 🎵':'')+'</div>'+
       '<div class="fx">'+escHtml(em.desc)+'</div>';
     var btn=document.createElement('button');
-    btn.className='buy'+(owned?' owned':(SAVE.points<em.price?' cant':''));
-    btn.textContent=owned?'TESTAR EMOTE':fmtPoints(em.price)+' PONTOS';
+    btn.className='buy'+(SAVE.points<em.price?' cant':'');
+    btn.textContent='COMPRAR · '+fmtPoints(em.price)+' PONTOS';
     btn.addEventListener('click',function(){
       audio();
-      if(owned){playEmote(em.id);return;}
+      if(ownsEmote(em.id))return;
       if(SAVE.points<em.price){
         $('shopMsg').textContent='Faltam '+fmtPoints(em.price-SAVE.points)+' pontos pro emote "'+em.name+'".';
         tone(200,.18,'square',.12,140);return;
       }
       SAVE.points-=em.price;
       SAVE.emotes.push(em.id);
+      /* entra no inventário na hora e já equipa na TECLA 4 pra usar;
+         troca de tecla no INVENTÁRIO quando quiser */
+      if(SAVE.emoteSlots.indexOf(em.id)<0){
+        SAVE.emoteSlots=SAVE.emoteSlots.slice(0,4);
+        while(SAVE.emoteSlots.length<4)SAVE.emoteSlots.push(em.id);
+        SAVE.emoteSlots[3]=em.id;
+      }
       saveGame();refreshPointsUI();sfxKill();
-      $('shopMsg').textContent='Emote "'+em.name+'" comprado! Equipa ele no INVENTÁRIO.';
       renderEmoteShop();
+      $('shopMsg').textContent='Emote "'+em.name+'" comprado! Entrou no seu '+
+        'INVENTÁRIO e já tá equipado na TECLA 4 — troca de tecla no inventário.';
       playEmote(em.id);
     });
     card.appendChild(btn);
     grid.appendChild(card);
-    drawSkinPreview(card.querySelector('canvas'),
-      {type:'char',rarity:emRar,
-       pattern:em.id==='dancaCaos'?'chamas':(em.id==='coracao'?'floral':'neon'),
-       shirt:0x2a4a6a,pants:0x1c2a3a,accent:0xffb02e,helmet:0xff8a12,seed:em.price+7});
+    drawSkinPreview(card.querySelector('canvas'),emotePreviewSkin(em));
   });
-  $('shopMsg').textContent=EMOTES.length+' emotes · você tem '+SAVE.emotes.length+
-    ' · equipa até 4 no INVENTÁRIO e usa com o botão EMOTE ou tecla B';
+  $('shopMsg').textContent='LOJA DE EMOTES · '+forSale.length+' pra comprar · você tem '+
+    SAVE.emotes.length+' no INVENTÁRIO (equipa nas teclas 1 a 4 por lá)';
   refreshPointsUI();
 }
-$('shopSearch').addEventListener('input',function(){renderShop(true);});
+var shopSearchT=null;
+$('shopSearch').addEventListener('input',function(){
+  clearTimeout(shopSearchT);
+  shopSearchT=setTimeout(function(){renderShop(true);},180);
+});
 $('shopSearch').addEventListener('keydown',function(e){e.stopPropagation();});
 $('shopRarity').addEventListener('change',function(){renderShop(true);});
 /* ---------- personagens ---------- */
@@ -20377,6 +21607,60 @@ function selectCharacter(ch){
   renderCharMenu();
 }
 /* ---------- configurações ---------- */
+/* ULTRA RT (PC): o navegador não tem ray tracing de hardware como
+   jogo AAA — isto é a aproximação mais perto possível: reflexo de
+   ambiente de verdade (mapa PMREM do céu/sol/chão aplicado em
+   metal, vidro, gelo, poça e lataria), água com reflexo de céu e
+   brilho especular reforçados, sombra suave grande, luz indireta
+   aproximada e vinheta. Celular não usa (cai no Ultra comum). */
+var rtEnvTex=null;
+function buildRTEnvironment(){
+  if(rtEnvTex)return rtEnvTex;
+  var env=new THREE.Scene();
+  var sky=new THREE.Mesh(new THREE.SphereGeometry(50,24,14),
+    new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,
+      uniforms:{uTop:{value:new THREE.Color(0x2a6bc2)},
+        uMid:{value:new THREE.Color(0x9fd0ee)},
+        uHor:{value:new THREE.Color(0xffc98a)}},
+      vertexShader:'varying vec3 vP;void main(){vP=position;'+
+        'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+      fragmentShader:'uniform vec3 uTop;uniform vec3 uMid;uniform vec3 uHor;'+
+        'varying vec3 vP;void main(){float h=normalize(vP).y;'+
+        'vec3 c=h>0.15?mix(uMid,uTop,smoothstep(.15,.7,h)):'+
+        'mix(uHor,uMid,smoothstep(-.08,.15,h));'+
+        'if(h<-0.08)c=mix(uHor,vec3(.23,.32,.18),smoothstep(-.08,-.6,h));'+
+        'gl_FragColor=vec4(c,1.0);}'}));
+  env.add(sky);
+  var sunBall=new THREE.Mesh(new THREE.SphereGeometry(4.5,16,12),
+    new THREE.MeshBasicMaterial({color:0xfff0d0}));
+  sunBall.position.set(-30,26,16);env.add(sunBall);
+  var pmrem=new THREE.PMREMGenerator(renderer);
+  rtEnvTex=pmrem.fromScene(env,.06).texture;
+  pmrem.dispose();
+  return rtEnvTex;
+}
+function applyRT(on){
+  PERF.rt=!!on;
+  scene.environment=on?buildRTEnvironment():null;
+  if('environmentIntensity' in scene)
+    scene.environmentIntensity=on?.62:1;
+  if(typeof waterUniforms!=='undefined')waterUniforms.uRT.value=on?1:0;
+  if(iceMatRef){
+    iceMatRef.roughness=on?.05:.16;
+    iceMatRef.metalness=on?.42:.22;
+    iceMatRef.envMapIntensity=on?1.9:1.3;
+  }
+  if(typeof puddleMat!=='undefined')
+    puddleMat.envMapIntensity=on?2.1:1.5;
+  if(typeof oasisWater!=='undefined'&&oasisWater){
+    oasisWater.material.roughness=on?.04:.14;
+    oasisWater.material.metalness=on?.5:.05;
+    oasisWater.material.envMapIntensity=on?1.9:1;
+  }
+  renderer.toneMappingExposure=on?1.34:1.28;
+  var vig=document.getElementById('rtVignette');
+  if(vig)vig.style.opacity=on?1:0;
+}
 function applyQuality(){
   var q=SET.quality;
   var dpr=window.devicePixelRatio||1;
@@ -20411,7 +21695,12 @@ function applyQuality(){
   if(IS_PC){
     PERF.particle=1;PERF.smoke=1;PERF.animDist=185;PERF.detailDist=118;
     PERF.houseDist=470;PERF.hudEvery=.12;PERF.embers=true;
-    if(q==='baixa'){
+    applyRT(q==='rt');
+    if(q==='rt'){
+      renderer.setPixelRatio(Math.min(dpr,2));shadow(4096);aniso(16);
+      grass(true);fx(1,1,1);
+      renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    }else if(q==='baixa'){
       renderer.setPixelRatio(Math.min(dpr,.85));shadow(0);aniso(1);grass(false);
       fx(0,.35,.72);
     }else if(q==='media'){
@@ -20431,6 +21720,8 @@ function applyQuality(){
      sombra, SEM árvore/grama mexendo, raio de sol bem menor, rua com
      textura menor, menos partícula e distância — mas a resolução
      continua nítida (1.5x), nada de imagem borrada. */
+  applyRT(false); /* RT é só PC; no celular 'rt' vira Ultra comum */
+  if(q==='rt')q='ultra';
   if(q==='baixa'){
     renderer.setPixelRatio(Math.min(dpr,1.5));shadow(0);aniso(1);grass(false);
     PERF.particle=.2;PERF.smoke=.25;PERF.animDist=68;PERF.detailDist=44;
@@ -20562,6 +21853,9 @@ $('setQuality').addEventListener('change',function(){
   SET.quality=$('setQuality').value;saveGame();applyQuality();audio();tone(700,.09,'sine',.12);
   toast(SET.quality==='baixa'?
     'GRÁFICO BAIXO: sem sombra, sem árvore mexendo, sol menor — textura menor vale ao reabrir o jogo':
+    SET.quality==='rt'?
+    (IS_PC?'ULTRA RT: reflexos no gelo, água e poças, luz avançada e sombra suave':
+           'Ultra RT é só no PC — no celular ficou o Ultra comum'):
     SET.quality==='ultra'?
     'GRÁFICO ULTRA: sombra, árvore mexendo, sol e textura cheia (pra aparelho que aguenta)':
     'Gráfico ajustado — tamanho das texturas vale ao reabrir o jogo',3600);
