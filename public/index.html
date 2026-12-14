@@ -2270,8 +2270,11 @@ var GEN_TOUCH=SEEDED_WORLD?true:isTouch;
 var renderer=new THREE.WebGLRenderer({antialias:IS_PC,stencil:false,powerPreference:'high-performance'});
 var glName='';try{var dbgExt=renderer.getContext().getExtension('WEBGL_debug_renderer_info');if(dbgExt)glName=String(renderer.getContext().getParameter(dbgExt.UNMASKED_RENDERER_WEBGL));}catch(e){}
 var softwareGL=/swiftshader|software|llvmpipe/i.test(glName);
-var GEN_SOFT=SEEDED_WORLD?false:softwareGL;
-renderer.setPixelRatio(softwareGL?.45:Math.min(window.devicePixelRatio||1,IS_PC?2:1.6));
+/* GL por software (sem GPU): geracao leve de verdade — so densidade
+   visual (malha do terreno, grama, folhas, particulas); posicoes e
+   colisores do mundo semeado nao mudam */
+var GEN_SOFT=softwareGL;
+renderer.setPixelRatio(softwareGL?.32:Math.min(window.devicePixelRatio||1,IS_PC?2:1.6));
 renderer.setSize(stageW,stageH);
 renderer.shadowMap.enabled=!softwareGL;
 /* sombra suave (PCFSoft) só no PC; no celular a PCF comum entrega
@@ -2301,7 +2304,7 @@ var skyUniforms={
   uMoonDir:{value:new THREE.Vector3(.5,.6,-.4).normalize()},
   uNight:{value:0}
 };
-var skyGeo=new THREE.SphereGeometry(1150,24,14);
+var skyGeo=new THREE.SphereGeometry(1750,24,14);
 var skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
  uniforms:skyUniforms,
  vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
@@ -3409,11 +3412,20 @@ try{
 }catch(e){}
 var SET=SAVE.settings;
 function saveGame(){
-  /* perfil ainda não criado neste aparelho: nada é gravado pela metade,
-     então abrir o link de outra pessoa nunca cria perfil com nick dela */
-  if(!SAVE.profileChosen)return;
+  /* grava sempre, na hora: skin equipada, pontos e inventario sao
+     deste aparelho e nao podem se perder ao fechar o jogo (o nick
+     nunca vem de link de outra pessoa, so do que foi digitado aqui;
+     o perfil continua pedindo o nick enquanto profileChosen for
+     falso) */
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE));}catch(e){}
 }
+/* fechar/minimizar o jogo grava o estado na hora — skin equipada
+   volta exatamente igual, sem mudar de cor nem de item */
+window.addEventListener('pagehide',saveGame);
+window.addEventListener('beforeunload',saveGame);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)saveGame();
+});
 function fmtPoints(n){return (n|0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
 function addPoints(n,reason){
   if(player&&player.character&&player.character.id==='ouro')n=Math.round(n*1.6);
@@ -3841,7 +3853,9 @@ var SKIN_PALETTES=[
 var GUN_EFFECTS={
   nenhum:'Sem efeito',brilho:'Brilho colorido no tiro',fogo:'Tiro de fogo com fagulhas',
   gelo:'Tiro de gelo cristalino',eletrico:'Tiro elétrico com raios',toxico:'Tiro tóxico verde',
-  galaxia:'Tiro galáctico roxo',ouro:'Tiro dourado de luxo',prisma:'Tiro prisma que muda de cor'
+  galaxia:'Tiro galáctico roxo',ouro:'Tiro dourado de luxo',prisma:'Tiro prisma que muda de cor',
+  estrelas:'Tiro de estrelas cadentes',arcoiris:'Tiro arco-íris vivo',
+  fumacaColorida:'Tiro com fumaça colorida'
 };
 var SKINS=[],SKIN_BY_ID={};
 (function buildSkinCatalog(){
@@ -3961,12 +3975,50 @@ var SKINS=[],SKIN_BY_ID={};
           if(rarity==='lendaria')effect=['aura','fogo','gelo','particulas'][Math.floor(rnd()*4)];
           if(rarity==='mitica')effect=['aura','fogo','galaxia','prisma'][Math.floor(rnd()*4)];
         }
+        /* efeitos bem variados por skin (fogos, bolhas, confete,
+           arco-iris...) definidos pelo indice, sem consumir o rnd
+           do catalogo: nome, cor e preco de quem ja comprou nao
+           mudam, so o efeito fica mais rico */
+        var FX_POOLS={
+          trail:{comum:['fumaca','fumacaColorida','brilho'],
+            incomum:['fumacaColorida','brilho','bolhas','confete'],
+            rara:['fogo','gelo','toxico','estrelas','bolhas'],
+            epica:['eletrico','galaxia','arcoiris','fogo','confete'],
+            lendaria:['fogos','ouro','galaxia','eletrico','arcoiris'],
+            mitica:['prisma','fogos']},
+          gun:{comum:['brilho','fumacaColorida'],
+            incomum:['brilho','estrelas','toxico'],
+            rara:['fogo','gelo','toxico','estrelas'],
+            epica:['fogo','gelo','eletrico','galaxia','arcoiris'],
+            lendaria:['eletrico','galaxia','ouro','fogo','arcoiris'],
+            mitica:['prisma']},
+          plane:{comum:['fumaca','brilho'],
+            incomum:['fumacaColorida','brilho','rastro'],
+            rara:['brilho','aura','rastro','gelo'],
+            epica:['aura','rastro','fogo','gelo','eletrico'],
+            lendaria:['rastro','eletrico','galaxia','ouro','fogos'],
+            mitica:['prisma','fogos']}
+        };
+        if(FX_POOLS[type])effect=FX_POOLS[type][rarity][idx%FX_POOLS[type][rarity].length];
+        /* formato do paraquedas por raridade: nao e tudo o mesmo
+           velame redondo — guarda-sol, cogumelo, quadrado, asa de
+           parapente, delta, anel e dragao */
+        var chuteShape=null;
+        if(type==='chute'){
+          var SHAPE_POOLS={comum:['classico','guardasol'],
+            incomum:['classico','guardasol','cogumelo'],
+            rara:['cogumelo','quadrado','classico','guardasol'],
+            epica:['asa','quadrado','cogumelo','delta'],
+            lendaria:['asa','delta','anel','quadrado'],
+            mitica:['dragao','anel','asa']};
+          chuteShape=SHAPE_POOLS[rarity][idx%SHAPE_POOLS[rarity].length];
+        }
         var upal=uniquePalette(type,idx,rarity,name,usedHex);
         var skin={
           id:type+'-'+idx,type:type,name:name,rarity:rarity,price:price,bodyTheme:bodyTheme,
           cape:(type==='char'&&(rarity==='epica'||rarity==='lendaria'||rarity==='mitica'||
-            (rarity==='rara'&&rnd()<.45)))?pick(['medieval','sombria','fogo','galaxia','gelo','real','rasgada']):null,
-          pattern:pattern,shirt:upal.shirt,pants:upal.pants,accent:upal.accent,
+            (rarity==='rara'&&rnd()<.45)))?['medieval','sombria','fogo','galaxia','gelo','real','rasgada'][idx%7]:null,
+          pattern:pattern,shape:chuteShape,shirt:upal.shirt,pants:upal.pants,accent:upal.accent,
           helmet:upal.accent,effect:effect,detail:idx%8,
           seed:1000+idx*17+(type==='gun'?500000:0)
         };
@@ -3986,14 +4038,34 @@ function equippedGunSkin(){return skinById(SAVE.gunSkin);}
 function equippedChuteSkin(){return skinById(SAVE.chuteSkin);}
 function equippedTrailSkin(){return skinById(SAVE.trailSkin);}
 function equippedPlaneSkin(){return skinById(SAVE.planeSkin);}
+/* ao abrir o jogo: skin equipada continua equipada e no inventario,
+   exatamente como foi deixada; id invalido (versao antiga) limpa */
+(function reconcileEquippedSkins(){
+  var changed=false;
+  [['charSkin','char'],['gunSkin','gun'],['chuteSkin','chute'],
+   ['trailSkin','trail'],['planeSkin','plane']].forEach(function(pair){
+    var id=SAVE[pair[0]];
+    if(!id)return;
+    var sk=skinById(id);
+    if(!sk||sk.type!==pair[1]){SAVE[pair[0]]=null;changed=true;return;}
+    if(SAVE.owned.indexOf(id)<0){SAVE.owned.push(id);changed=true;}
+  });
+  if(changed)saveGame();
+})();
 var SKIN_TYPE_LABEL={char:'personagem',gun:'arma',chute:'paraquedas',trail:'rastro de queda',plane:'avião'};
 var TRAIL_EFFECTS={fumaca:'Fumaça branca',fumacaColorida:'Fumaça colorida',brilho:'Brilhos mágicos',
   fogo:'Rastro de fogo',gelo:'Cristais de gelo',toxico:'Névoa tóxica',estrelas:'Estrelas cadentes',
   eletrico:'Raios elétricos',galaxia:'Poeira de galáxia',arcoiris:'Arco-íris vivo',ouro:'Pó de ouro',
+  fogos:'Fogos de artifício atrás de você',bolhas:'Bolhas flutuantes',
+  confete:'Chuva de confete',
   prisma:'Prisma lendário multicolor'};
+var CHUTE_SHAPES={classico:'Velame clássico redondo',
+  guardasol:'Guarda-sol de praia',cogumelo:'Cogumelo gigante',
+  quadrado:'Velame quadrado de precisão',asa:'Asa de parapente',
+  delta:'Asa delta',anel:'Anel voador',dragao:'Asa de dragão'};
 function ownsSkin(id){return SAVE.owned.indexOf(id)>=0;}
 /* pool de skins dos NPCs: maioria comum, poucos raros, um lendário de vez em quando */
-var BOT_SKIN_POOL=[],BOT_GUN_SKIN_POOL=[],BOT_CHUTE_SKIN_POOL=[];
+var BOT_SKIN_POOL=[],BOT_GUN_SKIN_POOL=[],BOT_CHUTE_SKIN_POOL=[],BOT_TRAIL_SKIN_POOL=[];
 (function buildBotSkinPools(){
   var rnd=seededRand(777);
   function pickWeighted(type,n){
@@ -4016,8 +4088,10 @@ var BOT_SKIN_POOL=[],BOT_GUN_SKIN_POOL=[],BOT_CHUTE_SKIN_POOL=[];
   BOT_SKIN_POOL=pickWeighted('char',30);
   BOT_GUN_SKIN_POOL=pickWeighted('gun',24);
   BOT_CHUTE_SKIN_POOL=pickWeighted('chute',26);
+  BOT_TRAIL_SKIN_POOL=pickWeighted('trail',26);
 })();
 function randomBotSkin(){return BOT_SKIN_POOL[Math.floor(Math.random()*BOT_SKIN_POOL.length)];}
+function randomBotTrailSkin(){return BOT_TRAIL_SKIN_POOL[Math.floor(Math.random()*BOT_TRAIL_SKIN_POOL.length)];}
 function randomBotGunSkin(){return BOT_GUN_SKIN_POOL[Math.floor(Math.random()*BOT_GUN_SKIN_POOL.length)];}
 function randomBotChuteSkin(){return BOT_CHUTE_SKIN_POOL[Math.floor(Math.random()*BOT_CHUTE_SKIN_POOL.length)];}
 
@@ -4181,18 +4255,22 @@ function lakeBedY(x,z){return lakeSurfaceY()-lakeDepthAt(x,z);}
 /* Ferrovia com sentido: a estação fica a sudeste do lago, longe do
    paredão e da queda d'água — trem nenhum passa embaixo da
    cachoeira, dentro do lago ou por dentro das pedras. As 3 rotas
-   saem da estação rumo ao leste e voltam pelo corredor do sudoeste,
-   onde o trem troca de passeio no desvio da estação:
+   saem da estação rumo ao leste e voltam pelo corredor baixo do
+   sul/leste (nada de subir no platô dos morros/mesa e despencar
+   pro vale da estação), trocando de passeio no desvio da estação:
    0) volta dos morros do leste; 1) passeio da costa (baía, porto e
    vilarejo); 2) volta grande (costa, fazendas, oeste e interior). */
 var STATION={x:500,z:-282};
 var TRAIN_ROUTES=[
-  [[500,-282],[545,-200],[552,-95],[470,15],[390,-40],[370,-140],[425,-205]],
+  [[500,-282],[545,-200],[552,-95],[470,15],[405,-35],[438,-92],
+   [488,-108],[534,-192]],
   [[500,-282],[548,-195],[588,-60],[562,80],[545,225],[468,332],
-   [375,408],[300,325],[325,105],[340,-60],[410,-222]],
+   [375,408],[300,325],[325,105],[340,-60],[425,-78],[488,-108],
+   [534,-192]],
   [[500,-282],[548,-195],[560,-20],[500,170],[400,320],[220,410],
    [0,430],[-190,380],[-340,250],[-425,60],[-360,-60],[-190,95],
-   [-40,160],[120,150],[215,105],[290,40],[335,-60],[415,-228]]
+   [-40,160],[120,150],[215,105],[290,40],[335,-60],[425,-78],
+   [488,-108],[534,-192]]
 ];
 /* a casa (com alicerce, varanda e escada) invade rua/calçada?
    Ruas em cruz: horizontal em z=10 e vertical em x=0, asfalto+calçada
@@ -4261,12 +4339,14 @@ var TOWN_FLATTEN=IS_DESERT?[
   {x:0,z:10,r:112,h:15},{x:235,z:205,r:104,h:10.6},{x:235,z:205,r:56,h:8.4},
   {x:-390,z:175,r:84,h:17},{x:345,z:-315,r:92,h:48},{x:-180,z:-360,r:76,h:14},
   {x:470,z:-385,r:118,h:15.5},{x:438,z:-348,r:74,h:13.2},
-  {x:478,z:-300,r:86,h:15.5} /* vale da estação, sudeste do lago */
+  {x:478,z:-300,r:86,h:15.5}, /* vale da estação, sudeste do lago */
+  {x:520,z:-235,r:58,h:16} /* aproximação da estação assentada */
 ]:[
   {x:0,z:10,r:112,h:24.5},{x:520,z:215,r:82,h:7.2},{x:-150,z:395,r:90,h:15},
   {x:-185,z:-285,r:76,h:52},{x:-150,z:-140,r:66,h:33},{x:-520,z:-305,r:48,h:4.6},
   {x:470,z:-385,r:118,h:16.5},{x:438,z:-348,r:74,h:14.2},
-  {x:478,z:-300,r:86,h:16.5} /* vale da estação, sudeste do lago */
+  {x:478,z:-300,r:86,h:16.5}, /* vale da estação, sudeste do lago */
+  {x:520,z:-235,r:58,h:17} /* aproximação da estação assentada */
 ];
 function gauss(x,z,cx,cz,sigma,amp){
   var dx=x-cx,dz=z-cz;
@@ -4283,7 +4363,7 @@ function rawHeightAt(x,z){
             +Math.sin(x*.05)*Math.cos(z*.043)*.7;
     h=base+dune*clamp(base/8,0,1);
     /* mesa alta de topo plano a nordeste */
-    var md=dist2d(x,z,345,-315),mt=clamp((258-md)/98,0,1);
+    var md=dist2d(x,z,345,-315),mt=clamp((225-md)/85,0,1);
     h+=38*mt*mt*(3-2*mt);
     h+=gauss(x,z,-330,-300,190,20)+gauss(x,z,430,330,210,16);
     /* paredão do cânion da cachoeira */
@@ -4295,7 +4375,7 @@ function rawHeightAt(x,z){
     /* Pico Nevado + serra ao norte */
     h+=gauss(x,z,SNOW_PEAK.x,SNOW_PEAK.z,205,88);
     h+=gauss(x,z,-140,-460,160,44);
-    h+=gauss(x,z,330,-260,200,26);
+    h+=gauss(x,z,330,-260,165,24);
     /* paredão da cachoeira a nordeste */
     h+=gauss(x,z,FALLS.cliffX,FALLS.cliffZ,95,48);
   }
@@ -4325,7 +4405,7 @@ function rawHeightAt(x,z){
 /* corredor das ruas assentado: o terreno perto do asfalto acompanha a
    altura suavizada da rua — nada de duna/grama atravessando a rua com
    recorte reto bugado por cima do asfalto */
-function heightAt(x,z){
+function baseHeightAt(x,z){
   var h=rawHeightAt(x,z);
   function smoothC(f){f=clamp(f,0,1);return f*f*(3-2*f);}
   if(Math.abs(x)<306&&Math.abs(z-10)<17){
@@ -4341,6 +4421,176 @@ function heightAt(x,z){
             2*rawHeightAt(0,z+13)+rawHeightAt(0,z+26))/9;
     var fV=smoothC((17-dV)/9.5)*smoothC((306-Math.abs(z-10))/22);
     h=lerp(h,cV,fV*.97);
+  }
+  return h;
+}
+/* ===== corredor da ferrovia assentado no terreno (Ilha e Deserto) =====
+   O perfil do leito (altura suavizada das 3 rotas) é calculado UMA vez,
+   a partir do terreno base. Depois o próprio terreno é assentado nesse
+   perfil ao longo de toda a linha: corte onde a duna/morro sobe, aterro
+   onde o chão cai, com ombro suave dos dois lados. Assim nenhum trecho
+   do trilho fica enterrado na areia/grama e o trem nunca atravessa o
+   terreno — o leito inteiro (cascalho, dormentes e aço) fica visível. */
+var TRACK_PROFILE=(function(){
+  var routes=TRAIN_ROUTES.map(function(pts){
+    var bestI=0,bestD=1e9;
+    pts.forEach(function(pt,pi2){
+      var d=dist2d(pt[0],pt[1],STATION.x,STATION.z);
+      if(d<bestD){bestD=d;bestI=pi2;}
+    });
+    var ordered=pts.slice(bestI).concat(pts.slice(0,bestI));
+    var vpts=ordered.map(function(pt){
+      return new THREE.Vector3(pt[0],baseHeightAt(pt[0],pt[1]),pt[1]);
+    });
+    return new THREE.CatmullRomCurve3(vpts,true,'catmullrom',.55);
+  });
+  var routeLens=routes.map(function(c){return c.getLength();});
+  /* perfil do leito: altura suavizada ao longo da rota, sem seguir
+     cada morrinho/duna, mas perto do chão pra não virar viaduto nem
+     trincheira funda */
+  var routeY=routes.map(function(routeCurve,ri){
+    var len=routeLens[ri],n=Math.max(64,Math.round(len/6));
+    var ground=new Float32Array(n),ys=new Float32Array(n),tmp=new Float32Array(n);
+    for(var i=0;i<n;i++){
+      var pt=routeCurve.getPointAt(i/n);
+      ground[i]=baseHeightAt(pt.x,pt.z);ys[i]=ground[i];
+    }
+    for(var pass=0;pass<7;pass++){
+      for(var j=0;j<n;j++){
+        var acc=0,wsum=0;
+        for(var k=-4;k<=4;k++){
+          var w=5-Math.abs(k);
+          acc+=ys[(j+k+n)%n]*w;wsum+=w;
+        }
+        tmp[j]=acc/wsum;
+      }
+      ys.set(tmp);
+    }
+    for(var m=0;m<n;m++)
+      ys[m]=clamp(ys[m],ground[m]-3.0,ground[m]+5.0);
+    return ys;
+  });
+  /* cruzamentos e trechos vizinhos das 3 rotas: os perfis sao
+     igualados onde as linhas se encontram ou correm lado a lado,
+     senao o terreno assentado no perfil de uma rota enterraria o
+     leito da outra bem no cruzamento */
+  var entries=[],entryGrid={};
+  routes.forEach(function(routeCurve,ri){
+    var ys=routeY[ri];
+    for(var i=0;i<ys.length;i++){
+      var pt=routeCurve.getPointAt(i/ys.length);
+      var e={ri:ri,i:i,x:pt.x,z:pt.z};
+      entries.push(e);
+      var key=Math.floor(pt.x/15)+','+Math.floor(pt.z/15);
+      if(!entryGrid[key])entryGrid[key]=[];
+      entryGrid[key].push(e);
+    }
+  });
+  var stationProfileY=baseHeightAt(STATION.x,STATION.z)+.15;
+  /* pares vizinhos de rotas diferentes calculados uma vez so:
+     repetir a busca na grade a cada iteracao pesava no carregamento */
+  entries.forEach(function(e,ei){e.ei=ei;
+    var sd=dist2d(e.x,e.z,STATION.x,STATION.z);
+    e.stationF=sd<34?.35*(1-sd/34):0;});
+  var harmPairs=[];
+  entries.forEach(function(e2){
+    for(var gx=-1;gx<=1;gx++)for(var gz=-1;gz<=1;gz++){
+      var cell=entryGrid[(Math.floor(e2.x/15)+gx)+','+(Math.floor(e2.z/15)+gz)];
+      if(!cell)continue;
+      for(var ci=0;ci<cell.length;ci++){
+        var o=cell[ci];
+        if(o.ri===e2.ri||o.ei<=e2.ei)continue;
+        var d=dist2d(e2.x,e2.z,o.x,o.z);
+        if(d>=15)continue;
+        var w=(15-d)/15;w*=w;
+        harmPairs.push([e2.ei,o.ei,w]);
+      }
+    }
+  });
+  for(var iter=0;iter<70;iter++){
+    var delta=new Float64Array(entries.length);
+    var hSum=new Float64Array(entries.length);
+    var hW=new Float64Array(entries.length);
+    for(var pi3=0;pi3<harmPairs.length;pi3++){
+      var hp=harmPairs[pi3],ea=entries[hp[0]],eb=entries[hp[1]];
+      hSum[hp[0]]+=routeY[eb.ri][eb.i]*hp[2];hW[hp[0]]+=hp[2];
+      hSum[hp[1]]+=routeY[ea.ri][ea.i]*hp[2];hW[hp[1]]+=hp[2];
+    }
+    for(var ei=0;ei<entries.length;ei++){
+      var e2=entries[ei];
+      if(hW[ei]>0)delta[ei]=(hSum[ei]/hW[ei]-routeY[e2.ri][e2.i])*.5;
+      if(e2.stationF)delta[ei]+=(stationProfileY-routeY[e2.ri][e2.i])*
+        e2.stationF;
+    }
+    for(var ej=0;ej<entries.length;ej++){
+      var e3=entries[ej];
+      routeY[e3.ri][e3.i]+=delta[ej];
+    }
+    if(iter%10===9)routeY.forEach(function(ys){
+      var tmp2=new Float32Array(ys.length);
+      for(var i2=0;i2<ys.length;i2++)
+        tmp2[i2]=(ys[(i2-1+ys.length)%ys.length]+2*ys[i2]+
+          ys[(i2+1)%ys.length])/4;
+      ys.set(tmp2);
+    });
+  }
+  return{routes:routes,routeLens:routeLens,routeY:routeY};
+})();
+/* grade espacial dos trechos da linha: achar o ponto do trilho mais
+   perto de qualquer (x,z) sem varrer a ferrovia inteira */
+var trackGrid={};
+(function buildTrackGrid(){
+  TRACK_PROFILE.routes.forEach(function(routeCurve,ri){
+    var len=TRACK_PROFILE.routeLens[ri],ys=TRACK_PROFILE.routeY[ri];
+    var n=Math.max(48,Math.round(len/4)),pts=[];
+    for(var i=0;i<n;i++){
+      var u=i/n,pt=routeCurve.getPointAt(u);
+      var f=u*ys.length,fi=Math.floor(f),fr=f-fi;
+      pts.push({x:pt.x,z:pt.z,
+        y:ys[fi%ys.length]*(1-fr)+ys[(fi+1)%ys.length]*fr});
+    }
+    for(var j=0;j<n;j++){
+      var a=pts[j],b=pts[(j+1)%n];
+      var svx=b.x-a.x,svz=b.z-a.z;
+      var seg={ax:a.x,az:a.z,ay:a.y,vx:svx,vz:svz,dy:b.y-a.y,
+        invLen2:1/((svx*svx+svz*svz)||1)};
+      var x0=Math.floor((Math.min(a.x,b.x)-20)/24),
+          x1=Math.floor((Math.max(a.x,b.x)+20)/24),
+          z0=Math.floor((Math.min(a.z,b.z)-20)/24),
+          z1=Math.floor((Math.max(a.z,b.z)+20)/24);
+      for(var gx=x0;gx<=x1;gx++)for(var gz=z0;gz<=z1;gz++){
+        var key=gx+','+gz;
+        if(!trackGrid[key])trackGrid[key]=[];
+        trackGrid[key].push(seg);
+      }
+    }
+  });
+})();
+var _trackInfo={d:0,y:0};
+/* ponto do trilho mais perto: {d: distancia lateral, y: altura do
+   leito ali} ou null se estiver longe da linha (objeto reaproveitado,
+   ler os valores na hora) */
+function trackInfoAt(x,z){
+  var cell=trackGrid[Math.floor(x/24)+','+Math.floor(z/24)];
+  if(!cell)return null;
+  var bestD2=400,bestY=0; /* 20^2 */
+  for(var i=0;i<cell.length;i++){
+    var sg=cell[i];
+    var t=clamp(((x-sg.ax)*sg.vx+(z-sg.az)*sg.vz)*sg.invLen2,0,1);
+    var dx=x-(sg.ax+sg.vx*t),dz=z-(sg.az+sg.vz*t),d2=dx*dx+dz*dz;
+    if(d2<bestD2){bestD2=d2;bestY=sg.ay+sg.dy*t;}
+  }
+  if(bestD2>=400)return null;
+  _trackInfo.d=Math.sqrt(bestD2);_trackInfo.y=bestY;
+  return _trackInfo;
+}
+function heightAt(x,z){
+  var h=baseHeightAt(x,z);
+  var ti=trackInfoAt(x,z);
+  if(ti){
+    /* faixa plana do leito ate 7,5 do eixo, ombro suave ate 19 */
+    var f=clamp((19-ti.d)/11.5,0,1);f=f*f*(3-2*f);
+    if(f>0)h=lerp(h,ti.y-.04,f);
   }
   return h;
 }
@@ -4434,6 +4684,13 @@ function stairGroundY(x,z,fromY){
 }
 function groundY(x,z,fromY){
   var h=heightAt(x,z)+roadLiftAt(x,z);
+  /* fisica do trilho: quem anda na linha pisa EM CIMA dos dormentes,
+     sem afundar/entrar dentro do trilho; nas bordas desce suave */
+  var ti=trackInfoAt(x,z);
+  if(ti&&ti.d<4.2){
+    var tf=clamp((4.2-ti.d)/2.2,0,1);tf=tf*tf*(3-2*tf);
+    h=Math.max(h,ti.y+1.01*tf);
+  }
   var stairY=stairGroundY(x,z,fromY);
   if(stairY!==null)h=Math.max(h,stairY);
   /* em cima do lago congelado pisa-se no gelo */
@@ -4453,16 +4710,33 @@ function groundY(x,z,fromY){
   return h;
 }
 (function buildGround(){
-  var size=ISLAND_R*2+460,seg=GEN_SOFT?180:258;
+  var size=ISLAND_R*2+460,seg=GEN_SOFT?210:(GEN_TOUCH?300:360);
   var geo=new THREE.PlaneGeometry(size,size,seg,seg);
   geo.rotateX(-Math.PI/2);
   var pos=geo.attributes.position,colors=[];
   var cSand=new THREE.Color(0xe6cf96),cGrass=new THREE.Color(0x5da244),cGrass2=new THREE.Color(0x3f8438),
       cRock=new THREE.Color(0x8a8578),cDeep=new THREE.Color(0xc9b57e),tmp=new THREE.Color();
+  var heights=new Float32Array(pos.count);
+  for(var i0=0;i0<pos.count;i0++){
+    var x0=pos.getX(i0),z0=pos.getZ(i0),h0=heightAt(x0,z0);
+    /* teto do vertice perto da linha: na malha leve (grafico
+       minimo) o triangulo grande interpolava por cima do leito e
+       enterrava um pedaco do trilho; com o teto, nenhum vertice
+       perto do eixo passa da altura do leito e o ombro sobe no
+       maximo 0,34 por metro — trilho inteiro visivel em qualquer
+       qualidade, nos dois mapas */
+    var tiG=trackInfoAt(x0,z0);
+    if(tiG&&tiG.d<24){
+      var capG=tiG.y-.2+Math.max(0,tiG.d-13)*.22;
+      if(h0>capG)h0=capG;
+    }
+    heights[i0]=h0;pos.setY(i0,h0);
+  }
+  var rowG=seg+1,stepG=size/seg;
   for(var i=0;i<pos.count;i++){
-    var x=pos.getX(i),z=pos.getZ(i),h=heightAt(x,z);
-    pos.setY(i,h);
-    var slope=Math.abs(heightAt(x+3,z)-h)+Math.abs(heightAt(x,z+3)-h);
+    var x=pos.getX(i),z=pos.getZ(i),h=heights[i];
+    var slope=(Math.abs(heights[Math.min(pos.count-1,i+1)]-h)+
+      Math.abs(heights[Math.min(pos.count-1,i+rowG)]-h))*(3/stepG);
     if(h<1.4)tmp.copy(cSand).lerp(cDeep,clamp((1.4-h)/5,0,1));
     else if(h<3.2)tmp.copy(cSand).lerp(cGrass,(h-1.4)/1.8);
     else tmp.copy(cGrass).lerp(cGrass2,clamp((h-3)/16,0,1));
@@ -4647,7 +4921,7 @@ if(!IS_DESERT){
   iceRim.receiveShadow=true;scene.add(iceRim);
 }
 /* agua do oasis igual a do lago da cachoeira: funda pra nadar,
-   ondas rolando, espuma na margem, reflexo do ceu e do personagem */
+   ondas rolando, espuma na margem, reflexo do ceu */
 var oasisWater=null,oasisUni=null;
 if(IS_DESERT){
   function oasisDisc(radius,rings,sectors,yFn,colFn){
@@ -6400,18 +6674,22 @@ var lampBulbMat=null,lampGlowMat=null,lampPoolMat=null,lampHeads=[],lampPointLig
     tankRoof.position.y=17.4;tankRoof.castShadow=true;g.add(tankRoof);
     scene.add(g);addCollider({x:x,z:z,r:3.4});
   })();
-  /* montanhas no horizonte */
+  /* montanhas/piramides no horizonte, nos dois mapas: a base fica
+     INTEIRA fora da ilha jogavel (antes o cone invadia a praia e o
+     personagem entrava dentro da montanha, sem fisica nenhuma) e
+     ainda ganha colisor solido — nao atravessa e o tiro para nela */
   for(var mi=0;mi<9;mi++){
-    var ma=mi/9*Math.PI*2+rand(-.2,.2),mr=rand(985,1085);
-    var mh=rand(150,240),mw=rand(300,470);
+    var ma=mi/9*Math.PI*2+rand(-.2,.2),mr=rand(1180,1300);
+    var mh=rand(195,305),mw=rand(280,380);
     var mount=new THREE.Mesh(new THREE.ConeGeometry(mw,mh,7),
       texMat(TEX.rock,IS_DESERT?pick([0xc4905c,0xb87f4e,0xd09c68]):pick([0x7d94ac,0x6d87a2,0x8ba2b8]),1,0,{flatShading:true,fog:false}));
-    mount.position.set(Math.cos(ma)*mr,mh/2-26,Math.sin(ma)*mr);
+    mount.position.set(Math.cos(ma)*mr,mh/2-30,Math.sin(ma)*mr);
     mount.rotation.y=rand(0,3);scene.add(mount);
+    addCollider({x:mount.position.x,z:mount.position.z,r:mw,baseY:-30,h:mh+4});
     if(IS_DESERT)continue;
     var snow=new THREE.Mesh(new THREE.ConeGeometry(mw*.34,mh*.36,7),
       new THREE.MeshStandardMaterial({color:0xe8f0f8,roughness:.85,flatShading:true,fog:false}));
-    snow.position.set(mount.position.x,mh-26-mh*.18,mount.position.z);
+    snow.position.set(mount.position.x,mh-30-mh*.18,mount.position.z);
     snow.rotation.y=mount.rotation.y;scene.add(snow);
   }
 })();
@@ -7218,7 +7496,7 @@ function fallsSign(x,z,ry,text,sub){
     block.rotation.set(rand(-.14,.14),rand(0,6.28),rand(-.14,.14));
     block.castShadow=true;block.receiveShadow=true;scene.add(block);
     block.updateMatrixWorld(true);block.matrixAutoUpdate=false;
-    addCollider({x:px,z:pz,r:bw*.82,h:bh});
+    addCollider({x:px,z:pz,r:bw*.82,baseY:lakeY-2,h:bh*1.35});
     /* musgo / neve no topo dos blocos */
     if(!IS_DESERT&&Math.random()<.7){
       var moss=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),
@@ -7493,7 +7771,7 @@ function fallsSign(x,z,ry,text,sub){
       boulder.rotation.set(rand(-.2,.2),rand(0,6.28),rand(-.2,.2));
       boulder.castShadow=true;boulder.receiveShadow=true;scene.add(boulder);
       boulder.updateMatrixWorld(true);boulder.matrixAutoUpdate=false;
-      if(o[2]<lakeY+3)addCollider({x:bx,z:bz,r:o[3]*.9,h:o[4]});
+      addCollider({x:bx,z:bz,r:o[3]*.9,baseY:o[2]-o[4],h:o[4]*2});
     });
     /* labio de pedra sobre a saida da agua */
     var lip=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),darkRockM);
@@ -7502,6 +7780,8 @@ function fallsSign(x,z,ry,text,sub){
       fallBaseZ+Math.sin(cliffDir)*6.5);
     lip.rotation.y=-cliffDir;lip.castShadow=true;scene.add(lip);
     lip.updateMatrixWorld(true);lip.matrixAutoUpdate=false;
+    addCollider({x:lip.position.x,z:lip.position.z,r:7.5,
+      baseY:fallTopY-1.6,h:6.4});
   })();
   /* gotas caindo pela queda + respingo na base */
   var perpX=-Math.sin(cliffDir),perpZ=Math.cos(cliffDir);
@@ -7584,44 +7864,11 @@ function fallsSign(x,z,ry,text,sub){
   /* ----- estação encostada no trilho: plataforma, cobertura, bancos ----- */
   /* as 3 rotas do trem, todas comecando na estacao: volta da
      cachoeira, passeio do leste e passeio do oeste */
-  trainState.routes=TRAIN_ROUTES.map(function(pts){
-    var bestI=0,bestD=1e9;
-    pts.forEach(function(pt,pi2){
-      var d=dist2d(pt[0],pt[1],STATION.x,STATION.z);
-      if(d<bestD){bestD=d;bestI=pi2;}
-    });
-    var ordered=pts.slice(bestI).concat(pts.slice(0,bestI));
-    var vpts=ordered.map(function(pt){
-      return new THREE.Vector3(pt[0],heightAt(pt[0],pt[1]),pt[1]);
-    });
-    return new THREE.CatmullRomCurve3(vpts,true,'catmullrom',.55);
-  });
-  trainState.routeLens=trainState.routes.map(function(c){return c.getLength();});
-  /* perfil do leito: altura suavizada ao longo da rota — o trilho
-     assenta em aterro onde o terreno cai e em corte onde sobe,
-     igual ferrovia de verdade, sem seguir cada morrinho */
-  trainState.routeY=trainState.routes.map(function(routeCurve,ri){
-    var len=trainState.routeLens[ri],n=Math.max(64,Math.round(len/6));
-    var ground=new Float32Array(n),ys=new Float32Array(n),tmp=new Float32Array(n);
-    for(var i=0;i<n;i++){
-      var pt=routeCurve.getPointAt(i/n);
-      ground[i]=heightAt(pt.x,pt.z);ys[i]=ground[i];
-    }
-    for(var pass=0;pass<7;pass++){
-      for(var j=0;j<n;j++){
-        var acc=0,wsum=0;
-        for(var k=-4;k<=4;k++){
-          var w=5-Math.abs(k);
-          acc+=ys[(j+k+n)%n]*w;wsum+=w;
-        }
-        tmp[j]=acc/wsum;
-      }
-      ys.set(tmp);
-    }
-    for(var m=0;m<n;m++)
-      ys[m]=clamp(ys[m],ground[m]-2.4,ground[m]+4.4);
-    return ys;
-  });
+  /* rotas e perfil do leito: os mesmos do corredor assentado no
+     terreno (TRACK_PROFILE) — trem, trilho e chao sempre de acordo */
+  trainState.routes=TRACK_PROFILE.routes;
+  trainState.routeLens=TRACK_PROFILE.routeLens;
+  trainState.routeY=TRACK_PROFILE.routeY;
   trainState.trackYAt=function(ri,u){
     var ys=trainState.routeY[ri];
     if(!ys)return heightAt(0,0);
@@ -7739,15 +7986,15 @@ function fallsSign(x,z,ry,text,sub){
     /* leito de cascalho no perfil suavizado, com saia de aterro
        descendo ate o terreno dos dois lados */
     (function(){
-      var pos=[],idx=[],uvs=[],N=Math.round(routeLen/7);
+      var pos=[],idx=[],uvs=[],N=Math.round(routeLen/4.5);
       for(var i=0;i<=N;i++){
         var u=i/N,pt=routeCurve.getPointAt(u%1),tan=routeCurve.getTangentAt(u%1);
         var nx=-tan.z,nz=tan.x,nl=Math.sqrt(nx*nx+nz*nz)||1;nx/=nl;nz/=nl;
-        var bedY=trainState.trackYAt(routeIdx,u)+.08;
-        [[-3.6,null],[-2.15,bedY],[2.15,bedY],[3.6,null]].forEach(function(o2){
+        var bedY=trainState.trackYAt(routeIdx,u)+.77;
+        [[-5.4,null],[-3.05,bedY],[3.05,bedY],[5.4,null]].forEach(function(o2){
           var vx=pt.x+nx*o2[0],vz=pt.z+nz*o2[0];
-          pos.push(vx,o2[1]===null?Math.min(bedY-.15,heightAt(vx,vz)-.25):o2[1],vz);
-          uvs.push(i*.55,(o2[0]+3.6)/7.2);
+          pos.push(vx,o2[1]===null?Math.min(bedY-1.25,heightAt(vx,vz)-.3):o2[1],vz);
+          uvs.push(i*.55,(o2[0]+5.4)/10.8);
         });
         if(i<N){var a=i*4;
           for(var q=0;q<3;q++)idx.push(a+q,a+q+1,a+q+4,a+q+1,a+q+5,a+q+4);}
@@ -7762,13 +8009,13 @@ function fallsSign(x,z,ry,text,sub){
     /* dormentes */
     (function(){
       var count=Math.round(routeLen/2.9);
-      var sleepers=new THREE.InstancedMesh(boxGeo(2.7,.16,.62),texMat(TEX.sleeper,0xffffff,.95),count);
+      var sleepers=new THREE.InstancedMesh(boxGeo(3.0,.16,.62),texMat(TEX.sleeper,0xffffff,.95),count);
       var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),
           v=new THREE.Vector3(),one=new THREE.Vector3(1,1,1);
       for(var i=0;i<count;i++){
         var u=i/count,pt=routeCurve.getPointAt(u),tan=routeCurve.getTangentAt(u);
         e.set(0,Math.atan2(tan.x,tan.z),0);q.setFromEuler(e);
-        m4.compose(v.set(pt.x,trainState.trackYAt(routeIdx,u)+.2,pt.z),q,one);
+        m4.compose(v.set(pt.x,trainState.trackYAt(routeIdx,u)+.89,pt.z),q,one);
         sleepers.setMatrixAt(i,m4);
       }
       sleepers.receiveShadow=true;scene.add(sleepers);
@@ -7780,7 +8027,7 @@ function fallsSign(x,z,ry,text,sub){
         var u=i/rn,pt=routeCurve.getPointAt(u),tan=routeCurve.getTangentAt(u);
         var nx=-tan.z,nz=tan.x,nl=Math.sqrt(nx*nx+nz*nz)||1;
         var vx=pt.x+nx/nl*off,vz=pt.z+nz/nl*off;
-        railPts.push(new THREE.Vector3(vx,trainState.trackYAt(routeIdx,u)+.36,vz));
+        railPts.push(new THREE.Vector3(vx,trainState.trackYAt(routeIdx,u)+1.05,vz));
       }
       var railCurve=new THREE.CatmullRomCurve3(railPts,true);
       var rail=new THREE.Mesh(
@@ -8024,7 +8271,7 @@ function updateFallsTrain(dt,time){
     route.getPointAt(u,_trainPt);
     route.getTangentAt(u,_trainTan);
     var gy=ts.trackYAt?ts.trackYAt(routeIdx,u):heightAt(_trainPt.x,_trainPt.z);
-    car.group.position.set(_trainPt.x,gy+.34,_trainPt.z);
+    car.group.position.set(_trainPt.x,gy+1.13,_trainPt.z);
     var targetYaw=Math.atan2(_trainTan.x,_trainTan.z);
     if(!car.yawInit){car.group.rotation.y=targetYaw;car.yawInit=true;}
     var dyaw=targetYaw-car.group.rotation.y;
@@ -10058,75 +10305,26 @@ function spawnRipple(x,y,z,big){
   RIPPLES.push({mesh:ring,life:0,max:big?3.2:2.0});
   burst(new THREE.Vector3(x,y+.25,z),0xbfefff,big?14:7,big?3.2:2.0);
 }
-/* reflexo do personagem na agua: copia espelhada do boneco debaixo
-   da superficie, acompanhando pose, skin e arma em tempo real */
-var playerReflection={group:null,source:null,pairs:[]};
-function buildPlayerReflection(){
-  var src=player.char.group;
-  if(playerReflection.group)scene.remove(playerReflection.group);
-  var clone=src.clone(true);
-  var srcList=[],dstList=[];
-  src.traverse(function(o){srcList.push(o);});
-  clone.traverse(function(o){dstList.push(o);});
-  playerReflection.pairs=[];
-  for(var i=0;i<srcList.length;i++){
-    var so=srcList[i],do2=dstList[i];
-    if(do2.isSprite||do2.isPoints||do2.isLine){do2.visible=false;continue;}
-    if(do2.isMesh){
-      do2.castShadow=false;do2.receiveShadow=false;do2.renderOrder=2;
-      var srcMats=Array.isArray(so.material)?so.material:[so.material];
-      var dstMats=srcMats.map(function(m){
-        var cm=m.clone();cm.transparent=true;cm.opacity=.36;cm.userData.baseOpacity=.36;
-        cm.depthWrite=false;return cm;
-      });
-      do2.material=Array.isArray(so.material)?dstMats:dstMats[0];
-      playerReflection.pairs.push({src:so,dst:do2,srcMats:srcMats,dstMats:dstMats});
-    }else if(i>0){
-      playerReflection.pairs.push({src:so,dst:do2,srcMats:null,dstMats:null});
-    }
-  }
-  clone.visible=false;
-  scene.add(clone);
-  playerReflection.group=clone;
-  playerReflection.source=src;
+/* pose de nado de qualquer personagem: bracadas, pernada e corpo
+   inclinado — jogador, bots e amigos online usam a mesma */
+function swimPoseChar(c,t,under){
+  var stroke=Math.sin(t*5.2);
+  if(c.body)c.body.rotation.x=.64+stroke*.08;
+  c.armL.rotation.x=-2.4+stroke*1.5;c.armL.rotation.z=.1;
+  c.armR.rotation.x=-2.4-stroke*1.5;c.armR.rotation.z=-.1;
+  c.legL.rotation.x=stroke*.75;c.legR.rotation.x=-stroke*.75;
+  if(c.headGroup)c.headGroup.rotation.x=under?.25:-.42;
 }
-function updatePlayerReflection(time){
-  var refl=playerReflection;
-  if(!player||!player.char||!player.alive||
-     (gameState!=='playing'&&gameState!=='dropping')){
-    if(refl.group)refl.group.visible=false;
-    return;
-  }
-  var wl=waterLevelAt(player.x,player.z);
-  if(wl===null||player.y>wl+5.5||waterQualityLevel()===0){
-    if(refl.group)refl.group.visible=false;
-    return;
-  }
-  if(refl.source!==player.char.group)buildPlayerReflection();
-  var g=player.char.group;
-  refl.group.visible=true;
-  refl.group.position.set(
-    player.x+Math.sin(time*2.3)*.07,
-    2*wl-g.position.y,
-    player.z+Math.cos(time*1.9)*.07);
-  refl.group.rotation.copy(g.rotation);
-  refl.group.scale.set(1,-(.97+.03*Math.sin(time*3.1)),1);
-  for(var i=0;i<refl.pairs.length;i++){
-    var pr=refl.pairs[i];
-    pr.dst.position.copy(pr.src.position);
-    pr.dst.quaternion.copy(pr.src.quaternion);
-    pr.dst.scale.copy(pr.src.scale);
-    if(pr.dst.visible!==pr.src.visible&&pr.dst.isMesh)
-      pr.dst.visible=pr.src.visible;
-    if(pr.srcMats)for(var mi=0;mi<pr.srcMats.length;mi++){
-      var sm=pr.srcMats[mi],dm=pr.dstMats[mi];
-      if(sm.color&&dm.color)dm.color.copy(sm.color);
-      if(sm.map!==dm.map){dm.map=sm.map;dm.needsUpdate=true;}
-      if(sm.emissive&&dm.emissive)dm.emissive.copy(sm.emissive);
-      dm.opacity=(dm.userData.baseOpacity||.36)*
-        [0,.62,.9,1.18][waterQualityLevel()];
-    }
-  }
+/* boneco vindo da rede (amigo online ou bot no aparelho do convidado):
+   se esta em agua funda, nada/mergulha com a mesma pose de todo mundo.
+   A altura ja vem sincronizada de quem esta jogando com ele. */
+function remoteSwimPose(b,t){
+  if(!b||b.downed||b.falling||b.inPlane)return false;
+  var wl=waterLevelAt(b.x,b.z);
+  if(wl===null||b.y>wl-.15)return false;
+  if(wl-groundY(b.x,b.z)<=1.5)return false;
+  swimPoseChar(b.char,t,(b.y+2.05)<wl-.05);
+  return true;
 }
 function updateWaterFx(dt,time){
   for(var i=RIPPLES.length-1;i>=0;i--){
@@ -10178,7 +10376,6 @@ function updateWaterFx(dt,time){
         lerp(lu.uPlayer.value.z,wake,Math.min(1,dt*4)));
     }else lu.uPlayer.value.z=0;
   }
-  updatePlayerReflection(time);
   /* tint azul quando a camera mergulha */
   var camWl=waterLevelAt(camera.position.x,camera.position.z);
   var under=(camWl!==null&&camera.position.y<camWl&&
@@ -10683,7 +10880,7 @@ function makeBots(mode){
     c.group.position.set(x,startY,z);
     b.chuteSkin=randomBotChuteSkin();
     applyChuteSkin(chute,b.chuteSkin);
-    b.trailSkin=Math.random()<.55?SKINS.filter(function(sk){return sk.type==='trail';})[Math.floor(Math.random()*120)]:null;
+    b.trailSkin=Math.random()<.7?randomBotTrailSkin():null;
     b.name=BOT_NAMES[i%BOT_NAMES.length];
     updateNameplate(c,b.name,b.remote?'#7ae0ff':'#ffffff');
     b.character=botChar;b.skin=botSkin;b.gunSkin=botGunSkin;b.weaponKey=botWeapon;
@@ -10699,6 +10896,7 @@ function makeBots(mode){
     b.lastTX=x;b.lastTZ=z;b.reactT=0;b.stuckT=rand(.4,1.2);
     b.lastX=x;b.lastZ=z;b.escapeT=0;b.escX=0;b.escZ=0;b.wantSpeed=0;
     b.losT=rand(0,.35);b.airY=0;b.airVy=0;b.farHidden=false;b.doorWp=null;b.team=null;b.remote=false;b.netId=null;
+    b.swimming=false;b.underwater=false;b.diving=false;b.diveT=0;b.diveCd=rand(2,6);b.breath=100;b.drownT=0;b.swimY=undefined;
     b.shield=0;b.downed=false;b.bleed=0;b.downedBy='';b.reviveT=0;
     b.netDead=false;b.leftMatch=false;b.vehHitAt=0;b.lastStateAt=0;
     b.lootDmg=1;b.lootTarget=null;b.hunting=false;b.vest=0;b.weaponDmg=WEAPONS[botWeapon].dmg;
@@ -11258,7 +11456,8 @@ function updateZombies(dt,time){
         }
       }else if(td>(z.type==='chefao'?4.6:z.type==='bruto'?3.1:2.1)){
         var st=steerAvoid(z,dx,dz),sl=Math.sqrt(st.x*st.x+st.z*st.z)||1;
-        z.x+=st.x/sl*z.speed*dt;z.z+=st.z/sl*z.speed*dt;
+        var zSpd=z.speed*(z.swimming?.55:1);
+        z.x+=st.x/sl*zSpd*dt;z.z+=st.z/sl*zSpd*dt;
         z.speedNow=z.speed;
       }else{
         z.speedNow=0;
@@ -11275,16 +11474,22 @@ function updateZombies(dt,time){
     }else z.speedNow=0;
     collide(z,.55);collideVehicles(z,.55);
     z.y=groundY(z.x,z.z,z.y);
+    var zwl=waterLevelAt(z.x,z.z);
+    z.swimming=zwl!==null&&zwl-z.y>1.5;
+    if(z.swimming)z.y=zwl-1.3+Math.sin(z.walkTime*2.2)*.07;
     z.walkTime+=dt;
     z.char.group.visible=!player||dist2d(z.x,z.z,player.x,player.z)<300;
     z.char.group.position.set(z.x,z.y,z.z);
     z.char.group.rotation.set(.3,z.yaw,Math.sin(z.walkTime*3.1)*.09);
     animateChar(z.char,z.speedNow,z.walkTime,false);
-    /* braços esticados pra frente, andar torto */
-    z.char.armL.rotation.set(-1.45+Math.sin(z.walkTime*4)*.18,0,.28);
-    z.char.armR.rotation.set(-1.45+Math.cos(z.walkTime*3.6)*.18,0,-.28);
-    if(z.char.headGroup)z.char.headGroup.rotation.z=.34+Math.sin(z.walkTime*2.4)*.12;
-    if(z.char.body)z.char.body.rotation.x=.3;
+    if(z.swimming)swimPoseChar(z.char,z.walkTime,false);
+    else{
+      /* braços esticados pra frente, andar torto */
+      z.char.armL.rotation.set(-1.45+Math.sin(z.walkTime*4)*.18,0,.28);
+      z.char.armR.rotation.set(-1.45+Math.cos(z.walkTime*3.6)*.18,0,-.28);
+      if(z.char.headGroup)z.char.headGroup.rotation.z=.34+Math.sin(z.walkTime*2.4)*.12;
+      if(z.char.body)z.char.body.rotation.x=.3;
+    }
   });
   /* limpa mortos antigos */
   if(zombies.length>90){
@@ -11313,9 +11518,11 @@ function updateGuestZombies(dt,time){
     z.char.group.position.set(z.x,z.y,z.z);
     z.char.group.rotation.set(.3,z.yaw,Math.sin(z.walkTime*3.1)*.09);
     animateChar(z.char,z.speed||4,z.walkTime,false);
-    z.char.armL.rotation.set(-1.45,0,.28);
-    z.char.armR.rotation.set(-1.45,0,-.28);
-    if(z.char.body)z.char.body.rotation.x=.3;
+    if(!remoteSwimPose(z,time+z.walkTime)){
+      z.char.armL.rotation.set(-1.45,0,.28);
+      z.char.armR.rotation.set(-1.45,0,-.28);
+      if(z.char.body)z.char.body.rotation.x=.3;
+    }
   });
 }
 function applyZombieSnapshot(list){
@@ -12227,14 +12434,35 @@ function tracer(from,to,color){
    centenas de meshes novos na explosão travava o jogo */
 var _burstGeo=null,_burstMats={};
 function burst(pos,color,n,speed){
-  n=Math.max(2,Math.round((n||10)*PERF.particle));
+  burstFx(pos,color,n,{speed:speed||4,vyMin:1,vyMax:5,lifeMin:.3,lifeMax:.7});
+}
+/* particula com comportamento proprio por efeito: fogo sobe,
+   bolha flutua, confete cai devagar, fogos explodem e caem */
+function burstFx(pos,color,n,opts){
+  opts=opts||{};
+  n=Math.max(1,Math.round((n||10)*PERF.particle));
   if(!_burstGeo)_burstGeo=new THREE.SphereGeometry(.09,6,5);
   if(!_burstMats[color])
     _burstMats[color]=new THREE.MeshBasicMaterial({color:color});
+  var speed=opts.speed==null?4:opts.speed;
   for(var i=0;i<n;i++){
     var p=new THREE.Mesh(_burstGeo,_burstMats[color]);
     p.position.copy(pos);
-    particles.push({mesh:p,vx:rand(-1,1)*(speed||4),vy:rand(1,5),vz:rand(-1,1)*(speed||4),life:rand(.3,.7)});
+    if(opts.jitter){
+      p.position.x+=rand(-opts.jitter,opts.jitter);
+      p.position.y+=rand(-opts.jitter*.6,opts.jitter*.6);
+      p.position.z+=rand(-opts.jitter,opts.jitter);
+    }
+    var sc=opts.scale||1;
+    p.scale.setScalar(sc);
+    particles.push({mesh:p,
+      vx:rand(-1,1)*speed,vy:rand(opts.vyMin==null?1:opts.vyMin,
+        opts.vyMax==null?5:opts.vyMax),
+      vz:rand(-1,1)*speed,
+      life:rand(opts.lifeMin==null?.3:opts.lifeMin,
+        opts.lifeMax==null?.7:opts.lifeMax),
+      grav:opts.grav==null?14:opts.grav,drag:opts.drag||0,
+      grow:opts.grow||0});
     scene.add(p);
   }
 }
@@ -12328,7 +12556,9 @@ function updateEffects(dt){
   updateExplosionFx(dt);
   for(var i=tracers.length-1;i>=0;i--){tracers[i].life-=dt;if(tracers[i].life<=0){scene.remove(tracers[i].line);tracers.splice(i,1);}}
   for(var j=particles.length-1;j>=0;j--){
-    var p=particles[j];p.life-=dt;p.vy-=14*dt;
+    var p=particles[j];p.life-=dt;p.vy-=(p.grav==null?14:p.grav)*dt;
+    if(p.drag){var dr=Math.max(0,1-p.drag*dt);p.vx*=dr;p.vz*=dr;}
+    if(p.grow)p.mesh.scale.multiplyScalar(1+p.grow*dt);
     p.mesh.position.x+=p.vx*dt;p.mesh.position.y+=p.vy*dt;p.mesh.position.z+=p.vz*dt;
     if(p.life<=0){scene.remove(p.mesh);particles.splice(j,1);}
   }
@@ -12604,27 +12834,52 @@ function blockersNear(x,z,range){
 }
 function gunTracerColor(skin,fallback){
   if(!skin||skin.effect==='nenhum')return fallback;
-  if(skin.effect==='prisma')
+  if(skin.effect==='prisma'||skin.effect==='arcoiris')
     return new THREE.Color().setHSL((performance.now()*.00045)%1,.9,.62).getHex();
+  if(skin.effect==='fogo')return Math.random()<.45?0xff7a18:skin.accent;
+  if(skin.effect==='gelo')return Math.random()<.45?0x9fe8ff:skin.accent;
+  if(skin.effect==='toxico')return Math.random()<.45?0x7dff3a:skin.accent;
+  if(skin.effect==='ouro')return Math.random()<.45?0xffd24d:skin.accent;
   return skin.accent;
 }
+/* impacto com a cara do efeito da skin: fogo sobe em chamas, gelo
+   estilhaca caindo, eletrico solta raios, estrela despenca... */
 function gunEffectBurst(pos,skin){
   if(!skin||skin.effect==='nenhum')return;
   var col=gunTracerColor(skin,0xffd27a);
-  var n=skin.rarity==='mitica'?18:(skin.rarity==='lendaria'?14:(skin.rarity==='epica'?10:6));
-  burst(pos,col,n,skin.effect==='fogo'?4.6:3.6);
-  if(skin.effect==='eletrico'||skin.effect==='prisma'){
+  var n=skin.rarity==='mitica'?18:(skin.rarity==='lendaria'?14:
+    (skin.rarity==='epica'?11:(skin.rarity==='rara'?8:5)));
+  var cfg={
+    fogo:{speed:3.4,vyMin:1.8,vyMax:4.6,grav:-2.6,scale:2,lifeMin:.35,lifeMax:.75},
+    gelo:{speed:4.4,vyMin:-1,vyMax:2.6,grav:9,scale:1.5,lifeMin:.4,lifeMax:.8},
+    eletrico:{speed:4,vyMin:-.5,vyMax:3,grav:5,scale:1.3,lifeMin:.25,lifeMax:.55},
+    toxico:{speed:2.4,vyMin:.6,vyMax:2.4,grav:-.8,scale:2.6,grow:1.3,lifeMin:.6,lifeMax:1.1},
+    galaxia:{speed:3,vyMin:-.4,vyMax:2.2,grav:1.6,scale:1.7,lifeMin:.6,lifeMax:1.1},
+    ouro:{speed:3.6,vyMin:.4,vyMax:3.4,grav:7,scale:1.35,lifeMin:.5,lifeMax:.95},
+    estrelas:{speed:3.2,vyMin:-1.6,vyMax:1.2,grav:4.5,scale:1.7,lifeMin:.6,lifeMax:1.1},
+    fumacaColorida:{speed:1.8,vyMin:.8,vyMax:2.2,grav:-1,scale:2.8,grow:1.4,lifeMin:.7,lifeMax:1.2}
+  }[skin.effect]||{speed:3.6,vyMin:.4,vyMax:3.4,grav:6,scale:1.5,lifeMin:.4,lifeMax:.8};
+  burstFx(pos,col,n,cfg);
+  burstFx(pos,skin.accent,Math.max(2,Math.round(n/2)),cfg);
+  if(skin.effect==='eletrico'||skin.effect==='prisma'||
+     skin.effect==='arcoiris'){
     for(var i=0;i<3;i++){
       var end=pos.clone();
-      end.x+=rand(-1.6,1.6);end.y+=rand(-.4,1.4);end.z+=rand(-1.6,1.6);
+      end.x+=rand(-1.9,1.9);end.y+=rand(-.4,1.7);end.z+=rand(-1.9,1.9);
       tracer(pos,end,col);
     }
   }
 }
 function gunMuzzleEffect(pos,skin){
   if(!skin||skin.effect==='nenhum')return;
-  if(skin.rarity==='comum'||skin.rarity==='incomum')return;
-  burst(pos,gunTracerColor(skin,0xffd27a),skin.rarity==='mitica'?9:5,2.2);
+  var n=skin.rarity==='mitica'?10:(skin.rarity==='lendaria'?8:
+    (skin.rarity==='epica'?6:(skin.rarity==='rara'?5:3)));
+  var cfg=skin.effect==='fogo'?
+    {speed:2.2,vyMin:1.4,vyMax:3.2,grav:-2.2,scale:1.8,lifeMin:.3,lifeMax:.6}:
+    skin.effect==='fumacaColorida'||skin.effect==='toxico'?
+    {speed:1.4,vyMin:.8,vyMax:2,grav:-.8,scale:2.4,grow:1.3,lifeMin:.55,lifeMax:1}:
+    {speed:2.2,vyMin:.2,vyMax:2.4,grav:4,scale:1.35,lifeMin:.3,lifeMax:.65};
+  burstFx(pos,gunTracerColor(skin,0xffd27a),n,cfg);
 }
 function tryShoot(){
   var inPreLobby=(gameState==='prelobby');
@@ -13150,6 +13405,10 @@ function collide(ent,radius){
   for(var pass=0;pass<2;pass++){
     for(var i=0;i<near.length;i++){
       var c=near[i];
+      var cBase=c.baseY!==undefined?c.baseY:
+        (c._baseY!==undefined?c._baseY:(c._baseY=heightAt(c.x,c.z)));
+      var cTop=cBase+(c.h!==undefined?c.h:3.4);
+      if(ent.y!==undefined&&(ent.y>cTop-.15||ent.y+1.7<cBase))continue;
       if(c.r!==undefined){
         var dx=ent.x-c.x,dz=ent.z-c.z;
         var d=Math.sqrt(dx*dx+dz*dz),min=c.r+radius;
@@ -13555,6 +13814,9 @@ function updateBots(dt,time){
       }else b.speedNow=0;
       collide(b,.55);if(!b.remote)collideVehicles(b,.55);
       b.y=groundY(b.x,b.z,b.y);
+      var dwl=waterLevelAt(b.x,b.z);
+      b.swimming=dwl!==null&&dwl-b.y>1.5;
+      if(b.swimming)b.y=dwl-1.12+Math.sin(b.walkTime*2.2)*.06; /* caido flutua */
       b.walkTime+=dt;
       b.char.group.position.set(b.x,b.y,b.z);
       b.char.group.rotation.set(0,b.yaw,0);
@@ -13592,12 +13854,18 @@ function updateBots(dt,time){
         }
         collide(b,.55);if(!b.remote)collideVehicles(b,.55);
         b.y=groundY(b.x,b.z,b.y);
+        var rwl=waterLevelAt(b.x,b.z);
+        b.swimming=rwl!==null&&rwl-b.y>1.5;
+        if(b.swimming)b.y=rwl-1.42+Math.sin(b.walkTime*2.2)*.07;
         b.walkTime+=dt;
         b.char.group.position.set(b.x,b.y,b.z);
         b.char.group.rotation.set(0,b.yaw,0);
         if(b.char.nameplate)b.char.nameplate.visible=allyNameVisible(b,dPlayer0);
         allyMarker(b.char,false).visible=isAllyBot(b)&&dPlayer0<220;
-        if(dPlayer0<PERF.animDist)animateChar(b.char,b.speedNow,b.walkTime,false);
+        if(dPlayer0<PERF.animDist){
+          animateChar(b.char,b.speedNow,b.walkTime,false);
+          if(b.swimming)swimPoseChar(b.char,b.walkTime,false);
+        }
         return;
       }else b.reviveT=0;
     }
@@ -13739,7 +14007,7 @@ function updateBots(dt,time){
         speed=want!==0?5.4:4.2;
         /* atira no alvo — seja bot ou jogador, até o alcance da arma */
         b.shootCd-=dt;
-        if(b.shootCd<=0&&b.reactT<=0&&dTgt<range){
+        if(b.shootCd<=0&&b.reactT<=0&&dTgt<range&&!b.underwater){
           var longGun=(b.weaponKey==='sniper'||b.weaponKey==='sniper50');
           var dmrGun=b.weaponKey==='dmr';
           b.shootCd=(longGun?rand(1.7,2.5):(dmrGun?rand(1.05,1.65):rand(.55,1.15)))*
@@ -13752,7 +14020,7 @@ function updateBots(dt,time){
           var accFactor=clamp(1.18-dTgt/(range*1.12),.1,1);
           if(dTgt>95&&!longGun&&!dmrGun)accFactor*=.62;
           var hitChance=(isPlayerTgt?diff.botAcc:Math.max(diff.botAcc,.23))*
-            (isPlayerTgt?1:.98)*accFactor*((tgt.speedNow||0)>6?.55:1);
+            (isPlayerTgt?1:.98)*accFactor*((tgt.speedNow||0)>6?.55:1)*(tgt.underwater?.4:1);
           if(matchElapsed()<60&&!isPlayerTgt)hitChance*=.72;
           if(b.character&&b.character.id==='trovao')hitChance*=1.35;
           var tPos=new THREE.Vector3(tgt.x+rand(-1,1),tgt.y+rand(1,1.9),tgt.z+rand(-1,1));
@@ -13860,6 +14128,14 @@ function updateBots(dt,time){
         }
       }else if(b.doorWp)b.doorWp=null;
     }
+    /* na agua todo mundo nada: velocidade de nado na funda, passo
+       segurado na rasa — igual ao jogador */
+    var bwl0=waterLevelAt(b.x,b.z);
+    if(bwl0!==null&&b.y<bwl0+.55&&speed>0){
+      if(bwl0-groundY(b.x,b.z)>1.5)
+        speed=Math.min(speed,(b.character&&b.character.id==='sereia')?7.8:6.1);
+      else speed*=(b.character&&b.character.id==='sereia')?1.2:.62;
+    }
     b.wantSpeed=speed;
     var ml=Math.sqrt(moveX*moveX+moveZ*moveZ);
     if(ml>.01&&speed>0){
@@ -13901,18 +14177,58 @@ function updateBots(dt,time){
         }
       }
     }
-    b.y=groundY(b.x,b.z,b.y)+b.airY;
+    var bPrevY=b.y,bGround=groundY(b.x,b.z,b.y);
+    b.y=bGround+b.airY;
+    b.swimming=false;b.underwater=false;
     if(b.airY<=0){
       var bwl=waterLevelAt(b.x,b.z);
-      if(bwl!==null&&bwl-groundY(b.x,b.z)>1.5)
-        b.y=bwl-1.28+Math.sin(b.walkTime*2.2)*.07;
+      if(bwl!==null&&bwl-bGround>1.5){
+        /* agua funda: nada na superficie e mergulha de vez em quando
+           (fugindo, ferido ou so pra se esconder), com folego igual
+           ao do jogador — quem esta na agua nada e mergulha */
+        b.swimming=true;
+        b.diveCd-=dt;
+        if(b.diving){
+          b.diveT-=dt;
+          if(b.diveT<=0||b.breath<30){b.diving=false;b.diveCd=rand(3,7);}
+        }else if(b.diveCd<=0&&(fleeing||b.hp<b.maxHp*.55||Math.random()<.35)){
+          b.diving=true;b.diveT=rand(1.8,3.4);
+        }
+        var swimTargetY=b.diving?Math.max(bGround+.35,bwl-3.55)
+          :bwl-1.42+Math.sin(b.walkTime*2.2)*.07;
+        if(b.swimY===undefined)
+          b.swimY=clamp(bPrevY,bGround+.3,bwl-.6);
+        b.swimY=lerp(b.swimY,swimTargetY,Math.min(1,dt*2.6));
+        b.y=b.swimY;
+        b.underwater=(b.y+2.05)<bwl-.05;
+        if(b.underwater&&gameState==='playing'){
+          var bBreathTime=(b.character&&b.character.id==='sereia')?34:17;
+          b.breath=Math.max(0,b.breath-dt*100/bBreathTime);
+          if(b.breath<=0){
+            b.drownT+=dt;
+            if(b.drownT>=.8){
+              b.drownT=0;b.hp-=7;
+              if(b.hp<=0){
+                if(canDownEnt(b))downBot(b,'O AFOGAMENTO',false);
+                else killBot(b,'O AFOGAMENTO',false);
+                return;
+              }
+            }
+          }
+        }else{
+          b.breath=Math.min(100,b.breath+dt*42);b.drownT=0;
+        }
+      }else{b.diving=false;b.swimY=undefined;b.breath=Math.min(100,b.breath+dt*42);}
     }
     b.walkTime+=dt;
     b.char.group.position.set(b.x,b.y,b.z);
     b.char.group.rotation.y=b.yaw;
     if(b.airY>0)b.char.group.rotation.x=Math.sin(b.walkTime*7)*.5;
     else if(b.char.group.rotation.x!==0)b.char.group.rotation.x=0;
-    if(dPlayer<PERF.animDist)animateChar(b.char,b.speedNow,b.walkTime,fighting&&seenNow);
+    if(dPlayer<PERF.animDist){
+      animateChar(b.char,b.speedNow,b.walkTime,fighting&&seenNow);
+      if(b.swimming)swimPoseChar(b.char,b.walkTime,b.underwater);
+    }
   });
 }
 
@@ -14162,7 +14478,7 @@ function updatePlayer(dt){
     }
   }else player.stepAcc=Math.min(player.stepAcc,1.2);
   if(player.y>groundY(player.x,player.z,player.y)+.45)
-    emitTrail(player.x,player.y+.5,player.z,equippedTrailSkin(),dt,22);
+    emitTrail(player.x,player.y+.5,player.z,equippedTrailSkin(),dt,22,player);
   player.walkTime+=dt;
   if(player.downed){
     player.char.group.position.set(player.x,player.y,player.z);
@@ -14172,16 +14488,8 @@ function updatePlayer(dt){
     player.char.group.rotation.set(0,player.yaw,0);
   }
   animateChar(player.char,player.downed?0:player.speedNow,player.walkTime,aiming||firing);
-  if(player.swimming&&!player.downed){
-    /* bracadas e pernada de nado, corpo inclinado na agua */
-    var sc2=player.char,stroke=Math.sin(player.walkTime*5.2);
-    if(sc2.body)sc2.body.rotation.x=.64+stroke*.08;
-    sc2.armL.rotation.x=-2.4+stroke*1.5;
-    sc2.armR.rotation.x=-2.4-stroke*1.5;
-    sc2.legL.rotation.x=stroke*.75;
-    sc2.legR.rotation.x=-stroke*.75;
-    if(sc2.headGroup)sc2.headGroup.rotation.x=player.underwater?.25:-.42;
-  }
+  if(player.swimming&&!player.downed)
+    swimPoseChar(player.char,player.walkTime,player.underwater);
   if(player.downed)downedPoseChar(player.char,player.walkTime);
   /* a arma sobe pra mira: espelho/lente e ponta no centro da tela */
   if(player.char.gunMount){
@@ -14662,6 +14970,95 @@ var chuteBaseGeo=(function(){
   g.computeVertexNormals();
   return g;
 })();
+/* formatos de velame por skin, estilo Fortnite: nao e tudo o
+   mesmo paraquedas redondo — guarda-sol, cogumelo, quadrado, asa
+   de parapente, delta, anel e asa de dragao com espinhos */
+function chuteShapeGeo(shape){
+  var g=chuteBaseGeo.clone();
+  var p=g.attributes.position;
+  var rimX=1,rimZ=1;
+  for(var i=0;i<p.count;i++){
+    var x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    var rad=Math.sqrt(x*x+z*z),az=Math.atan2(z,x);
+    var rimF=clamp((rad-2.0)/1.1,0,1);
+    if(shape==='guardasol'){
+      x*=1.14;z*=1.14;
+      y=lerp(y,(3.1-rad)*.62,.78)+Math.sin(az*10)*.17*rimF;
+      rimX=rimZ=1.14;
+    }else if(shape==='cogumelo'){
+      var pull=1-.3*rimF;
+      x*=.92*pull;z*=.92*pull;y*=1.42;
+      y+=Math.sin(az*12)*.2*rimF;
+      rimX=rimZ=.68;
+    }else if(shape==='quadrado'){
+      var sq=1/Math.pow(Math.max(Math.abs(Math.cos(az)),
+        Math.abs(Math.sin(az))),.62);
+      x*=1.02*sq;z*=.8*sq;y*=.72;
+      rimX=1.18;rimZ=.92;
+    }else if(shape==='asa'||shape==='dragao'){
+      x*=1.62;z*=.6;y*=.55;
+      y-=Math.pow(Math.abs(x)/5.02,2)*1.25;
+      if(shape==='dragao')y+=Math.sin(az*9)*.34*rimF;
+      rimX=1.62;rimZ=.6;
+    }else if(shape==='delta'){
+      var front=clamp((z+3.1)/6.2,0,1);
+      x*=1.35*(1-front*.84);z*=1.08;y*=.58;
+      y-=Math.pow(Math.abs(x)/4.2,2)*.9;
+      rimX=1.05;rimZ=1.08;
+    }else if(shape==='anel'){
+      var nr=1.55+rad*.58;
+      if(rad>.01){x=x/rad*nr;z=z/rad*nr;}
+      y*=.5;
+      rimX=rimZ=1.08;
+    }
+    p.setXYZ(i,x,y,z);
+  }
+  g.computeVertexNormals();
+  return {geo:g,rimX:rimX,rimZ:rimZ};
+}
+function setChuteShape(g,skin){
+  var u=g.userData;
+  var shape=(skin&&skin.shape)||'classico';
+  if(u.shape===shape&&u.base&&u.shapeSkinId===(skin?skin.id:null))return;
+  u.shapeSkinId=skin?skin.id:null;
+  var built=chuteShapeGeo(shape);
+  u.canopy.geometry.dispose();
+  u.canopy.geometry=built.geo;
+  u.shape=shape;u.rimX=built.rimX;u.rimZ=built.rimZ;
+  u.base=built.geo.attributes.position.array.slice();
+  u.azs=new Float32Array(built.geo.attributes.position.count);
+  for(var i=0;i<u.azs.length;i++)
+    u.azs[i]=Math.atan2(u.base[i*3+2],u.base[i*3]);
+  if(u.extras){u.canopy.remove(u.extras);u.extras=null;}
+  if(skin&&(shape==='dragao'||shape==='anel'||shape==='delta')){
+    var extras=new THREE.Group();
+    var accM=new THREE.MeshStandardMaterial({color:skin.accent,
+      roughness:.45,metalness:.25,emissive:skin.accent,
+      emissiveIntensity:.35});
+    if(shape==='dragao'){
+      for(var si=0;si<9;si++){
+        var sx=-4.4+si*1.1;
+        var spike=new THREE.Mesh(new THREE.ConeGeometry(.17,.85,6),accM);
+        spike.position.set(sx,1.15-Math.pow(Math.abs(sx)/5.02,2)*1.25,-1.55);
+        spike.rotation.x=-.5;
+        extras.add(spike);
+      }
+      var tailFin=new THREE.Mesh(boxGeo(.1,1.15,1.5),accM);
+      tailFin.position.set(0,.75,-2.1);tailFin.rotation.x=.35;
+      extras.add(tailFin);
+    }else if(shape==='anel'){
+      var jewel=new THREE.Mesh(new THREE.OctahedronGeometry(.55),accM);
+      jewel.position.set(0,1.35,0);
+      extras.add(jewel);
+    }else if(shape==='delta'){
+      var fin2=new THREE.Mesh(boxGeo(.1,1.0,1.3),accM);
+      fin2.position.set(0,1.15,-2.6);fin2.rotation.x=.3;
+      extras.add(fin2);
+    }
+    u.canopy.add(extras);
+    u.extras=extras;
+  }
+}
 var chuteTexCache={};
 function chuteSkinTexture(skin){
   if(!skin)return TEX.chutes[0];
@@ -14671,6 +15068,7 @@ function chuteSkinTexture(skin){
 }
 function applyChuteSkin(g,skin){
   if(!g||!g.userData.canopy)return;
+  setChuteShape(g,skin);
   var m=g.userData.canopy.material;
   m.map=chuteSkinTexture(skin);
   var glow=skin&&(skin.effect==='aura'||skin.effect==='brilho'||
@@ -14696,21 +15094,72 @@ function trailColor(skin,t){
   if(skin.effect==='eletrico')return Math.random()<.45?skin.accent:0x7ae0ff;
   if(skin.effect==='ouro')return Math.random()<.4?skin.accent:0xffd24d;
   if(skin.effect==='estrelas')return Math.random()<.45?skin.accent:0xfff2a8;
+  if(skin.effect==='bolhas')return Math.random()<.5?0xbfeaff:skin.accent;
+  if(skin.effect==='confete'||skin.effect==='fogos')
+    return new THREE.Color().setHSL(Math.random(),.92,.62).getHex();
+  if(skin.effect==='toxico')return Math.random()<.5?0x7dff3a:skin.accent;
   return Math.random()<.6?skin.accent:skin.shirt;
 }
-function emitTrail(x,y,z,skin,dt,rate){
+/* rastro de queda/pulo com comportamento proprio por efeito:
+   fogos explodem atras do personagem, bolhas flutuam, confete
+   cai girando, fogo sobe, gelo despenca... ent guarda o
+   acumulador de cada um (jogador, bot e amigo online) */
+function emitTrail(x,y,z,skin,dt,rate,ent){
   if(!skin)return;
-  trailAcc+=dt*(rate||26);
-  while(trailAcc>=1){
-    trailAcc-=1;
-    var col=trailColor(skin,performance.now()/1000);
-    burst(new THREE.Vector3(x+rand(-.35,.35),y+rand(-.2,.5),z+rand(-.35,.35)),
-      col,skin.effect==='fumaca'||skin.effect==='fumacaColorida'?2:3,1.1);
+  var fx=skin.effect||'brilho';
+  var accKey=ent?'_trailAcc':null;
+  var acc=ent?(ent[accKey]||0):trailAcc;
+  var pos=new THREE.Vector3(x,y,z);
+  var now=performance.now()/1000;
+  if(fx==='fogos'){
+    acc+=dt*(rate||26)/9;
+    while(acc>=1){
+      acc-=1;
+      var fc=trailColor(skin,now);
+      burstFx(pos,fc,14,{speed:5.2,vyMin:-1,vyMax:3.4,lifeMin:.55,
+        lifeMax:1.05,grav:6.5,scale:1.7,jitter:.3});
+      burstFx(pos,skin.accent,8,{speed:3.4,vyMin:0,vyMax:3,
+        lifeMin:.5,lifeMax:.9,grav:6,scale:1.4,jitter:.3});
+      for(var fi=0;fi<3;fi++){
+        var fend=pos.clone();
+        fend.x+=rand(-3.4,3.4);fend.y+=rand(-1,3.6);fend.z+=rand(-3.4,3.4);
+        tracer(pos,fend,fc);
+      }
+    }
+  }else{
+    var cfg={
+      fumaca:{n:2,speed:.55,vyMin:.4,vyMax:1.3,lifeMin:.8,lifeMax:1.5,grav:-1.2,scale:3.1,grow:1.5},
+      fumacaColorida:{n:2,speed:.6,vyMin:.4,vyMax:1.4,lifeMin:.8,lifeMax:1.4,grav:-1,scale:2.9,grow:1.4},
+      fogo:{n:3,speed:.8,vyMin:1.6,vyMax:3.6,lifeMin:.35,lifeMax:.7,grav:-2.4,scale:2.1},
+      gelo:{n:3,speed:1,vyMin:-1.6,vyMax:-.2,lifeMin:.5,lifeMax:.95,grav:4.5,scale:1.5},
+      bolhas:{n:2,speed:.45,vyMin:.7,vyMax:1.7,lifeMin:.9,lifeMax:1.6,grav:-1.6,scale:2.4,grow:.5},
+      confete:{n:3,speed:1.7,vyMin:-.6,vyMax:1.2,lifeMin:.7,lifeMax:1.3,grav:5.5,drag:1.6,scale:1.35},
+      eletrico:{n:2,speed:1.3,vyMin:-.5,vyMax:1.5,lifeMin:.25,lifeMax:.5,grav:3,scale:1.3},
+      estrelas:{n:3,speed:1.1,vyMin:-.8,vyMax:.8,lifeMin:.6,lifeMax:1.1,grav:2.2,scale:1.5},
+      galaxia:{n:3,speed:.9,vyMin:-.4,vyMax:1,lifeMin:.7,lifeMax:1.25,grav:1.4,scale:1.6},
+      ouro:{n:3,speed:1,vyMin:-1.2,vyMax:.4,lifeMin:.6,lifeMax:1.1,grav:4,scale:1.3},
+      toxico:{n:2,speed:.6,vyMin:.2,vyMax:1.1,lifeMin:.8,lifeMax:1.4,grav:-.6,scale:2.7,grow:1.2}
+    }[fx]||{n:3,speed:1.1,vyMin:-.3,vyMax:1.4,lifeMin:.5,lifeMax:.95,grav:2.6,scale:1.5};
+    acc+=dt*(rate||26);
+    while(acc>=1){
+      acc-=1;
+      burstFx(pos,trailColor(skin,now),cfg.n,{
+        speed:cfg.speed,vyMin:cfg.vyMin,vyMax:cfg.vyMax,
+        lifeMin:cfg.lifeMin,lifeMax:cfg.lifeMax,grav:cfg.grav,
+        drag:cfg.drag||0,scale:cfg.scale,grow:cfg.grow||0,jitter:.35});
+      if(fx==='eletrico'&&Math.random()<.3){
+        var eend=pos.clone();
+        eend.x+=rand(-2.2,2.2);eend.y+=rand(-.6,2);eend.z+=rand(-2.2,2.2);
+        tracer(pos,eend,trailColor(skin,now));
+      }
+    }
   }
+  if(ent)ent[accKey]=acc;else trailAcc=acc;
 }
-function makeParachute(tex){
+function makeParachute(tex,skin){
   var g=new THREE.Group();
-  var geo=chuteBaseGeo.clone();
+  var built=chuteShapeGeo((skin&&skin.shape)||'classico');
+  var geo=built.geo;
   var mat=new THREE.MeshStandardMaterial({map:tex,roughness:.68,side:THREE.DoubleSide,transparent:true});
   var canopy=new THREE.Mesh(geo,mat);
   canopy.position.y=5.35;canopy.castShadow=true;
@@ -14728,7 +15177,10 @@ function makeParachute(tex){
   for(var i=0;i<azs.length;i++)
     azs[i]=Math.atan2(base[i*3+2],base[i*3]);
   g.userData={canopy:canopy,lines:lines,linePos:linePos,base:base,azs:azs,
-    cords:cords,phase:rand(0,6.28),collapse:-1};
+    cords:cords,phase:rand(0,6.28),collapse:-1,
+    shape:(skin&&skin.shape)||'classico',rimX:built.rimX,rimZ:built.rimZ,
+    extras:null};
+  if(skin){g.userData.shape=null;setChuteShape(g,skin);}
   return g;
 }
 /* open: 0 fechado -> 1 aberto (com overshoot na abertura);
@@ -14754,10 +15206,11 @@ function updateChuteVisual(g,t,open,deform){
   }
   /* cordas: borda do velame -> meio com folga -> tirantes */
   var rimR=3.09*sxz,rimY=canopy.position.y-.16*canopy.scale.y/.82;
+  var rimRX=rimR*(u.rimX||1),rimRZ=rimR*(u.rimZ||1);
   var bobY=2.35+Math.sin(t*2.1+u.phase)*.06;
   for(var c=0;c<u.cords;c++){
     var a=c/u.cords*Math.PI*2;
-    var rx=Math.cos(a)*rimR,rz=Math.sin(a)*rimR;
+    var rx=Math.cos(a)*rimRX,rz=Math.sin(a)*rimRZ;
     var ry=rimY+Math.sin(a*14-t*8.5+u.phase)*.1*sxz;
     var side=Math.cos(a)>=0?.38:-.38;
     var mx=(rx+side)/2+Math.cos(a)*.22*(1+Math.sin(t*3.1+c*1.7)*.45);
@@ -14814,7 +15267,7 @@ function updateBotFall(b,dt,time){
     b.char.group.rotation.set(1.18+Math.sin(time*2.2+ph2)*.09,b.yaw,Math.sin(time*1.9+ph2)*.14);
     freefallPose(b.char,time,ph2);
     if(b.trailSkin&&player&&dist2d(b.x,b.z,player.x,player.z)<130)
-      emitTrail(b.x,b.y+1.2,b.z,b.trailSkin,dt,20);
+      emitTrail(b.x,b.y+1.2,b.z,b.trailSkin,dt,20,b);
     if(b.y-ground<b.openAlt){
       b.freefall=false;b.chuteT=0;
       if(b.chute){b.chute.visible=true;b.chute.position.set(b.x,b.y,b.z);}
@@ -14844,8 +15297,11 @@ function updateBotFall(b,dt,time){
     var open=.3+.7*easeOutBack(clamp(b.chuteT/.9,0,1));
     updateChuteVisual(b.chute,time,open,false);
   }
-  if(b.y<=ground){
-    b.y=ground;b.falling=false;b.vy=0;
+  var landWl=waterLevelAt(b.x,b.z);
+  var landY=(landWl!==null&&landWl-ground>1.5)?landWl-1.35:ground;
+  if(b.y<=landY){
+    b.y=landY;b.falling=false;b.vy=0;
+    if(landY!==ground){b.swimY=landY;b.diving=false;}
     if(pointBlocked(b.x,b.z,.8)&&!houseAt(b.x,b.z,0)){var cp=clearPoint(b.x,b.z,1);b.x=cp.x;b.z=cp.z;b.y=groundY(b.x,b.z);}
     b.char.group.position.set(b.x,b.y,b.z);
     b.char.group.rotation.set(0,b.yaw,0);
@@ -15044,9 +15500,12 @@ function planeSeatPos(b,out){
 }
 var PLANE_EFFECTS={nenhum:'Pintura especial do avião',
   brilho:'Brilho colorido no avião',aura:'Aura brilhante no avião',
-  rastro:'Rastro colorido nas asas',fogo:'Rastro de fogo nas asas',
-  gelo:'Cristais de gelo nas asas',eletrico:'Raios elétricos no avião',
-  galaxia:'Poeira de galáxia no rastro',ouro:'Pó de ouro no rastro',
+  rastro:'Rastro colorido nas asas e turbinas',fogo:'Turbinas soltando fogo',
+  gelo:'Turbinas soltando cristais de gelo',eletrico:'Raios elétricos nas turbinas',
+  galaxia:'Poeira de galáxia nas turbinas',ouro:'Pó de ouro nas turbinas',
+  fumaca:'Fumaça de exibição nas turbinas',
+  fumacaColorida:'Fumaça colorida nas turbinas',
+  fogos:'Fogos de artifício saindo do avião',
   prisma:'Aura prisma multicolor'};
 function applyPlaneSkin(skin){
   if(!plane)return;
@@ -15075,24 +15534,58 @@ function applyPlaneSkin(skin){
 /* partículas do efeito da skin do avião: pontas das asas + cauda,
    cor do efeito misturada com a cor própria da skin */
 var planeFxAcc=0;
+/* efeito da skin saindo das 4 turbinas (e das pontas das asas nos
+   rastros): fogo, gelo, raio, fumaca colorida, fogos... cada skin
+   de aviao tem o seu, inclusive as comuns */
 function emitPlaneFx(dt,time){
   var skin=equippedPlaneSkin();
   if(!skin||!skin.effect||skin.effect==='nenhum')return;
-  if(skin.effect==='brilho'&&Math.random()>.5)return;
-  planeFxAcc+=dt*(skin.effect==='brilho'?14:42);
-  var spots=[[-15.6,3.3,1.2],[15.6,3.3,1.2],[0,3.4,-17.4]];
+  var fx=skin.effect;
+  var rate=fx==='brilho'?16:(fx==='fogos'?7:46);
+  planeFxAcc+=dt*rate;
+  var turbines=[[-12.2,1.62,-1.1],[-6.4,1.62,-1.1],
+    [6.4,1.62,-1.1],[12.2,1.62,-1.1]];
+  var wings=[[-15.6,3.3,1.2],[15.6,3.3,1.2],[0,3.4,-17.4]];
+  var spots=(fx==='rastro'||fx==='aura'||fx==='prisma')?
+    turbines.concat(wings):turbines;
   while(planeFxAcc>=1){
     planeFxAcc-=1;
     var s=spots[Math.floor(Math.random()*spots.length)];
-    planeLocalToWorld(s[0]+rand(-.6,.6),s[1]+rand(-.4,.4),
-      s[2]+rand(-.6,.6),_pw);
-    var col=skin.effect==='prisma'?
+    planeLocalToWorld(s[0]+rand(-.5,.5),s[1]+rand(-.35,.35),
+      s[2]+rand(-.5,.5),_pw);
+    var pos=new THREE.Vector3(_pw.x,_pw.y,_pw.z);
+    var col=fx==='prisma'||fx==='arcoiris'?
       new THREE.Color().setHSL((time*.5)%1,.95,.62).getHex():
-      trailColor({effect:skin.effect,accent:skin.accent,
-        shirt:skin.shirt},time);
-    burst(new THREE.Vector3(_pw.x,_pw.y,_pw.z),col,2,1.6);
+      trailColor({effect:fx,accent:skin.accent,shirt:skin.shirt},time);
+    if(fx==='fogos'){
+      burstFx(pos,col,16,{speed:6,vyMin:-2,vyMax:3.6,lifeMin:.6,
+        lifeMax:1.1,grav:6.5,scale:2.2,jitter:.4});
+      burstFx(pos,skin.accent,9,{speed:3.8,vyMin:-1,vyMax:3,
+        lifeMin:.5,lifeMax:.95,grav:6,scale:1.8,jitter:.4});
+    }else if(fx==='fogo'){
+      burstFx(pos,col,3,{speed:1.1,vyMin:-.6,vyMax:1.2,grav:-1.6,
+        scale:2.6,lifeMin:.4,lifeMax:.8,jitter:.3});
+    }else if(fx==='fumaca'||fx==='fumacaColorida'){
+      burstFx(pos,fx==='fumaca'&&Math.random()<.7?0xf2f2f2:col,2,
+        {speed:.7,vyMin:-.3,vyMax:.7,grav:-.5,scale:3.6,grow:1.6,
+         lifeMin:.9,lifeMax:1.6,jitter:.3});
+    }else if(fx==='gelo'){
+      burstFx(pos,col,3,{speed:1.6,vyMin:-2.2,vyMax:-.4,grav:5,
+        scale:1.9,lifeMin:.6,lifeMax:1.1,jitter:.3});
+    }else if(fx==='eletrico'){
+      burstFx(pos,col,2,{speed:1.8,vyMin:-1,vyMax:1.6,grav:3,
+        scale:1.6,lifeMin:.3,lifeMax:.6,jitter:.3});
+      if(Math.random()<.35){
+        var eend=pos.clone();
+        eend.x+=rand(-3.4,3.4);eend.y+=rand(-1.4,2.2);eend.z+=rand(-3.4,3.4);
+        tracer(pos,eend,col);
+      }
+    }else{
+      burstFx(pos,col,2,{speed:1.2,vyMin:-.8,vyMax:.8,grav:1.8,
+        scale:2,lifeMin:.6,lifeMax:1.15,jitter:.35});
+    }
   }
-  if(skin.effect==='prisma'&&plane.auraGlow)
+  if(fx==='prisma'&&plane.auraGlow)
     plane.auraGlow.material.color.setHSL((time*.5)%1,.95,.62);
 }
 function setupFlight(mode,targetX,targetZ){
@@ -15785,7 +16278,7 @@ function startGame(){
   $('btnAim').classList.remove('on');$('btnRun').classList.remove('on');
   $('btnJump').textContent='SALTAR!';
   /* a bordo do avião de drop: rampa abre, luz verde, você escolhe o salto */
-  parachute=makeParachute(playerChuteTex());applyChuteSkin(parachute,equippedChuteSkin());
+  parachute=makeParachute(playerChuteTex(),equippedChuteSkin());applyChuteSkin(parachute,equippedChuteSkin());
   parachute.visible=false;
   scene.add(parachute);
   chuteAnim={t:0,vy:-31,vx:0,vz:0,tiltX:0,tiltZ:0,phase:rand(0,6.28),openRx:0};
@@ -16053,7 +16546,9 @@ var NET_START_RESEND_MS=7000; /* reenvio do start até o amigo confirmar */
 function netPeerId(code){return 'ilha-do-caos-sala-'+code.toLowerCase();}
 function netHelloData(){
   return {t:'hello',nick:playerNick(),pid:myPlayerId(),charId:SAVE.charId,
-    charSkin:SAVE.charSkin,gunSkin:SAVE.gunSkin,map:MAP_ID,seed:WORLD_SEED,
+    charSkin:SAVE.charSkin,gunSkin:SAVE.gunSkin,
+    chuteSkin:SAVE.chuteSkin,trailSkin:SAVE.trailSkin,
+    planeSkin:SAVE.planeSkin,map:MAP_ID,seed:WORLD_SEED,
     team:validTeamPick(NET.myTeamPick)?NET.myTeamPick:null,
     sid:NET.sessionId};
 }
@@ -16097,6 +16592,8 @@ function netUpdateSelfRoster(){
   if(!self){self={self:true,host:NET.role==='host'};NET.roster.unshift(self);}
   self.nick=playerNick();self.pid=myPlayerId();self.charId=SAVE.charId;
   self.charSkin=SAVE.charSkin;self.gunSkin=SAVE.gunSkin;
+  self.chuteSkin=SAVE.chuteSkin;self.trailSkin=SAVE.trailSkin;
+  self.planeSkin=SAVE.planeSkin;
   self.id=NET.role==='host'?'host':(NET.peer?NET.peer.id:self.id);
   /* dono entra na primeira equipe com vaga (ou na que ele já
      escolheu); convidado recebe a equipe do dono pelo roster */
@@ -16114,7 +16611,9 @@ function netBroadcastRoster(){
     sid:NET.sessionId,
     players:NET.roster.map(function(r){
       return {id:r.id||null,nick:r.nick,pid:r.pid||null,charId:r.charId,
-        charSkin:r.charSkin||null,gunSkin:r.gunSkin||null,host:!!r.host,
+        charSkin:r.charSkin||null,gunSkin:r.gunSkin||null,
+        chuteSkin:r.chuteSkin||null,trailSkin:r.trailSkin||null,
+        planeSkin:r.planeSkin||null,host:!!r.host,
         team:teamPickOf(r)};
     })});
 }
@@ -16791,6 +17290,29 @@ function netHostData(conn,data){
     entry.charId=data.charId||'rex';
     entry.charSkin=data.charSkin||null;
     entry.gunSkin=data.gunSkin||null;
+    entry.chuteSkin=data.chuteSkin||null;
+    entry.trailSkin=data.trailSkin||null;
+    entry.planeSkin=data.planeSkin||null;
+    if(NET.started){
+      var hb=bots.filter(function(b){
+        return b.remote&&b.netId===conn.peer;})[0];
+      if(hb){
+        if(entry.charSkin&&(!hb.skin||hb.skin.id!==entry.charSkin)){
+          hb.skin=skinById(entry.charSkin);
+          if(hb.skin)applyCharSkin(hb.char,hb.skin);
+        }
+        if(entry.gunSkin&&(!hb.gunSkin||hb.gunSkin.id!==entry.gunSkin)){
+          hb.gunSkin=skinById(entry.gunSkin);
+          setCharWeapon(hb.char,hb.weaponKey,hb.gunSkin);
+        }
+        if(entry.chuteSkin&&(!hb.chuteSkin||hb.chuteSkin.id!==entry.chuteSkin)){
+          hb.chuteSkin=skinById(entry.chuteSkin);
+          if(hb.chute&&hb.chuteSkin)applyChuteSkin(hb.chute,hb.chuteSkin);
+        }
+        if(entry.trailSkin)hb.trailSkin=skinById(entry.trailSkin);
+        hb.planeSkin=entry.planeSkin;
+      }
+    }
     /* equipe: quem já estava mantém a dele; quem chegou agora cai
        na equipe que pediu (se tiver vaga) ou na primeira com vaga */
     if(teamPickOf(entry)===null){
@@ -17031,7 +17553,9 @@ function netGuestData(data){
     if(data.sid)NET.hostSid=data.sid;
     NET.roster=data.players.map(function(r){
       return {id:r.id||null,nick:r.nick,pid:r.pid||null,charId:r.charId,
-        charSkin:r.charSkin||null,gunSkin:r.gunSkin||null,host:r.host,self:false,
+        charSkin:r.charSkin||null,gunSkin:r.gunSkin||null,
+        chuteSkin:r.chuteSkin||null,trailSkin:r.trailSkin||null,
+        planeSkin:r.planeSkin||null,host:r.host,self:false,
         team:validTeamPick(r.team)?r.team:null};
     });
     /* quem sou eu é pela minha conexão — nick ou ID repetido (ex.: duas
@@ -17047,6 +17571,27 @@ function netGuestData(data){
     NET.roster.forEach(function(r){
       if(!r.self&&r.pid)saveFriend(r.pid,r.nick);
       if(r.self&&teamPickOf(r)!==null)NET.myTeamPick=r.team;
+      /* skin trocada com a partida aberta aparece na hora */
+      if(NET.started&&!r.self){
+        var rb=bots.filter(function(b){
+          return b.remote&&b.netId===r.id;})[0];
+        if(rb){
+          if(r.charSkin&&(!rb.skin||rb.skin.id!==r.charSkin)){
+            rb.skin=skinById(r.charSkin);
+            if(rb.skin)applyCharSkin(rb.char,rb.skin);
+          }
+          if(r.gunSkin&&(!rb.gunSkin||rb.gunSkin.id!==r.gunSkin)){
+            rb.gunSkin=skinById(r.gunSkin);
+            setCharWeapon(rb.char,rb.weaponKey,rb.gunSkin);
+          }
+          if(r.chuteSkin&&(!rb.chuteSkin||rb.chuteSkin.id!==r.chuteSkin)){
+            rb.chuteSkin=skinById(r.chuteSkin);
+            if(rb.chute&&rb.chuteSkin)applyChuteSkin(rb.chute,rb.chuteSkin);
+          }
+          if(r.trailSkin)rb.trailSkin=skinById(r.trailSkin);
+          rb.planeSkin=r.planeSkin||null;
+        }
+      }
     });
     if(NET.roster.some(function(r){return r.self;})){
       if(!NET.rosterSelf){
@@ -17224,6 +17769,9 @@ function netApplyFlight(data){
 function netDescribeBot(b){
   return {name:b.name,charId:b.character?b.character.id:'rex',
     charSkin:b.skin?b.skin.id:null,gunSkin:b.gunSkin?b.gunSkin.id:null,
+    chuteSkin:b.chuteSkin?b.chuteSkin.id:null,
+    trailSkin:b.trailSkin?b.trailSkin.id:null,
+    planeSkin:b.planeSkin||null,
     weaponKey:b.weaponKey,remote:!!b.remote,team:b.team,alive:b.alive,
     landX:Math.round(b.landX),landZ:Math.round(b.landZ)};
 }
@@ -17233,6 +17781,10 @@ function netApplyDescriptor(b,desc){
   b.character=characterById(desc.charId||'rex');
   b.skin=desc.charSkin?skinById(desc.charSkin):characterSkin(b.character);
   b.gunSkin=desc.gunSkin?skinById(desc.gunSkin):null;
+  b.chuteSkin=desc.chuteSkin?skinById(desc.chuteSkin):b.chuteSkin;
+  b.trailSkin=desc.trailSkin?skinById(desc.trailSkin):b.trailSkin;
+  b.planeSkin=desc.planeSkin||null;
+  if(b.chute&&b.chuteSkin)applyChuteSkin(b.chute,b.chuteSkin);
   b.weaponKey=desc.weaponKey||'pistola';
   b.team=(desc.team===undefined?null:desc.team);
   b.maxHp=b.character.id==='otto'?125:100;
@@ -17260,12 +17812,14 @@ var NET_LOOT_TYPES=['weapon','medkit','shield','vest','helmet',
 function netCompactDesc(d){
   return [d.name,d.charId||'rex',d.charSkin||null,d.gunSkin||null,
     d.weaponKey||'pistola',d.remote?1:0,
-    (d.team===undefined?null:d.team),d.landX||0,d.landZ||0];
+    (d.team===undefined?null:d.team),d.landX||0,d.landZ||0,
+    d.chuteSkin||null,d.trailSkin||null,d.planeSkin||null];
 }
 function netExpandDesc(a){
   if(!a||!Array.isArray(a))return a; /* formato antigo (objeto) */
   return {name:a[0],charId:a[1],charSkin:a[2],gunSkin:a[3],
-    weaponKey:a[4],remote:!!a[5],team:a[6],landX:a[7],landZ:a[8]};
+    weaponKey:a[4],remote:!!a[5],team:a[6],landX:a[7],landZ:a[8],
+    chuteSkin:a[9]||null,trailSkin:a[10]||null,planeSkin:a[11]||null};
 }
 function netExpandStart(data){
   if(!data||data.v!==2)return data;
@@ -17386,6 +17940,10 @@ function netHostStartMatch(){
     b.character=characterById(r.charId||'rex');
     b.skin=r.charSkin?skinById(r.charSkin):characterSkin(b.character);
     b.gunSkin=r.gunSkin?skinById(r.gunSkin):null;
+    b.chuteSkin=r.chuteSkin?skinById(r.chuteSkin):b.chuteSkin;
+    b.trailSkin=r.trailSkin?skinById(r.trailSkin):b.trailSkin;
+    b.planeSkin=r.planeSkin||null;
+    if(b.chute&&b.chuteSkin)applyChuteSkin(b.chute,b.chuteSkin);
     b.weaponKey='pistola';
     b.maxHp=b.character.id==='otto'?125:100;
     b.hp=b.maxHp;b.shield=0;b.alive=true;b.downed=false;b.bleed=0;b.reviveT=0;
@@ -17415,7 +17973,9 @@ function netHostStartMatch(){
     elapsed:Math.round(matchElapsedSec()*10)/10,
     zoneCenters:zone.centers,
     hostDesc:netCompactDesc({name:playerNick(),charId:SAVE.charId,
-      charSkin:SAVE.charSkin,gunSkin:SAVE.gunSkin,weaponKey:'pistola',
+      charSkin:SAVE.charSkin,gunSkin:SAVE.gunSkin,
+      chuteSkin:SAVE.chuteSkin,trailSkin:SAVE.trailSkin,
+      planeSkin:SAVE.planeSkin,weaponKey:'pistola',
       remote:true,team:player.team,landX:0,landZ:0}),
     slots:bots.map(function(b){return netCompactDesc(netDescribeBot(b));}),
     loot:lootItems.map(function(l){
@@ -17502,7 +18062,7 @@ function netGuestStartMatch(data){
     buildZombieArea(dropMarker.active?dropMarker.x:0,dropMarker.active?dropMarker.z:10);
   }
   $('btnJump').textContent='SALTAR!';
-  parachute=makeParachute(playerChuteTex());applyChuteSkin(parachute,equippedChuteSkin());
+  parachute=makeParachute(playerChuteTex(),equippedChuteSkin());applyChuteSkin(parachute,equippedChuteSkin());
   parachute.visible=false;
   scene.add(parachute);
   chuteAnim={t:0,vy:-31,vx:0,vz:0,tiltX:0,tiltZ:0,phase:rand(0,6.28),openRx:0};
@@ -17567,11 +18127,32 @@ function netRemoteTick(b,dt,time){
     b.char.group.rotation.set(b.netGs==='freefall'?1.1:0,b.yaw,0);
   }
   animateChar(b.char,b.downed?0:b.speedNow,time+b.walkTime,false);
+  remoteSwimPose(b,time+b.walkTime);
   if(b.downed)downedPoseChar(b.char,time+b.walkTime);
+  /* queda do amigo: paraquedas com a skin/formato dele, rastro
+     dele e pose de queda livre / pendurado */
+  var dView=viewOrigin()?dist2d(b.x,b.z,viewOrigin().x,viewOrigin().z):999;
+  if(b.chute){
+    var showRemoteChute=b.netGs==='dropping'&&
+      b.y>groundY(b.x,b.z)+7&&dView<280;
+    b.chute.visible=!!showRemoteChute;
+    if(showRemoteChute){
+      b.chute.position.set(b.x,b.y,b.z);
+      b.chute.rotation.y=b.yaw;
+      updateChuteVisual(b.chute,time,1,true);
+      hangPose(b.char,time,b.walkTime);
+    }
+  }
+  if(b.netGs==='freefall'){
+    freefallPose(b.char,time,b.walkTime);
+    if(b.trailSkin&&dView<170)
+      emitTrail(b.x,b.y+1.2,b.z,b.trailSkin,dt,30,b);
+  }else if(b.netGs==='dropping'&&b.trailSkin&&dView<170)
+    emitTrail(b.x,b.y+2.2,b.z,b.trailSkin,dt,16,b);
   if(b.char.nameplate)
-    b.char.nameplate.visible=allyNameVisible(b,viewOrigin()?dist2d(b.x,b.z,viewOrigin().x,viewOrigin().z):999);
+    b.char.nameplate.visible=allyNameVisible(b,dView);
   allyMarker(b.char,!!b.downed).visible=
-    isAllyBot(b)&&b.alive&&viewOrigin()&&dist2d(b.x,b.z,viewOrigin().x,viewOrigin().z)<240;
+    isAllyBot(b)&&b.alive&&dView<240;
   /* dano da safe no amigo */
   if(b.alive&&!b.downed&&!b.inPlane&&!b.falling&&dist2d(b.x,b.z,zone.x,zone.z)>zone.r){
     b.zoneTick+=dt;
@@ -17624,17 +18205,23 @@ function netGuestBots(dt,time){
       b.char.group.rotation.set(b.netFalling?1.1:0,b.yaw,0);
     }
     animateChar(b.char,b.downed?0:b.speedNow,time+b.walkTime,false);
+  remoteSwimPose(b,time+b.walkTime);
   if(b.downed)downedPoseChar(b.char,time+b.walkTime);
     if(b.char.nameplate)b.char.nameplate.visible=allyNameVisible(b,dPlayer);
     allyMarker(b.char,!!b.downed).visible=isAllyBot(b)&&b.alive&&dPlayer<240;
     if(b.chute){
-      var showChute=b.netFalling&&b.y>groundY(b.x,b.z)+9&&dPlayer<260;
+      var aboveG=b.y-groundY(b.x,b.z);
+      var showChute=b.netFalling&&aboveG>7&&dPlayer<280;
       b.chute.visible=!!showChute;
       if(showChute){
         b.chute.position.set(b.x,b.y,b.z);
         b.chute.rotation.y=b.yaw;
+        updateChuteVisual(b.chute,time,1,true);
+        hangPose(b.char,time,b.walkTime);
       }
     }
+    if(b.netFalling&&b.trailSkin&&dPlayer<170)
+      emitTrail(b.x,b.y+1.6,b.z,b.trailSkin,dt,26,b);
   });
 }
 function netSendHit(bot,dmg,head){
@@ -19327,6 +19914,8 @@ function srvSend(obj){
 function srvSkin(extra){
   var inRoom=(typeof NET!=='undefined'&&NET.active&&NET.code);
   var s={charId:SAVE.charId,charSkin:SAVE.charSkin,gunSkin:SAVE.gunSkin,
+    chuteSkin:SAVE.chuteSkin,trailSkin:SAVE.trailSkin,
+    planeSkin:SAVE.planeSkin,
     v:NET_VERSION,map:inRoom?MAP_ID:lobbyMap,seed:WORLD_SEED,
     room:inRoom?NET.code:null,srv:SRV.roomCode||null};
   if(extra)for(var k in extra)s[k]=extra[k];
@@ -21964,7 +22553,7 @@ function renderSkinThumb(skin){
       camPos=[1.6,1.9,5.2];lookAt=[0,1.3,0];
     }else if(skin.type==='chute'){
       /* SÓ o paraquedas: velame grande no quadro, cordas e mochilinha */
-      var chute=makeParachute(chuteSkinTexture(skin));
+      var chute=makeParachute(chuteSkinTexture(skin),skin);
       chute.scale.setScalar(.56);
       chute.position.y=-1.62;
       holder.add(chute);
@@ -22287,10 +22876,10 @@ function equippedSkinForTab(tab){
 function skinFxText(skin){
   return skin.type==='gun'?GUN_EFFECTS[skin.effect]:
     skin.type==='trail'?(TRAIL_EFFECTS[skin.effect]||'Rastro especial'):
-    skin.type==='chute'?(skin.effect==='aura'?'Velame com aura brilhante':
-      skin.effect==='prisma'?'Velame prisma multicolor':
-      skin.effect==='brilho'?'Velame com brilho colorido':
-      'Velame premium estampado'):
+    skin.type==='chute'?((CHUTE_SHAPES[skin.shape]||'Velame premium')+
+      (skin.effect==='aura'?' · aura brilhante':
+       skin.effect==='prisma'?' · prisma multicolor':
+       skin.effect==='brilho'?' · brilho colorido':' · estampado')):
     skin.type==='plane'?(PLANE_EFFECTS[skin.effect]||'Pintura especial do avião'):
     (skin.effect==='aura'?'Aura brilhante pulsante':
      skin.effect==='prisma'?'Aura prisma multicolor':
@@ -22642,8 +23231,16 @@ function applyRT(on){
 function applyQuality(){
   var q=SET.quality;
   var dpr=window.devicePixelRatio||1;
-  if(softwareGL){renderer.setPixelRatio(.45);sun.castShadow=false;
-    PERF.wind=0;PERF.sun=.35;uWindAmt.value=0;return;}
+  if(softwareGL){renderer.setPixelRatio(.32);sun.castShadow=false;
+    PERF.wind=0;PERF.sun=.35;PERF.fogFar=.7;uWindAmt.value=0;
+    PERF.particle=.3;PERF.smoke=.35;PERF.animDist=95;
+    PERF.detailDist=60;PERF.houseDist=290;PERF.hudEvery=.24;
+    PERF.embers=false;PERF.grass=false;
+    if(typeof grassMeshes!=='undefined')
+      grassMeshes.forEach(function(g){g.visible=false;});
+    if(typeof sunRays!=='undefined')sunRays.visible=false;
+    if(typeof sunHaloWide!=='undefined')sunHaloWide.visible=false;
+    renderer.setSize(stageW,stageH);return;}
   function shadow(size){
     sun.castShadow=size>0;
     if(size>0&&sun.shadow.mapSize.x!==size){
@@ -23166,6 +23763,10 @@ document.getElementById('btnEnter').addEventListener('click',function(){
 var lastT=performance.now(),hudTick=0,houseLodTick=0;
 function loop(now){
   requestAnimationFrame(loop);
+  /* sem GPU o quadro custa caro: teto de ~20fps libera a thread
+     principal (a pagina responde, carrega e nao trava o navegador) */
+  if(softwareGL&&now-(loop._last||0)<50)return;
+  loop._last=now;
   try{
     var dt=clamp((now-lastT)/1000,0,.05);lastT=now;
     if(mapOpen){
@@ -23243,13 +23844,13 @@ function loop(now){
         windGain.gain.value+=(.17-windGain.gain.value)*Math.min(1,dt*2.2);
         windFilter.frequency.value=950;
       }
-      emitTrail(player.x,player.y+1.2,player.z,equippedTrailSkin(),dt,34);
+      emitTrail(player.x,player.y+1.2,player.z,equippedTrailSkin(),dt,34,player);
       updateBots(dt,time);
       if(player.y-ffGround<52)openPlayerChute();
       hudTick+=dt;if(hudTick>PERF.hudEvery){hudTick=0;updateHUD();drawMinimap(time);}
     }
     if(gameState==='dropping'&&player){
-      emitTrail(player.x,player.y+2.2,player.z,equippedTrailSkin(),dt,18);
+      emitTrail(player.x,player.y+2.2,player.z,equippedTrailSkin(),dt,18,player);
       var ground=groundY(player.x,player.z,player.y);
       chuteAnim.t+=dt;
       var ct=chuteAnim.t,ph=chuteAnim.phase;
