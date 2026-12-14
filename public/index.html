@@ -64,9 +64,9 @@ body.ads #cross{width:18px;height:18px;opacity:.95}
 #hitmark:after{top:50%;left:0;height:3px;width:100%;transform:translateY(-50%)}
 #vignette{inset:0;background:radial-gradient(transparent 55%,rgba(200,0,0,.55));opacity:0;transition:opacity .15s}
 #zoneTint{inset:0;background:radial-gradient(transparent 52%,rgba(255,92,10,.5) 88%,rgba(200,30,0,.72));opacity:0}
-#bottomLeft{left:14px;bottom:calc(150px + var(--padB));width:min(300px,44vw);width:min(300px,44cqw)}
-.barLabel{font-size:11px;font-weight:800;letter-spacing:.12em;text-shadow:0 1px 3px #000;margin:5px 0 3px}
-.bar{height:14px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.45);border-radius:4px;overflow:hidden;transform:skewX(-12deg)}
+#bottomLeft{left:14px;bottom:calc(150px + var(--padB));width:min(238px,36vw);width:min(238px,36cqw)}
+.barLabel{font-size:10px;font-weight:800;letter-spacing:.12em;text-shadow:0 1px 3px #000;margin:4px 0 2px}
+.bar{height:11px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.45);border-radius:4px;overflow:hidden;transform:skewX(-12deg)}
 .bar>i{display:block;height:100%;transition:width .18s}
 #hpFill{background:linear-gradient(90deg,#37e05a,#a6f04c);width:100%}
 #shFill{background:linear-gradient(90deg,#2ea8ff,#8fe3ff);width:0%}
@@ -76,12 +76,12 @@ body.ads #cross{width:18px;height:18px;opacity:.95}
 #btnDive{right:138px;bottom:calc(98px + var(--padB));width:62px;height:62px;font-size:10px;display:none}
 body.swimming #btnDive{display:flex}
 body.pc-mode #btnDive{display:none!important}
-#weaponBox{right:14px;bottom:calc(150px + var(--padB));text-align:right;background:rgba(8,18,26,.66);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:9px 13px;min-width:150px}
-#weaponName{font-weight:900;font-size:17px;letter-spacing:.05em;color:#ffb02e}
-#ammo{font-size:24px;font-weight:900}
-#ammo small{font-size:14px;color:#cfe6f2}
+#weaponBox{right:14px;bottom:calc(150px + var(--padB));text-align:right;background:rgba(8,18,26,.6);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:6px 10px;min-width:118px}
+#weaponName{font-weight:900;font-size:14px;letter-spacing:.05em;color:#ffb02e}
+#ammo{font-size:19px;font-weight:900;line-height:1.15}
+#ammo small{font-size:12px;color:#cfe6f2}
 #weaponSlots{font-size:11px;color:#cfe6f2;margin-top:2px}
-#toast{left:50%;top:22%;transform:translateX(-50%);font-size:clamp(17px,4cqw,28px);font-weight:900;letter-spacing:.06em;text-shadow:0 2px 10px #000,0 0 24px rgba(255,150,0,.6);opacity:0;transition:opacity .25s;text-align:center;width:92vw;width:92cqw}
+#toast{left:50%;top:15%;transform:translateX(-50%);font-size:clamp(13.5px,2.1cqw,19px);font-weight:900;letter-spacing:.04em;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .25s;text-align:center;width:auto}
 #pickupHint{left:50%;bottom:calc(210px + var(--padB));transform:translateX(-50%);background:rgba(8,18,26,.75);padding:8px 14px;border-radius:6px;font-weight:800;font-size:13px;display:none}
 #pickupHint b{color:#ffb02e}
 /* touch controls */
@@ -90,8 +90,8 @@ body.playing #controls{display:block}
 body:not(.playing) .hud:not(#toast){display:none!important}
 /* aviso central também no lobby/menus: convite enviado, amigo entrou,
    erro de conexão — sem isso o jogador chama o amigo e "não dá em nada" */
-#toast{z-index:96;pointer-events:none;background:rgba(5,15,25,.82);border:2px solid rgba(255,190,90,.8);
- border-radius:13px;padding:11px 20px;box-shadow:0 14px 40px rgba(0,0,0,.6);width:auto;max-width:92cqw}
+#toast{z-index:96;pointer-events:none;background:rgba(5,15,25,.78);border:1.5px solid rgba(255,190,90,.75);
+ border-radius:10px;padding:7px 14px;box-shadow:0 8px 24px rgba(0,0,0,.5);width:auto;max-width:78cqw}
 #joyBase{position:absolute;left:22px;bottom:calc(26px + var(--padB));width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
 #joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.32);border:2px solid rgba(255,255,255,.6);transform:translate(-50%,-50%)}
 .btn{position:absolute;pointer-events:auto;border:2px solid rgba(255,255,255,.45);background:rgba(10,22,32,.55);color:#fff;border-radius:50%;font-weight:900;font-family:inherit;touch-action:none;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05}
@@ -295,18 +295,22 @@ h1 em{font-style:normal;color:#ffb02e}
 #endStats b{color:#ffb02e;font-size:22px}
 /* HUD reorganizado pra horizontal: tudo nas bordas, visão livre no meio */
 @container (orientation:landscape) and (max-height:600px){
- #minimapWrap{width:86px;height:86px;top:8px;left:10px}
- #topbar{top:8px}
- .pill{font-size:12px;padding:5px 9px}
- .pill b{font-size:14px}
- #compass{top:46px;font-size:11px}
- #killfeed{top:46px;font-size:11px}
- #btnPause{top:8px;right:10px;width:42px;height:42px}
- #toast{top:15%}
- #bottomLeft{left:158px;bottom:calc(18px + var(--padB));width:min(250px,30vw);width:min(250px,30cqw)}
- #weaponBox{right:158px;bottom:calc(18px + var(--padB));min-width:132px;padding:7px 11px}
- #ammo{font-size:21px}#weaponName{font-size:15px}
- #pickupHint{bottom:calc(104px + var(--padB))}
+ #minimapWrap{width:78px;height:78px;top:8px;left:10px}
+ #topbar{top:7px;gap:6px}
+ .pill{font-size:11px;padding:4px 8px}
+ .pill b{font-size:13px}
+ #compass{top:41px;font-size:10px}
+ #killfeed{top:42px;font-size:10px}
+ #btnPause{top:8px;right:10px;width:40px;height:40px}
+ #btnMap{top:54px;width:40px;height:40px}
+ #btnMatchInv{top:100px;min-height:34px;padding:5px 9px;font-size:11.5px;right:10px}
+ #toast{top:52px;font-size:13.5px;padding:5px 12px;max-width:64cqw;border-radius:8px}
+ #bottomLeft{left:152px;bottom:calc(14px + var(--padB));width:min(185px,24vw);width:min(185px,24cqw)}
+ .bar{height:9px}.barLabel{font-size:9.5px;margin:3px 0 2px}
+ #weaponBox{right:152px;bottom:calc(14px + var(--padB));min-width:104px;padding:5px 9px}
+ #ammo{font-size:16px}#ammo small{font-size:11px}#weaponName{font-size:12.5px}
+ #weaponSlots{font-size:9.5px}
+ #pickupHint{bottom:calc(88px + var(--padB));font-size:12px;padding:6px 10px}
  #joyBase{left:20px;bottom:calc(18px + var(--padB));width:122px;height:122px}
  #btnRun{left:calc(18px + var(--padL));bottom:calc(154px + var(--padB));width:58px;height:58px}
  #btnHeal{left:calc(94px + var(--padL));bottom:calc(154px + var(--padB));width:60px;height:60px}
@@ -349,9 +353,13 @@ h1 em{font-style:normal;color:#ffb02e}
  .pill{font-size:11px;padding:5px 7px;white-space:nowrap}
  .pill b{font-size:13px}
  #killfeed{display:none}
- #bottomLeft{bottom:calc(238px + var(--padB));width:42cqw}
- #weaponBox{bottom:calc(218px + var(--padB));min-width:118px;padding:7px 10px}
- #ammo{font-size:19px}#weaponName{font-size:14px}
+ #bottomLeft{bottom:calc(238px + var(--padB));width:38cqw}
+ #weaponBox{bottom:calc(218px + var(--padB));min-width:104px;padding:5px 9px}
+ #ammo{font-size:16px}#weaponName{font-size:12.5px}
+ #toast{top:12%;font-size:13px;padding:5px 11px;max-width:86cqw}
+ #vehiclePrompt,#vehicleHud{bottom:calc(150px + var(--padB));gap:6px}
+ #vehicleInfo{font-size:11.5px;padding:5px 9px}
+ #vehicleHud .allyBtn,#vehiclePrompt .allyBtn{min-height:38px;padding:6px 12px;font-size:12px}
  #compass{display:none}
  .controlsHelp{display:none}
 }
@@ -541,7 +549,7 @@ body.playing #squadHud.on{display:flex}
 #allyPrompt.on{display:flex}
 #allyPromptText{background:rgba(6,16,26,.88);border:1.5px solid #ff8a5c;border-radius:11px;padding:8px 16px;font-weight:900;font-size:14px;text-align:center}
 #allyPromptBtns{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
-.allyBtn{min-height:52px;padding:10px 20px;border-radius:11px;border:2px solid rgba(255,255,255,.6);background:rgba(6,16,26,.92);color:#fff;font-weight:900;font-family:inherit;font-size:14px;cursor:pointer}
+.allyBtn{min-height:44px;padding:8px 15px;border-radius:11px;border:2px solid rgba(255,255,255,.6);background:rgba(6,16,26,.92);color:#fff;font-weight:900;font-family:inherit;font-size:14px;cursor:pointer}
 .allyBtn.main{background:linear-gradient(180deg,#ffe14d,#f2760a);color:#241100;border-color:#ffe9a0}
 .allyBtn:active{transform:scale(.96)}
 #reviveBarWrap{width:min(320px,80cqw);height:14px;border-radius:8px;border:2px solid rgba(255,255,255,.8);background:rgba(4,12,20,.8);overflow:hidden;display:none}
@@ -565,9 +573,11 @@ body.playing #squadHud.on{display:flex}
 #vehiclePrompt.on{display:flex}
 #vehicleHud{position:fixed;z-index:15;left:50%;bottom:calc(196px + var(--padB));transform:translateX(-50%);display:none;gap:9px;align-items:center}
 #vehicleHud.on{display:flex}
-#vehicleInfo{background:rgba(6,16,26,.88);border:1.5px solid #ffb02e;border-radius:11px;padding:8px 14px;font-weight:900;font-size:13px}
+#vehicleInfo{background:rgba(6,16,26,.85);border:1.5px solid #ffb02e;border-radius:9px;padding:6px 11px;font-weight:900;font-size:12px;white-space:nowrap}
 @container (orientation:landscape) and (max-height:600px){
- #vehiclePrompt,#vehicleHud{bottom:calc(150px + var(--padB))}
+ #vehiclePrompt,#vehicleHud{bottom:calc(56px + var(--padB));gap:6px}
+ #vehicleInfo{font-size:11.5px;padding:5px 9px;border-radius:8px}
+ #vehicleHud .allyBtn,#vehiclePrompt .allyBtn{min-height:38px;padding:6px 12px;font-size:12px;border-radius:9px}
 }
 
 #matchInv{position:fixed;z-index:38;inset:0;display:none;align-items:center;justify-content:center;background:rgba(4,12,20,.62)}
@@ -581,7 +591,7 @@ body.playing #squadHud.on{display:flex}
 #matchInvBox .dropBtn{background:linear-gradient(180deg,#b53a2e,#7d241c)!important;color:#ffe2dc!important}
 #matchInvBox .invRow.sel{outline:2px solid #ffb02e;border-radius:10px}
 .invRow button{min-height:40px;padding:7px 14px;border-radius:8px;border:1.5px solid #ffd28a;background:linear-gradient(180deg,#ffe14d,#f2760a);color:#241100;font-weight:900;font-family:inherit;cursor:pointer}
-#btnMatchInv{position:fixed;z-index:14;right:calc(14px + var(--padR));top:calc(118px + var(--padT));min-height:44px;padding:9px 14px;border-radius:10px;border:2px solid rgba(255,255,255,.55);background:rgba(6,16,26,.88);color:#fff;font-weight:900;font-family:inherit;display:none}
+#btnMatchInv{position:fixed;z-index:14;right:calc(12px + var(--padR));top:calc(112px + var(--padT));min-height:38px;padding:6px 11px;font-size:12.5px;border-radius:10px;border:2px solid rgba(255,255,255,.55);background:rgba(6,16,26,.88);color:#fff;font-weight:900;font-family:inherit;display:none}
 body.playing #btnMatchInv{display:block}
 
 #preLobbyHud{position:fixed;z-index:16;left:50%;top:calc(64px + var(--padT));transform:translateX(-50%);display:none;text-align:center;background:rgba(6,16,26,.86);border:2px solid rgba(255,190,90,.8);border-radius:15px;padding:10px 26px 12px;pointer-events:none}
@@ -1008,6 +1018,8 @@ html.needs-profile #profileCreate{display:flex}
         <option value="baixa">Baixo (mínimo: sem sombra/vento, textura menor, imagem nítida)</option>
       </select></div>
     <div class="setRow"><label>Controles<small>Celular: analógico anda, arraste pra olhar, ATIRAR/MIRA/PULAR/CORRER. PC: WASD anda, mouse olha, clique esquerdo atira, direito mira, Shift corre, Espaço pula/nada pra cima, C mergulha, R recarrega, Q troca arma, H cura, M mapa, B emote, I inventário.</small></label></div>
+    <div class="setRow"><label>Assistência de mira<small>ajuda leve a acompanhar o inimigo ao mirar/atirar (sem virar aimbot)</small></label>
+      <button class="toggleBtn on" id="setAimAssist">LIGADO</button></div>
     <div class="setRow"><label>Passos do personagem<small>som ao andar e correr em cada chão</small></label>
       <button class="toggleBtn on" id="setSteps">LIGADO</button></div>
     <div class="setRow"><label>Tela cheia<small>ocupa a tela inteira do celular/PC, deitado, sem barras do navegador quando o aparelho deixa. Entra sozinho ao tocar em INICIAR/JOGAR.</small></label>
@@ -1717,8 +1729,16 @@ if(!window.Peer)window._loadPeerLib();
 setTimeout(function(){
 "use strict";
 var errBox=document.getElementById('err');
-window.addEventListener('error',function(e){errBox.style.display='block';errBox.textContent='Erro: '+(e.message||e.error);});
+window.addEventListener('error',function(e){
+  errBox.style.display='block';
+  errBox.textContent='Erro: '+(e.message||e.error);
+  window._errHideAt=performance.now()+6000;
+});
 if(!window.THREE){errBox.style.display='block';errBox.textContent='Não foi possível carregar o motor 3D.';return;}
+/* caches de material/geometria nascem ANTES da geração do mundo:
+   a geração chama mat()/boxGeo() cedo (plantas do oásis, pedras...)
+   e cache indefinido derrubava a entrada da partida */
+var matCache={},boxGeoCache={};
 /* mapa escolhido no menu: ilha (padrão) ou deserto. Trocar de mapa
    recarrega a página com o outro mundo montado — assim só um mapa
    existe na memória e o jogo continua liso. */
@@ -3341,7 +3361,7 @@ function texMat(tex,color,rough,metal,extra){
 var SAVE_KEY='ilhaDoCaosSaveV1';
 var SAVE={points:0,owned:[],ownedChars:[],charSkin:null,gunSkin:null,chuteSkin:null,trailSkin:null,planeSkin:null,charId:'rex',nick:'',profileChosen:false,mode:'offline',squad:false,zombieMode:'',playerId:null,friends:[],pendingInvite:null,srvRoom:null,srvJoin:null,
   emotes:['acenar','palmas','danca','provocar'],emoteSlots:['acenar','palmas','danca','provocar'],
-  settings:{sfx:.8,music:.45,amb:.7,sens:1,invertY:false,quality:'auto',steps:true,fullscreen:true}};
+  settings:{sfx:.8,music:.45,amb:.7,sens:1,invertY:false,quality:'auto',steps:true,fullscreen:true,aimAssist:true}};
 try{
   var _rawSave=localStorage.getItem(SAVE_KEY);
   if(_rawSave){
@@ -4158,23 +4178,22 @@ function lakeDepthAt(x,z){
   return 5.8*Math.pow(Math.sin(Math.min(1,(1-d)*1.35)*Math.PI/2),1.4);
 }
 function lakeBedY(x,z){return lakeSurfaceY()-lakeDepthAt(x,z);}
-/* rotas do trem: a volta da cachoeira, o passeio do leste (baía,
-   porto e vilarejo) e o passeio do oeste (serra, farol e fazendas).
-   Todas passam pela estação, onde o trem troca de rota. */
-var TRAIN_ROUTES=(function(){
-  var volta=[];
-  for(var i=0;i<20;i++){
-    var a=i/20*Math.PI*2,ex=Math.cos(a)*96,ez=Math.sin(a)*72;
-    volta.push([470+ex*Math.cos(-.5)-ez*Math.sin(-.5),
-                -385+ex*Math.sin(-.5)+ez*Math.cos(-.5)]);
-  }
-  return [volta,
-    [[486,-404],[565,-300],[588,-120],[562,60],[545,225],[468,332],
-     [362,402],[268,300],[292,120],[330,-150],[420,-300]],
-    [[486,-404],[360,-472],[150,-512],[-120,-472],[-298,-425],
-     [-468,-302],[-452,-120],[-372,80],[-268,262],[-150,382],
-     [52,332],[205,150],[212,-40],[330,-262]]];
-})();
+/* Ferrovia com sentido: a estação fica a sudeste do lago, longe do
+   paredão e da queda d'água — trem nenhum passa embaixo da
+   cachoeira, dentro do lago ou por dentro das pedras. As 3 rotas
+   saem da estação rumo ao leste e voltam pelo corredor do sudoeste,
+   onde o trem troca de passeio no desvio da estação:
+   0) volta dos morros do leste; 1) passeio da costa (baía, porto e
+   vilarejo); 2) volta grande (costa, fazendas, oeste e interior). */
+var STATION={x:500,z:-282};
+var TRAIN_ROUTES=[
+  [[500,-282],[545,-200],[552,-95],[470,15],[390,-40],[370,-140],[425,-205]],
+  [[500,-282],[548,-195],[588,-60],[562,80],[545,225],[468,332],
+   [375,408],[300,325],[325,105],[340,-60],[410,-222]],
+  [[500,-282],[548,-195],[560,-20],[500,170],[400,320],[220,410],
+   [0,430],[-190,380],[-340,250],[-425,60],[-360,-60],[-190,95],
+   [-40,160],[120,150],[215,105],[290,40],[335,-60],[415,-228]]
+];
 /* a casa (com alicerce, varanda e escada) invade rua/calçada?
    Ruas em cruz: horizontal em z=10 e vertical em x=0, asfalto+calçada
    até ~6,4 do centro; exigimos quintal/recuo até 9,2 — rua sempre livre
@@ -4219,13 +4238,13 @@ var POIS=IS_DESERT?[
   {name:'CIDADE DE ADOBE',x:0,z:10},{name:'OÁSIS',x:235,z:205},
   {name:'MINERAÇÃO',x:-390,z:175},{name:'MESA ALTA',x:345,z:-315},
   {name:'RUÍNAS',x:-180,z:-360},{name:'CÂNION DA CACHOEIRA',x:438,z:-348},
-  {name:'ESTAÇÃO DO DESERTO',x:486,z:-404}
+  {name:'ESTAÇÃO DO DESERTO',x:500,z:-282}
 ]:[
   {name:'VILA DO CAOS',x:0,z:10},{name:'PORTO',x:520,z:215},
   {name:'FAZENDAS',x:-150,z:395},{name:'PICO NEVADO',x:-185,z:-285},
   {name:'LAGO CONGELADO',x:-150,z:-140},{name:'FAROL',x:-520,z:-305},
   {name:'VILAREJO DA FLORESTA',x:330,z:330},{name:'CACHOEIRA',x:438,z:-348},
-  {name:'ESTAÇÃO DO TRENZINHO',x:486,z:-404}
+  {name:'ESTAÇÃO DO TRENZINHO',x:500,z:-282}
 ];
 /* nomes de cada pedacinho do mapa (mapa grande + minimapa) */
 var MAP_LABELS=IS_DESERT?[
@@ -4241,11 +4260,13 @@ var MAP_LABELS=IS_DESERT?[
 var TOWN_FLATTEN=IS_DESERT?[
   {x:0,z:10,r:112,h:15},{x:235,z:205,r:104,h:10.6},{x:235,z:205,r:56,h:8.4},
   {x:-390,z:175,r:84,h:17},{x:345,z:-315,r:92,h:48},{x:-180,z:-360,r:76,h:14},
-  {x:470,z:-385,r:118,h:15.5},{x:438,z:-348,r:74,h:13.2}
+  {x:470,z:-385,r:118,h:15.5},{x:438,z:-348,r:74,h:13.2},
+  {x:478,z:-300,r:86,h:15.5} /* vale da estação, sudeste do lago */
 ]:[
   {x:0,z:10,r:112,h:24.5},{x:520,z:215,r:82,h:7.2},{x:-150,z:395,r:90,h:15},
   {x:-185,z:-285,r:76,h:52},{x:-150,z:-140,r:66,h:33},{x:-520,z:-305,r:48,h:4.6},
-  {x:470,z:-385,r:118,h:16.5},{x:438,z:-348,r:74,h:14.2}
+  {x:470,z:-385,r:118,h:16.5},{x:438,z:-348,r:74,h:14.2},
+  {x:478,z:-300,r:86,h:16.5} /* vale da estação, sudeste do lago */
 ];
 function gauss(x,z,cx,cz,sigma,amp){
   var dx=x-cx,dz=z-cz;
@@ -4639,7 +4660,7 @@ if(IS_DESERT){
     }
     for(var ri2=0;ri2<rings;ri2++)for(var si2=0;si2<sectors;si2++){
       var a0=ri2*(sectors+1)+si2,b0=a0+sectors+1;
-      idx.push(a0,b0,a0+1,a0+1,b0,b0+1);
+      idx.push(a0,a0+1,b0,a0+1,b0+1,b0); /* normal pra cima: agua visivel */
     }
     var g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
@@ -4670,8 +4691,8 @@ if(IS_DESERT){
   oasisUni={
     uTime:{value:0},uCamPos:{value:camera.position},
     uSunDir:{value:new THREE.Vector3(-.62,.72,.33).normalize()},
-    uDeep:{value:new THREE.Color(0x075e74)},
-    uShallow:{value:new THREE.Color(0x22c4c8)},
+    uDeep:{value:new THREE.Color(0x045a7a)},
+    uShallow:{value:new THREE.Color(0x12b5c4)},
     uSkyRef:{value:new THREE.Color(0xfa9e57)},
     uSpecCol:{value:new THREE.Color(0xffc773)},
     uFogCol:{value:new THREE.Color(0xf2b183)},
@@ -4684,7 +4705,7 @@ if(IS_DESERT){
   oasisWater=new THREE.Mesh(
     oasisDisc(OASIS.r,GEN_SOFT?12:22,GEN_SOFT?36:56,
       function(){return OASIS.h;},null),
-    new THREE.ShaderMaterial({uniforms:oasisUni,transparent:true,depthWrite:false,
+    new THREE.ShaderMaterial({uniforms:oasisUni,transparent:true,depthWrite:false,side:THREE.DoubleSide,
       vertexShader:[
         'uniform float uTime;uniform vec3 uPlayer;',
         'varying vec3 vWorld;varying float vCrest;',
@@ -4722,7 +4743,9 @@ if(IS_DESERT){
         ' vec3 n=normalize(vec3(g.x*0.085,1.0,g.y*0.085));',
         ' vec3 viewDir=normalize(uCamPos-vWorld);',
         ' float fres=pow(1.0-max(dot(n,viewDir),0.0),3.0);',
-        ' col=mix(col,uSkyRef,fres*(0.4+0.42*uRT));',
+        ' col=mix(col,uSkyRef,fres*(0.22+0.3*uRT));',
+        ' float caust=noise(p*2.6+vec2(t*0.9,t*0.6))*noise(p*3.4-vec2(t*0.7,-t*0.5));',
+        ' col+=vec3(0.1,0.32,0.34)*smoothstep(0.32,0.62,caust)*(1.0-radial*0.55);',
         ' vec3 hv=normalize(viewDir+uSunDir);',
         ' col+=uSpecCol*pow(max(dot(n,hv),0.0),130.0+220.0*uRT)*1.25;',
         ' float foamN=uQ<0.5?0.55:(noise(p*1.5+vec2(t*0.55,-t*0.4))*0.6+noise(p*3.6-vec2(t*0.8))*0.4);',
@@ -4732,7 +4755,7 @@ if(IS_DESERT){
         '  foam+=uRain*smoothstep(0.09,0.0,abs(length(cf)-rr*0.46))*(1.0-rr)*0.55;}',
         ' foam=clamp(foam,0.0,1.0);',
         ' col=mix(col,vec3(0.96,0.99,1.0),foam);',
-        ' float alpha=max(mix(0.84,0.6,smoothstep(0.55,1.0,radial)),foam*0.92);',
+        ' float alpha=max(mix(0.94,0.8,smoothstep(0.55,1.0,radial)),foam*0.92);',
         ' col=mix(col,uFogCol,smoothstep(uFogNear,uFogFar,distance(uCamPos,vWorld)));',
         ' gl_FragColor=vec4(col,alpha);}'
       ].join('\n')}));
@@ -4801,8 +4824,8 @@ function collidersNear(x,z,r){
   }
   return out;
 }
-var matCache={},boxGeoCache={};
 function mat(color,rough,metal){
+  if(!matCache)matCache={}; /* geracao do mapa chama mat() antes do cache existir */
   var key=color+'_'+(rough==null?.85:rough)+'_'+(metal||0);
   if(!matCache[key])matCache[key]=new THREE.MeshStandardMaterial({color:color,
     roughness:rough==null?.85:rough,metalness:metal||0,
@@ -4810,6 +4833,7 @@ function mat(color,rough,metal){
   return matCache[key];
 }
 function boxGeo(w,h,d){
+  if(!boxGeoCache)boxGeoCache={};
   var key=w.toFixed(2)+'_'+h.toFixed(2)+'_'+d.toFixed(2);
   if(!boxGeoCache[key])boxGeoCache[key]=new THREE.BoxGeometry(w,h,d);
   return boxGeoCache[key];
@@ -5385,13 +5409,13 @@ if(IS_DESERT){
   townHouses(-390,175,9,66);                  /* acampamento de mineração */
   townHouses(345,-315,10,74);                 /* povoado no topo da mesa */
   townHouses(-180,-360,7,58);                 /* ruínas habitadas */
-  townHouses(486,-404,6,58,30);               /* casinhas da estação do cânion */
+  townHouses(STATION.x,STATION.z,6,58,30);   /* casinhas da estação do cânion */
 }else{
   townHouses(520,215,11,70);                  /* porto */
   townHouses(-150,395,10,76);                 /* fazendas do sul */
   townHouses(-185,-285,9,62);                 /* chalés do Pico Nevado */
   townHouses(330,330,7,60);                   /* vilarejo da floresta */
-  townHouses(486,-404,6,58,30);               /* casinhas da estação da cachoeira */
+  townHouses(STATION.x,STATION.z,6,58,30);   /* casinhas da estação da cachoeira */
 }
 /* casas espalhadas pelo mapa inteiro */
 for(var hi=0;hi<36;hi++){
@@ -6304,15 +6328,15 @@ var lampBulbMat=null,lampGlowMat=null,lampPoolMat=null,lampHeads=[],lampPointLig
     sign(-9,-8,0,'OÁSIS →','água e sombra');
     sign(235,148,Math.PI,'OÁSIS','bem-vindo, sobrevivente');
     sign(345,-248,Math.PI,'MESA ALTA','vista de todo o deserto');
-    sign(452,-316,Math.PI,'CÂNION DA CACHOEIRA','água no meio do deserto');
-    sign(486,-368,Math.PI,'ESTAÇÃO','o trenzinho passa aqui');
+    sign(452,-288,Math.PI,'CÂNION DA CACHOEIRA','água no meio do deserto');
+    sign(488,-260,Math.PI,'ESTAÇÃO','o trenzinho passa aqui');
   }else{
     sign(9,24,Math.PI,'VILA DO CAOS','bem-vindo, sobrevivente');
     sign(-9,-8,0,'PICO NEVADO →','leve um casaco');
     sign(-185,-218,Math.PI,'PICO NEVADO','lago congelado adiante');
     sign(520,152,Math.PI,'PORTO','bem-vindo, sobrevivente');
-    sign(452,-316,Math.PI,'CACHOEIRA','água gelada e loot bom');
-    sign(486,-368,Math.PI,'ESTAÇÃO','o trenzinho passa aqui');
+    sign(452,-288,Math.PI,'CACHOEIRA','água gelada e loot bom');
+    sign(488,-260,Math.PI,'ESTAÇÃO','o trenzinho passa aqui');
   }
   /* cercas de madeira em volta de alguns quintais */
   var fenceParts=[];
@@ -7136,9 +7160,9 @@ var lighthouseBeam,lighthouseBeamMat=null,lighthouseGlow=null;
 })();
 
 /* ============ CACHOEIRA + TRENZINHO (área nova) ============
-   Paredão de pedra com queda d'água animada, lago turquesa, rio,
-   névoa subindo, arco-íris, estaçãozinha com plataforma e um trem
-   que anda em volta da área o tempo todo, soltando fumaça.
+   Paredão de pedra com queda d'água animada, lago turquesa,
+   névoa subindo, estaçãozinha com plataforma e um trem que faz
+   3 passeios pela ilha, soltando fumaça.
    No deserto vira o Cânion da Cachoeira, com pedra vermelha. */
 var fallsAnim={tex:null,tex2:null,foam:null,mist:[],lakeMat:null,fallMats:[],fallMeshes:[],drops:null,splash:null,lakeUni:null};
 /* escada da agua: 0 minimo (leve, sem reflexo, pouca particula),
@@ -7209,7 +7233,7 @@ function fallsSign(x,z,ry,text,sub){
   for(var ri=0;ri<34;ri++){
     var ra=rand(0,6.28),rr2=FALLS.lakeR+rand(2,15);
     var rx=lx+Math.cos(ra)*rr2,rz=lz+Math.sin(ra)*rr2;
-    if(dist2d(rx,rz,cx,cz)>104)continue;
+    if(dist2d(rx,rz,cx,cz)>104||nearTrack(rx,rz,9))continue;
     var rs=rand(.8,2.6);
     var rock=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),ri%2?rockM:darkRockM);
     rock.scale.set(rs,rs*.75,rs);
@@ -7231,7 +7255,7 @@ function fallsSign(x,z,ry,text,sub){
     }
     for(var ri3=0;ri3<rings;ri3++)for(var si3=0;si3<sectors;si3++){
       var a0=ri3*(sectors+1)+si3,b0=a0+sectors+1;
-      idx.push(a0,b0,a0+1,a0+1,b0,b0+1);
+      idx.push(a0,a0+1,b0,a0+1,b0+1,b0); /* normal pra cima: agua visivel */
     }
     var g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
@@ -7275,8 +7299,8 @@ function fallsSign(x,z,ry,text,sub){
   fallsAnim.lakeUni={
     uTime:{value:0},uCamPos:{value:camera.position},
     uSunDir:{value:new THREE.Vector3(-.62,.72,.33).normalize()},
-    uDeep:{value:new THREE.Color(0x075e74)},
-    uShallow:{value:new THREE.Color(0x22c4c8)},
+    uDeep:{value:new THREE.Color(0x045a7a)},
+    uShallow:{value:new THREE.Color(0x12b5c4)},
     uSkyRef:{value:new THREE.Color(0xfa9e57)},
     uSpecCol:{value:new THREE.Color(0xffc773)},
     uFogCol:{value:new THREE.Color(0xf2b183)},
@@ -7287,7 +7311,7 @@ function fallsSign(x,z,ry,text,sub){
     uCenter:{value:new THREE.Vector2(lx,lz)},uRadius:{value:FALLS.lakeR}
   };
   fallsAnim.lakeMat=new THREE.ShaderMaterial({uniforms:fallsAnim.lakeUni,
-    transparent:true,depthWrite:false,
+    transparent:true,depthWrite:false,side:THREE.DoubleSide,
     vertexShader:[
       'uniform float uTime;uniform vec2 uFall;uniform vec3 uPlayer;',
       'varying vec3 vWorld;varying float vCrest;',
@@ -7332,11 +7356,13 @@ function fallsSign(x,z,ry,text,sub){
       ' vec3 n=normalize(vec3(g.x*0.085,1.0,g.y*0.085));',
       ' vec3 viewDir=normalize(uCamPos-vWorld);',
       ' float fres=pow(1.0-max(dot(n,viewDir),0.0),3.0);',
-      ' col=mix(col,uSkyRef,fres*(0.4+0.42*uRT));',
+      ' col=mix(col,uSkyRef,fres*(0.22+0.3*uRT));',
       ' vec3 hv=normalize(viewDir+uSunDir);',
       ' float spec=pow(max(dot(n,hv),0.0),130.0+220.0*uRT);',
       ' spec+=pow(max(dot(n,hv),0.0),26.0)*0.16*(0.4+uRT);',
       ' col+=uSpecCol*spec*1.25;',
+      ' float caust=noise(p*2.6+vec2(t*0.9,t*0.6))*noise(p*3.4-vec2(t*0.7,-t*0.5));',
+      ' col+=vec3(0.1,0.32,0.34)*smoothstep(0.32,0.62,caust)*(1.0-radial*0.55);',
       ' float foamN=uQ<0.5?0.55:(noise(p*1.5+vec2(t*0.55,-t*0.4))*0.6+noise(p*3.6-vec2(t*0.8))*0.4);',
       ' float shore=smoothstep(0.9,0.995,radial)*smoothstep(0.42,0.78,foamN+0.24*sin(radial*46.0-t*2.6));',
       ' float impact=exp(-fd*0.085)*smoothstep(0.34,0.72,foamN+0.3*sin(fd*2.2-t*6.4));',
@@ -7347,7 +7373,7 @@ function fallsSign(x,z,ry,text,sub){
       '  rainFoam=uRain*smoothstep(0.09,0.0,abs(length(cf)-rr*0.46))*(1.0-rr)*0.55;}',
       ' float foam=clamp(shore*0.85+impact+crestFoam+rainFoam,0.0,1.0);',
       ' col=mix(col,vec3(0.96,0.99,1.0),foam);',
-      ' float alpha=mix(0.84,0.6,smoothstep(0.55,1.0,radial));',
+      ' float alpha=mix(0.94,0.8,smoothstep(0.55,1.0,radial));',
       ' alpha=max(alpha,foam*0.92);',
       ' float fogF=smoothstep(uFogNear,uFogFar,distance(uCamPos,vWorld));',
       ' col=mix(col,uFogCol,fogF);',
@@ -7362,8 +7388,8 @@ function fallsSign(x,z,ry,text,sub){
     texMat(IS_DESERT?TEX.dune:TEX.sand,0xffffff,.95));
   lakeRim.rotation.x=-Math.PI/2;lakeRim.position.set(lx,lakeY-.14,lz);
   lakeRim.receiveShadow=true;scene.add(lakeRim);
-  /* rio saindo do lago em direção ao mar */
-  var riverDir=Math.atan2(lz,lx);
+  /* textura do riozinho do topo do paredão (o rio antigo saía do
+     lago atravessando pedra e trilho — removido) */
   var riverTex=canvasTex(256,256,function(ctx,w,h){
     ctx.fillStyle='#18a8c0';ctx.fillRect(0,0,w,h);
     for(var i=0;i<70;i++){
@@ -7375,31 +7401,24 @@ function fallsSign(x,z,ry,text,sub){
     speckle(ctx,w,h,240,['#0e7a96','#3ac8dc'],2,7,.5);
   },1,7);
   fallsAnim.riverTex=riverTex;
-  var river=new THREE.Mesh(new THREE.PlaneGeometry(11,150,1,24),
-    new THREE.MeshStandardMaterial({map:riverTex,transparent:true,opacity:.9,roughness:.15,
-      emissive:0x0a4a56,emissiveIntensity:.3}));
-  river.rotation.x=-Math.PI/2;river.rotation.z=-riverDir+Math.PI/2;
-  var riverCx=lx+Math.cos(riverDir)*105,riverCz=lz+Math.sin(riverDir)*105;
-  river.position.set(riverCx,lakeY-.5,riverCz);
-  river.receiveShadow=true;scene.add(river);
-  /* a queda d'água de verdade: tres cortinas de agua caindo com
-     filetes acelerando pra baixo, espuma na base, gotas caindo e
-     respingo onde bate no lago */
+  /* a queda d'água com volume: filetes separados por falhas (nada
+     de cortina branca reta desenhada), curva de projétil pra fora
+     embaixo, silhueta irregular por coluna, filetes laterais
+     abraçando as pedras e espuma onde bate no lago */
   var fallTopY=lakeY+34,fallBaseX=fallPtX,fallBaseZ=fallPtZ;
-  function fallCurtain(width,backOff,opacity,speed,seed){
+  function fallCurtain(width,backOff,opacity,speed,seed,perpOff,rotOff,minQ){
     var uni={uTime:{value:0},uOpacity:{value:opacity},
       uSpeed:{value:speed},uSeed:{value:seed},uQ:{value:2}};
     var m=new THREE.ShaderMaterial({uniforms:uni,transparent:true,
       depthWrite:false,side:THREE.DoubleSide,
       vertexShader:[
-        'varying vec2 vUv;varying vec3 vWorld;',
+        'varying vec2 vUv;',
         'void main(){vUv=uv;',
-        ' vec4 wp=modelMatrix*vec4(position,1.0);vWorld=wp.xyz;',
-        ' gl_Position=projectionMatrix*viewMatrix*wp;}'
+        ' gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}'
       ].join('\n'),
       fragmentShader:[
         'uniform float uTime;uniform float uOpacity;uniform float uSpeed;uniform float uSeed;uniform float uQ;',
-        'varying vec2 vUv;varying vec3 vWorld;',
+        'varying vec2 vUv;',
         'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
         'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);',
         ' return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),',
@@ -7407,44 +7426,83 @@ function fallsSign(x,z,ry,text,sub){
         'void main(){',
         ' float fall=1.0-vUv.y;', /* 0 topo -> 1 base */
         ' float t=uTime*uSpeed;',
-        ' float stretch=2.2+fall*3.4;',
-        ' float s1=noise(vec2(vUv.x*34.0+uSeed*17.0, vUv.y*stretch - t*(1.5+fall*2.3)));',
-        ' float s2=noise(vec2(vUv.x*72.0-uSeed*9.0, vUv.y*stretch*1.7 - t*(2.4+fall*3.6)));',
-        ' float s3=noise(vec2(vUv.x*13.0+uSeed*5.0, vUv.y*1.4 - t*0.9));',
-        ' float detail=uQ>=2.0?1.0:(uQ>=1.0?0.55:0.0);',
-        ' float streak=s1*0.5+s2*0.32*detail+s3*0.42;',
-        ' float body=smoothstep(0.24,0.78,streak+0.3*(1.0-fall));',
-        ' vec3 col=mix(vec3(0.42,0.78,0.9),vec3(0.97,1.0,1.0),',
-        '   clamp(streak*1.15+fall*0.42,0.0,1.0));',
-        ' float edge=smoothstep(0.0,0.16,vUv.x)*smoothstep(1.0,0.84,vUv.x);',
-        ' float topFade=smoothstep(1.0,0.93,vUv.y);',
-        ' float foamBase=smoothstep(0.86,1.0,fall)*smoothstep(0.3,0.75,s2+0.35);',
-        ' col=mix(col,vec3(1.0),foamBase*0.8);',
-        ' col+=vec3(0.35,0.42,0.45)*pow(streak,3.0)*step(2.5,uQ);',
-        ' float alpha=uOpacity*edge*topFade*(0.34+0.66*body);',
-        ' alpha=max(alpha,foamBase*uOpacity*edge*0.9);',
+        ' float stretch=2.0+fall*3.8;',
+        /* filetes: colunas de ruido correndo e acelerando pra baixo */
+        ' float s1=noise(vec2(vUv.x*26.0+uSeed*17.0, vUv.y*stretch - t*(1.6+fall*2.6)));',
+        ' float s2=noise(vec2(vUv.x*64.0-uSeed*9.0, vUv.y*stretch*1.8 - t*(2.6+fall*3.8)));',
+        ' float s3=noise(vec2(vUv.x*11.0+uSeed*5.0, vUv.y*1.3 - t*0.85));',
+        ' float detail=uQ>=2.0?1.0:(uQ>=1.0?0.55:0.25);',
+        ' float streak=s1*0.55+s2*0.34*detail+s3*0.4;',
+        /* falhas entre os filetes, abrindo mais perto da base */
+        ' float body=smoothstep(0.4,0.76,streak+0.22*(1.0-fall)-fall*0.14);',
+        /* cor de agua: azul fundo no miolo, turquesa, branco so na espuma */
+        ' vec3 col=mix(vec3(0.08,0.4,0.56),vec3(0.36,0.76,0.88),clamp(streak*1.05,0.0,1.0));',
+        ' col=mix(col,vec3(0.96,0.99,1.0),clamp(pow(streak,2.4)*0.85+fall*fall*0.38,0.0,1.0));',
+        ' float edgeN=(noise(vec2(vUv.y*7.0+uSeed*3.0,uSeed))-0.5)*0.14;',
+        ' float edge=smoothstep(0.0,0.2,vUv.x+edgeN)*smoothstep(1.0,0.8,vUv.x+edgeN);',
+        ' float topFade=smoothstep(1.0,0.94,vUv.y);',
+        ' float foamBase=smoothstep(0.84,1.0,fall)*smoothstep(0.28,0.72,s2+0.35);',
+        ' col=mix(col,vec3(1.0),foamBase*0.85);',
+        ' col+=vec3(0.3,0.38,0.42)*pow(streak,3.0)*step(2.5,uQ);',
+        ' float alpha=uOpacity*edge*topFade*(0.1+0.9*body);',
+        ' alpha=max(alpha,foamBase*uOpacity*edge*0.92);',
+        ' if(alpha<0.012)discard;',
         ' gl_FragColor=vec4(col,alpha);}'
       ].join('\n')});
     fallsAnim.fallMats.push(m);
     var hgt=fallTopY-lakeY+2;
-    var mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,hgt,10,22),m);
+    var mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,hgt,18,26),m);
     var fp=mesh.geometry.attributes.position;
     for(var vi=0;vi<fp.count;vi++){
-      var fy=fp.getY(vi),ft=(fy/hgt)+.5;
-      fp.setZ(vi,Math.pow(1-ft,2)*8.2); /* curva pra fora embaixo */
-      fp.setX(vi,fp.getX(vi)*(0.82+0.3*(1-ft))); /* abre na base */
+      var fx=fp.getX(vi),fy=fp.getY(vi),ft=(fy/hgt)+.5,fall=1-ft;
+      /* estreita no topo, abre e se desfaz embaixo */
+      var colN=Math.sin(fx*1.7+seed*9.1)*.55+Math.sin(fx*4.3+seed*3.7)*.32;
+      fp.setX(vi,fx*(0.8+0.4*Math.pow(fall,1.25))+Math.sin(ft*5.2+seed+fx*.8)*.4*fall);
+      /* curva de projetil: sai da pedra e cai pra frente do paredao */
+      fp.setZ(vi,Math.pow(fall,2.15)*9.6+colN*(0.35+fall*1.7));
+      if(ft<.05)fp.setY(vi,fy+Math.abs(colN)*1.3); /* base irregular */
     }
     mesh.geometry.computeVertexNormals();
-    mesh.position.set(fallBaseX+Math.cos(cliffDir)*backOff,
-      (fallTopY+lakeY)/2,fallBaseZ+Math.sin(cliffDir)*backOff);
-    mesh.rotation.y=-cliffDir-Math.PI/2;
-    mesh.renderOrder=4;scene.add(mesh);
+    var px=-Math.sin(cliffDir),pz=Math.cos(cliffDir);
+    mesh.position.set(
+      fallBaseX+Math.cos(cliffDir)*backOff+px*(perpOff||0),
+      (fallTopY+lakeY)/2,
+      fallBaseZ+Math.sin(cliffDir)*backOff+pz*(perpOff||0));
+    mesh.rotation.y=-cliffDir-Math.PI/2+(rotOff||0);
+    mesh.renderOrder=4;mesh.userData.minQ=minQ||0;scene.add(mesh);
     fallsAnim.fallMeshes.push(mesh);
     return mesh;
   }
-  fallCurtain(20,2.6,.96,1,0);
-  fallCurtain(13.5,.6,.82,1.35,1);
-  fallCurtain(8,-1.6,.66,1.8,2);
+  fallCurtain(19,2.4,.95,1,0,0,0,0);        /* queda principal */
+  fallCurtain(12.5,.2,.85,1.35,1,0,0,1);    /* filete interno */
+  fallCurtain(7.5,-2,.72,1.8,2,0,0,2);      /* nucleo rapido */
+  fallCurtain(6.5,1.4,.8,1.15,3,-9,.3,2);   /* filete lateral esquerdo */
+  fallCurtain(6.5,1.4,.8,1.25,4,9,-.3,2);   /* filete lateral direito */
+  /* pedras que dividem a queda: labio no topo e blocos na base */
+  (function(){
+    var px=-Math.sin(cliffDir),pz=Math.cos(cliffDir);
+    [[-10.5,3.5,fallTopY-3,5.2,7.5],[10.5,3.5,fallTopY-3,5.2,7.5],
+     [-6.5,-6.5,lakeY+.4,3.1,2.6],[.5,-8,lakeY+.2,3.8,3.1],[7,-6.5,lakeY+.4,3.1,2.6]
+    ].forEach(function(o,i){
+      var bx=fallBaseX+Math.cos(cliffDir)*o[1]+px*o[0];
+      var bz=fallBaseZ+Math.sin(cliffDir)*o[1]+pz*o[0];
+      var boulder=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),
+        i%2?rockM:darkRockM);
+      boulder.scale.set(o[3],o[4],o[3]*.85);
+      boulder.position.set(bx,o[2],bz);
+      boulder.rotation.set(rand(-.2,.2),rand(0,6.28),rand(-.2,.2));
+      boulder.castShadow=true;boulder.receiveShadow=true;scene.add(boulder);
+      boulder.updateMatrixWorld(true);boulder.matrixAutoUpdate=false;
+      if(o[2]<lakeY+3)addCollider({x:bx,z:bz,r:o[3]*.9,h:o[4]});
+    });
+    /* labio de pedra sobre a saida da agua */
+    var lip=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),darkRockM);
+    lip.scale.set(11,3.2,6);
+    lip.position.set(fallBaseX+Math.cos(cliffDir)*6.5,fallTopY+1.6,
+      fallBaseZ+Math.sin(cliffDir)*6.5);
+    lip.rotation.y=-cliffDir;lip.castShadow=true;scene.add(lip);
+    lip.updateMatrixWorld(true);lip.matrixAutoUpdate=false;
+  })();
   /* gotas caindo pela queda + respingo na base */
   var perpX=-Math.sin(cliffDir),perpZ=Math.cos(cliffDir);
   function makeFallPoints(n,size,opacity){
@@ -7474,10 +7532,11 @@ function fallsSign(x,z,ry,text,sub){
       perpX:perpX,perpZ:perpZ,lakeY:lakeY};
   })();
   /* riozinho no topo do paredão alimentando a queda */
-  var topStream=new THREE.Mesh(new THREE.PlaneGeometry(13,44),
-    new THREE.MeshStandardMaterial({map:riverTex,transparent:true,opacity:.9,roughness:.15}));
+  var topStream=new THREE.Mesh(new THREE.PlaneGeometry(11,36),
+    new THREE.MeshStandardMaterial({map:riverTex,transparent:true,opacity:.92,roughness:.15,
+      emissive:0x0a4a56,emissiveIntensity:.25}));
   topStream.rotation.x=-Math.PI/2;topStream.rotation.z=-cliffDir+Math.PI/2;
-  topStream.position.set(fallBaseX+Math.cos(cliffDir)*26,fallTopY+.4,fallBaseZ+Math.sin(cliffDir)*26);
+  topStream.position.set(fallBaseX+Math.cos(cliffDir)*21,fallTopY+.15,fallBaseZ+Math.sin(cliffDir)*21);
   scene.add(topStream);
   /* espuma onde a água bate + névoa subindo */
   fallsAnim.foam=new THREE.Mesh(new THREE.CircleGeometry(13.5,30),
@@ -7485,6 +7544,13 @@ function fallsSign(x,z,ry,text,sub){
   fallsAnim.foam.rotation.x=-Math.PI/2;
   fallsAnim.foam.position.set(fallBaseX-Math.cos(cliffDir)*5,lakeY+.16,fallBaseZ-Math.sin(cliffDir)*5);
   fallsAnim.foam.renderOrder=3;scene.add(fallsAnim.foam);
+  fallsAnim.foamRing=new THREE.Mesh(new THREE.RingGeometry(11,19,36),
+    new THREE.MeshBasicMaterial({color:0xeaf7ff,transparent:true,opacity:.3,
+      depthWrite:false,side:THREE.DoubleSide}));
+  fallsAnim.foamRing.rotation.x=-Math.PI/2;
+  fallsAnim.foamRing.position.set(fallBaseX-Math.cos(cliffDir)*6,lakeY+.12,
+    fallBaseZ-Math.sin(cliffDir)*6);
+  fallsAnim.foamRing.renderOrder=3;scene.add(fallsAnim.foamRing);
   for(var mi=0;mi<18;mi++){
     var mist=new THREE.Sprite(new THREE.SpriteMaterial({map:sunHaloTex,transparent:true,
       opacity:.16,color:0xeaf7ff,depthWrite:false}));
@@ -7493,24 +7559,12 @@ function fallsSign(x,z,ry,text,sub){
     mist.userData={phase:rand(0,6.28),baseY:mist.position.y};
     scene.add(mist);fallsAnim.mist.push(mist);
   }
-  /* arco-íris na névoa */
-  if(!IS_DESERT){
-    var rainbowCols=[0xff5a4d,0xffa03c,0xffd94d,0x5ad86d,0x4da8ff,0x9a6dff];
-    rainbowCols.forEach(function(col,i){
-      var arc=new THREE.Mesh(new THREE.TorusGeometry(27-i*1.15,.55,6,42,Math.PI*.82),
-        new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.34,depthWrite:false}));
-      arc.position.set(fallBaseX-Math.cos(cliffDir)*10,lakeY+1,fallBaseZ-Math.sin(cliffDir)*10);
-      arc.rotation.y=-cliffDir+Math.PI/2;
-      arc.rotation.z=Math.PI*.09;
-      arc.renderOrder=3;scene.add(arc);
-    });
-  }
   /* árvores / palmeiras decorativas em volta do lago */
   if(!IS_DESERT){
     for(var ti=0;ti<11;ti++){
       var ta=rand(0,6.28),tr=FALLS.lakeR+rand(12,34);
       var tx2=lx+Math.cos(ta)*tr,tz2=lz+Math.sin(ta)*tr;
-      if(houseAt(tx2,tz2,3)||dist2d(tx2,tz2,cx,cz)>112)continue;
+      if(houseAt(tx2,tz2,3)||dist2d(tx2,tz2,cx,cz)>112||nearTrack(tx2,tz2,10))continue;
       var tgy=heightAt(tx2,tz2);
       var trunk=new THREE.Mesh(new THREE.CylinderGeometry(.34,.52,5.6,9),
         texMat(TEX.bark,0xffffff,.97));
@@ -7533,7 +7587,7 @@ function fallsSign(x,z,ry,text,sub){
   trainState.routes=TRAIN_ROUTES.map(function(pts){
     var bestI=0,bestD=1e9;
     pts.forEach(function(pt,pi2){
-      var d=dist2d(pt[0],pt[1],486,-404);
+      var d=dist2d(pt[0],pt[1],STATION.x,STATION.z);
       if(d<bestD){bestD=d;bestI=pi2;}
     });
     var ordered=pts.slice(bestI).concat(pts.slice(0,bestI));
@@ -7543,6 +7597,37 @@ function fallsSign(x,z,ry,text,sub){
     return new THREE.CatmullRomCurve3(vpts,true,'catmullrom',.55);
   });
   trainState.routeLens=trainState.routes.map(function(c){return c.getLength();});
+  /* perfil do leito: altura suavizada ao longo da rota — o trilho
+     assenta em aterro onde o terreno cai e em corte onde sobe,
+     igual ferrovia de verdade, sem seguir cada morrinho */
+  trainState.routeY=trainState.routes.map(function(routeCurve,ri){
+    var len=trainState.routeLens[ri],n=Math.max(64,Math.round(len/6));
+    var ground=new Float32Array(n),ys=new Float32Array(n),tmp=new Float32Array(n);
+    for(var i=0;i<n;i++){
+      var pt=routeCurve.getPointAt(i/n);
+      ground[i]=heightAt(pt.x,pt.z);ys[i]=ground[i];
+    }
+    for(var pass=0;pass<7;pass++){
+      for(var j=0;j<n;j++){
+        var acc=0,wsum=0;
+        for(var k=-4;k<=4;k++){
+          var w=5-Math.abs(k);
+          acc+=ys[(j+k+n)%n]*w;wsum+=w;
+        }
+        tmp[j]=acc/wsum;
+      }
+      ys.set(tmp);
+    }
+    for(var m=0;m<n;m++)
+      ys[m]=clamp(ys[m],ground[m]-2.4,ground[m]+4.4);
+    return ys;
+  });
+  trainState.trackYAt=function(ri,u){
+    var ys=trainState.routeY[ri];
+    if(!ys)return heightAt(0,0);
+    var f=(((u%1)+1)%1)*ys.length,i=Math.floor(f),fr=f-i;
+    return ys[i%ys.length]*(1-fr)+ys[(i+1)%ys.length]*fr;
+  };
   /* ordem dos passeios: volta, leste, volta, oeste, volta... */
   trainState.routeSeq=[0,1,0,2];
   trainState.cycle=trainState.routeSeq.reduce(function(acc,ri){
@@ -7554,7 +7639,7 @@ function fallsSign(x,z,ry,text,sub){
   var stU=0,stBest=1e9;
   for(var su=0;su<200;su++){
     var sp2=curve.getPointAt(su/200);
-    var sd=dist2d(sp2.x,sp2.z,486,-404);
+    var sd=dist2d(sp2.x,sp2.z,STATION.x,STATION.z);
     if(sd<stBest){stBest=sd;stU=su/200;}
   }
   var stPt=curve.getPointAt(stU),stTan=curve.getTangentAt(stU);
@@ -7572,7 +7657,7 @@ function fallsSign(x,z,ry,text,sub){
     if(stH2>stMax)stMax=stH2;
     if(stH2<stMin)stMin=stH2;
   }
-  var stY=stMax-.1;
+  var stY=trainState.trackYAt(0,stU)-.05; /* plataforma no nivel do trilho */
   var stGroup=new THREE.Group();
   stGroup.position.set(stX,stY,stZ);
   stGroup.rotation.y=stRot;
@@ -7624,21 +7709,48 @@ function fallsSign(x,z,ry,text,sub){
   fallsSign(signPos.x,signPos.z,stGroup.rotation.y+Math.PI,
     IS_DESERT?'ESTAÇÃO DO DESERTO':'ESTAÇÃO DO TRENZINHO',
     IS_DESERT?'cânion da cachoeira':'cachoeira · embarque aqui');
+  /* chave do desvio da estação + sinal de cruzamento com a rua */
+  (function(){
+    function trackSign(x,z,ry){
+      var gy=heightAt(x,z),g=new THREE.Group();
+      g.position.set(x,gy,z);g.rotation.y=ry;
+      var post=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,3.4,8),mat(0x39424c,.55,.5));
+      post.position.y=1.7;post.castShadow=true;g.add(post);
+      [-.62,.62].forEach(function(rz){
+        var board=new THREE.Mesh(boxGeo(2.3,.42,.08),mat(0xf2ede0,.7));
+        board.position.y=3.15;board.rotation.z=rz;board.castShadow=true;g.add(board);
+        var stripe=new THREE.Mesh(boxGeo(2.3,.16,.09),mat(0xc23b2a,.7));
+        stripe.position.y=3.15;stripe.rotation.z=rz;g.add(stripe);
+      });
+      scene.add(g);addCollider({x:x,z:z,r:.45,h:3.4});
+    }
+    trackSign(7,146,0);trackSign(-7,169,Math.PI); /* cruzamento da rua central */
+    var swX=STATION.x-15,swZ=STATION.z+8,swY=heightAt(swX,swZ);
+    var swPost=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,1.7,8),mat(0x39424c,.55,.5));
+    swPost.position.set(swX,swY+.85,swZ);swPost.castShadow=true;scene.add(swPost);
+    var swTarget=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.1,16),mat(0xe86a17,.5,.2));
+    swTarget.rotation.x=Math.PI/2;swTarget.position.set(swX,swY+1.95,swZ);
+    swTarget.castShadow=true;scene.add(swTarget);
+    addCollider({x:swX,z:swZ,r:.5,h:2.2});
+  })();
   /* ----- trilhos das 3 rotas: cascalho, dormentes e aço ----- */
   trainState.routes.forEach(function(routeCurve,routeIdx){
     var routeLen=trainState.routeLens[routeIdx];
-    /* leito de cascalho seguindo o terreno */
+    /* leito de cascalho no perfil suavizado, com saia de aterro
+       descendo ate o terreno dos dois lados */
     (function(){
       var pos=[],idx=[],uvs=[],N=Math.round(routeLen/7);
       for(var i=0;i<=N;i++){
         var u=i/N,pt=routeCurve.getPointAt(u%1),tan=routeCurve.getTangentAt(u%1);
         var nx=-tan.z,nz=tan.x,nl=Math.sqrt(nx*nx+nz*nz)||1;nx/=nl;nz/=nl;
-        [-2.1,2.1].forEach(function(off){
-          var vx=pt.x+nx*off,vz=pt.z+nz*off;
-          pos.push(vx,heightAt(vx,vz)+.1,vz);
-          uvs.push(i*.55,off<0?0:1);
+        var bedY=trainState.trackYAt(routeIdx,u)+.08;
+        [[-3.6,null],[-2.15,bedY],[2.15,bedY],[3.6,null]].forEach(function(o2){
+          var vx=pt.x+nx*o2[0],vz=pt.z+nz*o2[0];
+          pos.push(vx,o2[1]===null?Math.min(bedY-.15,heightAt(vx,vz)-.25):o2[1],vz);
+          uvs.push(i*.55,(o2[0]+3.6)/7.2);
         });
-        if(i<N){var a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+        if(i<N){var a=i*4;
+          for(var q=0;q<3;q++)idx.push(a+q,a+q+1,a+q+4,a+q+1,a+q+5,a+q+4);}
       }
       var geo=new THREE.BufferGeometry();
       geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
@@ -7656,7 +7768,7 @@ function fallsSign(x,z,ry,text,sub){
       for(var i=0;i<count;i++){
         var u=i/count,pt=routeCurve.getPointAt(u),tan=routeCurve.getTangentAt(u);
         e.set(0,Math.atan2(tan.x,tan.z),0);q.setFromEuler(e);
-        m4.compose(v.set(pt.x,heightAt(pt.x,pt.z)+.2,pt.z),q,one);
+        m4.compose(v.set(pt.x,trainState.trackYAt(routeIdx,u)+.2,pt.z),q,one);
         sleepers.setMatrixAt(i,m4);
       }
       sleepers.receiveShadow=true;scene.add(sleepers);
@@ -7668,7 +7780,7 @@ function fallsSign(x,z,ry,text,sub){
         var u=i/rn,pt=routeCurve.getPointAt(u),tan=routeCurve.getTangentAt(u);
         var nx=-tan.z,nz=tan.x,nl=Math.sqrt(nx*nx+nz*nz)||1;
         var vx=pt.x+nx/nl*off,vz=pt.z+nz/nl*off;
-        railPts.push(new THREE.Vector3(vx,heightAt(vx,vz)+.36,vz));
+        railPts.push(new THREE.Vector3(vx,trainState.trackYAt(routeIdx,u)+.36,vz));
       }
       var railCurve=new THREE.CatmullRomCurve3(railPts,true);
       var rail=new THREE.Mesh(
@@ -7819,7 +7931,7 @@ function updateFallsTrain(dt,time){
     m.uniforms.uTime.value=time;
     m.uniforms.uQ.value=wq;
     if(fallsAnim.fallMeshes[i])
-      fallsAnim.fallMeshes[i].visible=i<(wq===0?1:(wq===1?2:3));
+      fallsAnim.fallMeshes[i].visible=wq>=(fallsAnim.fallMeshes[i].userData.minQ||0);
   });
   fallsAnim.mist.forEach(function(m,i){
     m.visible=i<(wq===0?4:(wq===1?9:(wq===2?14:18)));
@@ -7883,6 +7995,11 @@ function updateFallsTrain(dt,time){
     fallsAnim.foam.scale.set(fs,fs,1);
     fallsAnim.foam.material.opacity=.3+Math.sin(time*2.7)*.1;
   }
+  if(fallsAnim.foamRing){
+    var frs=1+Math.sin(time*2.2+1.4)*.13;
+    fallsAnim.foamRing.scale.set(frs,frs,1);
+    fallsAnim.foamRing.material.opacity=.2+Math.sin(time*3.1)*.08;
+  }
   fallsAnim.mist.forEach(function(m){
     m.position.y=m.userData.baseY+Math.sin(time*.55+m.userData.phase)*1.5;
     m.material.opacity=.1+.07*Math.sin(time*.8+m.userData.phase);
@@ -7906,9 +8023,20 @@ function updateFallsTrain(dt,time){
     var u=d/ts.routeLens[routeIdx];
     route.getPointAt(u,_trainPt);
     route.getTangentAt(u,_trainTan);
-    var gy=heightAt(_trainPt.x,_trainPt.z);
+    var gy=ts.trackYAt?ts.trackYAt(routeIdx,u):heightAt(_trainPt.x,_trainPt.z);
     car.group.position.set(_trainPt.x,gy+.34,_trainPt.z);
-    car.group.rotation.y=Math.atan2(_trainTan.x,_trainTan.z);
+    var targetYaw=Math.atan2(_trainTan.x,_trainTan.z);
+    if(!car.yawInit){car.group.rotation.y=targetYaw;car.yawInit=true;}
+    var dyaw=targetYaw-car.group.rotation.y;
+    while(dyaw>Math.PI)dyaw-=Math.PI*2;
+    while(dyaw<-Math.PI)dyaw+=Math.PI*2;
+    car.group.rotation.y+=dyaw*clamp(dt*4.5,0,1);
+    var slope=ts.trackYAt?
+      (ts.trackYAt(routeIdx,u+9/ts.routeLens[routeIdx])-
+       ts.trackYAt(routeIdx,u-9/ts.routeLens[routeIdx]))/18:0;
+    car.pitch=lerp(car.pitch||0,-Math.atan(clamp(slope,-.5,.5)),clamp(dt*4,0,1));
+    car.group.rotation.order='YXZ';
+    car.group.rotation.x=car.pitch;
     car.x=_trainPt.x;car.z=_trainPt.z;car.route=routeIdx;
   });
   ts.wheels.forEach(function(w){w.rotation.x+=dt*ts.speed/.6;});
@@ -9757,11 +9885,11 @@ function applyZoneClock(){
   zone.fromR=zt.fromR;zone.toR=zt.toR;zone.shrinkDur=zt.shrinkDur;
   if(zt.state==='wait'&&zt.timer<=15&&zt.timer>0&&!zone.warned){
     zone.warned=true;
-    toast('A SAFE DE FOGO VAI FECHAR EM 15 SEGUNDOS!',3000);sfxZone();
+    toast('⚠️ SAFE FECHANDO EM 15s!',2600);sfxZone();
   }
   if(zt.state==='shrink'&&(prevState!=='shrink'||prevPhase!==zt.phase)){
     zone.warned=false;
-    toast('A SAFE DE FOGO ESTÁ FECHANDO! Ela destrói tudo que alcança — corre pra dentro!');sfxZone();
+    toast('🔥 SAFE FECHANDO! CORRE PRA DENTRO!',3000);sfxZone();
   }
   if(zt.state==='wait'&&prevState==='shrink')zone.warned=zt.timer<=15;
 }
@@ -13380,6 +13508,21 @@ function botDirector(dt){
     sent++;
   }
 }
+function viewOrigin(){
+  return (gameState==='spectating'&&typeof specTarget!=='undefined'&&specTarget)?
+    specTarget:player;
+}
+function forceSpecVisible(){
+  if(!specTarget||!specTarget.char)return;
+  specTarget.farHidden=false;
+  specTarget.char.group.visible=true;
+  if(specTarget.char.detail)specTarget.char.detail.forEach(function(m){m.visible=true;});
+  specTarget.detailShown=true;
+  /* camera cola atras do alvo na hora, sem voar pelo mapa */
+  camYaw=specTarget.yaw+Math.PI;camPitch=.3;
+  camPos.set(specTarget.x+Math.sin(camYaw)*9.5,
+    specTarget.y+5.4,specTarget.z+Math.cos(camYaw)*9.5);
+}
 function updateBots(dt,time){
   if(typeof NET!=='undefined'&&NET.active&&NET.role==='guest'){netGuestBots(dt,time);return;}
   botDirector(dt);
@@ -13392,12 +13535,12 @@ function updateBots(dt,time){
     if(b.flash>0){b.flash-=dt;b.char.torso.material.emissive&&b.char.torso.material.emissive.setHex(b.flash>0?0x662200:0x000000);}
     if(b.remote){netRemoteTick(b,dt,time);return;}
     if(b.falling){updateBotFall(b,dt,time);return;}
-    var dPlayer0=player?dist2d(b.x,b.z,player.x,player.z):999;
+    var dPlayer0=viewOrigin()?dist2d(b.x,b.z,viewOrigin().x,viewOrigin().z):999;
     if(b.downed){
       /* caído: se arrasta devagarinho pro companheiro de pé mais perto */
       var crawlTgt=null,crawlD=1e9;
       if(player&&player.alive&&!player.downed&&player.team===b.team){
-        crawlTgt=player;crawlD=dPlayer0;
+        crawlTgt=player;crawlD=dist2d(b.x,b.z,player.x,player.z);
       }
       bots.forEach(function(o){
         if(o!==b&&o.alive&&!o.downed&&o.team===b.team){
@@ -13424,7 +13567,7 @@ function updateBots(dt,time){
     if(SQUAD.active&&b.team!==null&&b.team!==undefined&&b.seenAgo>1.2){
       var downTgt=null,downD=110;
       if(player&&player.alive&&player.downed&&player.team===b.team){
-        downTgt=player;downD=dPlayer0;
+        downTgt=player;downD=dist2d(b.x,b.z,player.x,player.z);
       }
       bots.forEach(function(o){
         if(o!==b&&o.alive&&o.downed&&o.team===b.team){
@@ -13470,7 +13613,7 @@ function updateBots(dt,time){
         }
       }
     }
-    var dPlayer=player?dist2d(b.x,b.z,player.x,player.z):999;
+    var dPlayer=viewOrigin()?dist2d(b.x,b.z,viewOrigin().x,viewOrigin().z):999;
     b.losT-=dt;
     if(b.losT<=0){
       b.losT=.34;
@@ -13803,8 +13946,47 @@ function surfaceAt(x,z){
   if(Math.sin(x*.016+2.1)*Math.cos(z*.014-1.2)>.58)return 'terra';
   return 'grama';
 }
+/* assistência de mira leve: mirando ou atirando, a câmera acompanha
+   devagar o inimigo que já está perto do centro da mira (cone
+   estreito, com linha de visão) — ajuda no celular, sem aimbot.
+   Liga/desliga nas configurações e a preferência fica salva. */
+function applyAimAssist(dt){
+  if(!SET.aimAssist||!player||!player.alive||player.downed||driving)return;
+  if(gameState!=='playing'||(!aiming&&!firing))return;
+  var w=player.weapons&&player.weapons[player.cur];
+  var range=w&&WEAPONS[w.key]?WEAPONS[w.key].range:90;
+  var cone=aiming?.13:.09;
+  var eyeY=player.y+2.3,best=null,bestDiff=cone,bestYaw=0,bestPitch=0;
+  function consider(ent){
+    if(!ent.alive||ent.downed||ent.inPlane||ent.falling)return;
+    var dx=ent.x-player.x,dz=ent.z-player.z;
+    var horiz=Math.sqrt(dx*dx+dz*dz);
+    if(horiz<2.5||horiz>range*.92)return;
+    var dy=(ent.y+1.35)-eyeY;
+    var yawDes=Math.atan2(-dx,-dz);
+    var pitchDes=clamp(Math.atan2(-dy,horiz),-1.42,1.42);
+    var dyaw=yawDes-camYaw;
+    while(dyaw>Math.PI)dyaw-=Math.PI*2;
+    while(dyaw<-Math.PI)dyaw+=Math.PI*2;
+    var dpitch=pitchDes-camPitch;
+    var diff=Math.sqrt(dyaw*dyaw+dpitch*dpitch);
+    if(diff<bestDiff){bestDiff=diff;best=ent;bestYaw=dyaw;bestPitch=dpitch;}
+  }
+  bots.forEach(function(b){if(!isAllyBot(b))consider(b);});
+  if(typeof zombies!=='undefined')zombies.forEach(consider);
+  if(!best)return;
+  if(!hasLOS(player.x,eyeY,player.z,best.x,best.y+1.35,best.z))return;
+  var strength=(IS_PC?1.7:3.4)*(1-bestDiff/cone*.55);
+  var k=1-Math.exp(-dt*strength);
+  var stepY=bestYaw*k,stepP=bestPitch*k;
+  var stepLen=Math.sqrt(stepY*stepY+stepP*stepP),maxStep=.55*dt;
+  if(stepLen>maxStep){stepY*=maxStep/stepLen;stepP*=maxStep/stepLen;}
+  camYaw+=stepY;
+  camPitch=clamp(camPitch+stepP,-1.42,1.42);
+}
 function updatePlayer(dt){
   if(!player.alive)return;
+  applyAimAssist(dt);
   if(gameState==='prelobby'){
     var pix=joyVec.x,piy=joyVec.y;
     if(keys.KeyW||keys.ArrowUp)piy-=1;
@@ -13917,7 +14099,7 @@ function updatePlayer(dt){
     var diveHeld=keys.KeyC||keys.ControlLeft||keys.ControlRight||
       (typeof touchDive!=='undefined'&&touchDive);
     var upHeld=keys.Space||(typeof touchJump!=='undefined'&&touchJump);
-    var targetY=wlNow-1.28+Math.sin(player.walkTime*2.2)*.07;
+    var targetY=wlNow-1.46+Math.sin(player.walkTime*2.2)*.07;
     if(diveHeld)targetY=Math.max(ground+.35,wlNow-3.55);
     else if(upHeld)targetY=wlNow-.6;
     var wantVy=clamp((targetY-player.y)*2.7,-4.4,4.4);
@@ -13993,7 +14175,7 @@ function updatePlayer(dt){
   if(player.swimming&&!player.downed){
     /* bracadas e pernada de nado, corpo inclinado na agua */
     var sc2=player.char,stroke=Math.sin(player.walkTime*5.2);
-    if(sc2.body)sc2.body.rotation.x=.5+stroke*.08;
+    if(sc2.body)sc2.body.rotation.x=.64+stroke*.08;
     sc2.armL.rotation.x=-2.4+stroke*1.5;
     sc2.armR.rotation.x=-2.4-stroke*1.5;
     sc2.legL.rotation.x=stroke*.75;
@@ -15146,7 +15328,7 @@ function spawnCrateDrop(){
   crateDrop={group:g,chute:chute,x:_pw.x,y:_pw.y,z:_pw.z,
     vx:planeFlight.dirX*planeFlight.speed*.5,vz:planeFlight.dirZ*planeFlight.speed*.5,
     vy:-4,t:0,landed:false,smokeT:0,beacon:beacon,beam:beam};
-  toast('DROP DE LOOT DESCENDO! Olho na fumaça vermelha',3400);
+  toast('📦 DROP DESCENDO!',2600);
   sfxZone();
 }
 function updateCrateDrop(dt,time){
@@ -15185,7 +15367,7 @@ function updateCrateDrop(dt,time){
       spawnLoot(c.x-2.4,c.z+2.0,'shield');
       spawnLoot(c.x+.6,c.z-2.8,'medkit');
       spawnLoot(c.x-1.8,c.z-2.2,'ammo');
-      toast('O DROP POUSOU! Loot bom na caixa',3200);
+      toast('📦 DROP POUSOU!',2600);
       tone(240,.3,'triangle',.2,110);
     }
   }else{
@@ -15220,7 +15402,7 @@ function startLootDrop(){
   var tx=zone.x+Math.cos(a)*r,tz=zone.z+Math.sin(a)*r;
   var cp=clearPoint(tx,tz,2.2);
   setupFlight('loot',cp.x,cp.z);
-  toast('AVIÃO A CAMINHO COM DROP DE LOOT!',3200);
+  toast('✈️ DROP A CAMINHO!',2600);
 }
 
 /* ============ game flow ============ */
@@ -15782,6 +15964,7 @@ function enterSpectate(){
   if(document.exitPointerLock)document.exitPointerLock();
   var cands=specCandidates();
   specTarget=(player.lastAttacker&&player.lastAttacker.alive)?player.lastAttacker:(cands.length?cands[0]:null);
+  forceSpecVisible();
   updateSpecInfo();
   tone(320,.7,'sawtooth',.16,70);
   toast('VOCÊ MORREU em #'+specPlace+' — agora assiste quem sobrou!',4200);
@@ -15797,6 +15980,7 @@ function specStep(dir){
   var idx=cands.indexOf(specTarget);
   idx=(idx+dir+cands.length)%cands.length;
   specTarget=cands[idx];
+  forceSpecVisible();
   audio();tone(600,.08,'sine',.12);
   updateSpecInfo();
 }
@@ -17360,7 +17544,7 @@ function netRemoteTick(b,dt,time){
     b.char.group.rotation.set(0,b.yaw,0);
     animateChar(b.char,0,time+b.walkTime,false);
     if(b.char.nameplate)
-      b.char.nameplate.visible=allyNameVisible(b,player?dist2d(b.x,b.z,player.x,player.z):999);
+      b.char.nameplate.visible=allyNameVisible(b,viewOrigin()?dist2d(b.x,b.z,viewOrigin().x,viewOrigin().z):999);
     return;
   }
   /* amigo de verdade: posição vem da rede, sem IA */
@@ -17385,9 +17569,9 @@ function netRemoteTick(b,dt,time){
   animateChar(b.char,b.downed?0:b.speedNow,time+b.walkTime,false);
   if(b.downed)downedPoseChar(b.char,time+b.walkTime);
   if(b.char.nameplate)
-    b.char.nameplate.visible=allyNameVisible(b,player?dist2d(b.x,b.z,player.x,player.z):999);
+    b.char.nameplate.visible=allyNameVisible(b,viewOrigin()?dist2d(b.x,b.z,viewOrigin().x,viewOrigin().z):999);
   allyMarker(b.char,!!b.downed).visible=
-    isAllyBot(b)&&b.alive&&player&&dist2d(b.x,b.z,player.x,player.z)<240;
+    isAllyBot(b)&&b.alive&&viewOrigin()&&dist2d(b.x,b.z,viewOrigin().x,viewOrigin().z)<240;
   /* dano da safe no amigo */
   if(b.alive&&!b.downed&&!b.inPlane&&!b.falling&&dist2d(b.x,b.z,zone.x,zone.z)>zone.r){
     b.zoneTick+=dt;
@@ -17430,8 +17614,8 @@ function netGuestBots(dt,time){
       b.x=_pw.x;b.y=_pw.y;b.z=_pw.z;
       b.yaw=planeFlight.heading+Math.PI;b.speedNow=0;
     }
-    var dPlayer=player?dist2d(b.x,b.z,player.x,player.z):999;
-    b.char.group.visible=dPlayer<300||b.remote;
+    var dPlayer=viewOrigin()?dist2d(b.x,b.z,viewOrigin().x,viewOrigin().z):999;
+    b.char.group.visible=dPlayer<300||b.remote||b===specTarget;
     if(b.downed){
       b.char.group.position.set(b.x,b.y+.38,b.z);
       b.char.group.rotation.set(-1.28,b.yaw,0);
@@ -22615,6 +22799,8 @@ function syncSettingsUI(){
   $('setSensVal').textContent=SET.sens.toFixed(2).replace('.',',')+'x';
   $('setInvert').textContent=SET.invertY?'LIGADO':'DESLIGADO';
   $('setInvert').classList.toggle('on',!!SET.invertY);
+  $('setAimAssist').textContent=SET.aimAssist?'LIGADO':'DESLIGADO';
+  $('setAimAssist').classList.toggle('on',!!SET.aimAssist);
   $('setSteps').textContent=SET.steps?'LIGADO':'DESLIGADO';
   $('setSteps').classList.toggle('on',!!SET.steps);
   syncFullscreenBtn();
@@ -22633,6 +22819,9 @@ bindSetting('setAmb','amb',.01);
 bindSetting('setSens','sens',.01);
 $('setInvert').addEventListener('click',function(){
   SET.invertY=!SET.invertY;saveGame();syncSettingsUI();audio();tone(520,.08,'sine',.12);
+});
+$('setAimAssist').addEventListener('click',function(){
+  SET.aimAssist=!SET.aimAssist;saveGame();syncSettingsUI();audio();tone(560,.08,'sine',.12);
 });
 $('setSteps').addEventListener('click',function(){
   SET.steps=!SET.steps;saveGame();syncSettingsUI();audio();
@@ -22702,10 +22891,18 @@ function drawBigMap(){
   ctx.arc(X(FALLS.lakeX),Y(FALLS.lakeZ),FALLS.lakeR*scale,0,7);ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;ctx.beginPath();
   ctx.arc(X(FALLS.lakeX),Y(FALLS.lakeZ),FALLS.lakeR*scale,0,7);ctx.stroke();
-  ctx.strokeStyle='#5d4630';ctx.lineWidth=4;ctx.beginPath();
-  ctx.ellipse(X(FALLS.x),Y(FALLS.z),92*scale,68*scale,-.5,0,7);ctx.stroke();
-  ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.6;ctx.beginPath();
-  ctx.ellipse(X(FALLS.x),Y(FALLS.z),92*scale,68*scale,-.5,0,7);ctx.stroke();
+  TRAIN_ROUTES.forEach(function(pts){
+    ctx.strokeStyle='#5d4630';ctx.lineWidth=4;ctx.beginPath();
+    pts.forEach(function(pt,i){
+      if(i===0)ctx.moveTo(X(pt[0]),Y(pt[1]));else ctx.lineTo(X(pt[0]),Y(pt[1]));
+    });
+    ctx.closePath();ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.6;ctx.beginPath();
+    pts.forEach(function(pt,i){
+      if(i===0)ctx.moveTo(X(pt[0]),Y(pt[1]));else ctx.lineTo(X(pt[0]),Y(pt[1]));
+    });
+    ctx.closePath();ctx.stroke();
+  });
   /* ruas centrais */
   ctx.fillStyle='rgba(110,114,120,.95)';
   ctx.fillRect(C-3,Y(-288),6,576*scale);
@@ -23188,9 +23385,15 @@ function loop(now){
       if(!specTarget||!specTarget.alive){
         var cands2=specCandidates();
         specTarget=cands2.length?cands2[0]:null;
+        forceSpecVisible();
       }
+      if(specTarget&&specTarget.char&&!specTarget.char.group.visible)
+        forceSpecVisible();
       updateSpecInfo();
-      hudTick+=dt;if(hudTick>PERF.hudEvery){hudTick=0;updateHUD();drawMinimap(time);}
+      hudTick+=dt;if(hudTick>PERF.hudEvery){hudTick=0;updateHUD();drawMinimap(time);
+        if(specTarget)lootItems.forEach(function(l){
+          if(!l.taken)l.group.visible=dist2d(l.x,l.z,specTarget.x,specTarget.z)<150;
+        });}
       checkEnd();
     }else if(gameState==='ended'){
       updateBots(dt,time);
@@ -23219,7 +23422,11 @@ function loop(now){
     renderer.render(scene,camera);
   }catch(e){
     errBox.style.display='block';errBox.textContent='Erro no jogo: '+e.message;
+    window._errHideAt=now+4000;
+    try{renderer.render(scene,camera);}catch(e2){}
   }
+  if(errBox.style.display==='block'&&window._errHideAt&&now>window._errHideAt)
+    errBox.style.display='none';
 }
 requestAnimationFrame(loop);
 },30);
