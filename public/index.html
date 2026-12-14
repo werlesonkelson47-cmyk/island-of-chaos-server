@@ -70,6 +70,12 @@ body.ads #cross{width:18px;height:18px;opacity:.95}
 .bar>i{display:block;height:100%;transition:width .18s}
 #hpFill{background:linear-gradient(90deg,#37e05a,#a6f04c);width:100%}
 #shFill{background:linear-gradient(90deg,#2ea8ff,#8fe3ff);width:0%}
+#breathWrap{display:none}
+#breathFill{background:linear-gradient(90deg,#19c8e8,#a8f4ff);width:100%}
+#waterTint{inset:0;background:radial-gradient(transparent 30%,rgba(8,90,120,.55) 82%,rgba(4,55,85,.8));opacity:0}
+#btnDive{right:138px;bottom:calc(98px + var(--padB));width:62px;height:62px;font-size:10px;display:none}
+body.swimming #btnDive{display:flex}
+body.pc-mode #btnDive{display:none!important}
 #weaponBox{right:14px;bottom:calc(150px + var(--padB));text-align:right;background:rgba(8,18,26,.66);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:9px 13px;min-width:150px}
 #weaponName{font-weight:900;font-size:17px;letter-spacing:.05em;color:#ffb02e}
 #ammo{font-size:24px;font-weight:900}
@@ -730,6 +736,7 @@ html.needs-profile #profileCreate{display:flex}
 <div class="hud" id="vignette"></div>
 <div class="hud" id="zoneTint"></div>
 <div class="hud" id="stormTint"></div>
+<div class="hud" id="waterTint"></div>
 <div class="hud" id="rtVignette"></div>
 <div class="hud" id="minimapWrap"><canvas id="minimap" width="236" height="236"></canvas></div>
 <div class="hud" id="topbar">
@@ -820,6 +827,8 @@ html.needs-profile #profileCreate{display:flex}
   <div class="bar"><i id="shFill"></i></div>
   <div class="barLabel">VIDA <span id="hpNum">100</span></div>
   <div class="bar"><i id="hpFill"></i></div>
+  <div id="breathWrap"><div class="barLabel">FÔLEGO</div>
+  <div class="bar"><i id="breathFill"></i></div></div>
 </div>
 <div class="hud" id="weaponBox">
   <div id="weaponName">PISTOLA</div>
@@ -833,6 +842,7 @@ html.needs-profile #profileCreate{display:flex}
   <button class="btn" id="btnHeal">CURAR<br><span id="medCount">x0</span></button>
   <button class="btn" id="btnFire">ATIRAR</button>
   <button class="btn" id="btnJump">PULAR</button>
+  <button class="btn" id="btnDive">MERGU-<br>LHAR</button>
   <button class="btn" id="btnAim">MIRA</button>
   <button class="btn" id="btnReload">RECAR-<br>GAR</button>
   <button class="btn" id="btnSwap">TROCAR<br>ARMA</button>
@@ -904,7 +914,7 @@ html.needs-profile #profileCreate{display:flex}
   <div id="playStatus">Seu personagem está no lobby. Chama os amigos nas plataformas ao lado!</div>
   <div class="controlsHelp">
     <b>Celular:</b> analógico anda · arraste pra olhar · ATIRAR, MIRA, PULAR<br>
-    <b>PC:</b> WASD anda · mouse olha · clique atira · Shift corre · Espaço pula · R recarrega · Q troca arma · H cura · M mapa · B emote
+    <b>PC:</b> WASD anda · mouse olha · clique atira · Shift corre · Espaço pula/nada pra cima · C mergulha · R recarrega · Q troca arma · H cura · M mapa · B emote
   </div>
  </div>
  <div class="lobbySideBtns">
@@ -997,7 +1007,7 @@ html.needs-profile #profileCreate{display:flex}
         <option value="media">Médio</option>
         <option value="baixa">Baixo (mínimo: sem sombra/vento, textura menor, imagem nítida)</option>
       </select></div>
-    <div class="setRow"><label>Controles<small>Celular: analógico anda, arraste pra olhar, ATIRAR/MIRA/PULAR/CORRER. PC: WASD anda, mouse olha, clique esquerdo atira, direito mira, Shift corre, Espaço pula, R recarrega, Q troca arma, H cura, M mapa, B emote, I inventário.</small></label></div>
+    <div class="setRow"><label>Controles<small>Celular: analógico anda, arraste pra olhar, ATIRAR/MIRA/PULAR/CORRER. PC: WASD anda, mouse olha, clique esquerdo atira, direito mira, Shift corre, Espaço pula/nada pra cima, C mergulha, R recarrega, Q troca arma, H cura, M mapa, B emote, I inventário.</small></label></div>
     <div class="setRow"><label>Passos do personagem<small>som ao andar e correr em cada chão</small></label>
       <button class="toggleBtn on" id="setSteps">LIGADO</button></div>
     <div class="setRow"><label>Tela cheia<small>ocupa a tela inteira do celular/PC, deitado, sem barras do navegador quando o aparelho deixa. Entra sozinho ao tocar em INICIAR/JOGAR.</small></label>
@@ -1662,7 +1672,7 @@ if(location.hash&&location.hash.indexOf('direto=1')>=0)
     '<b>Dica:</b> a primeira safe demora 1:50. Usa esse tempo pra lootear sem pressa.',
     '<b>Dica:</b> no ONLINE, chama os amigos pelo ID ou pelo nick no painel AMIGOS do lobby.',
     '<b>Dica:</b> depois de morrer você assiste quem sobrou — e pode trocar de amigo.',
-    '<b>Dica:</b> tem cachoeira e trenzinho no mapa. O trem passa pela estação!'
+    '<b>Dica:</b> o lago da cachoeira é fundo: dá pra nadar e mergulhar (Espaço sobe, C mergulha) — mas cuida do fôlego! O trem faz 3 rotas e troca de passeio na estação.'
   ];
   var pct=4,ti=0;
   var fill=document.getElementById('loadBarFill');
@@ -3460,7 +3470,7 @@ var CHARACTERS=[
   shirt:0x1a1030,pants:0x120a24,helmet:0x3a2a6e,accent:0x8a5cff,pattern:'galaxia'},
  {id:'vampira',name:'VAMPIRA',ability:'Sede de Sangue',desc:'Cada abate devolve 30 de vida na hora.',
   shirt:0x6e0f1e,pants:0x1c0a12,helmet:0x2a0a14,accent:0xff2a4d,pattern:'sombra'},
- {id:'tanque',name:'TANQUE',ability:'Muralha',desc:'150 de vida máxima e colete rende o dobro.',
+ {id:'tanque',name:'TANQUE',ability:'Muralha',desc:'150 de vida máxima e escudo rende o dobro.',
   shirt:0x4a5a3a,pants:0x2e3826,helmet:0x6e7d5a,accent:0xc8d8a8,pattern:'militar'},
  {id:'relampago',name:'RELÂMPAGO',ability:'Pés de Vento',desc:'Corre 25% mais rápido e recarrega no dobro da velocidade.',
   shirt:0xffd21f,pants:0x2a2a12,helmet:0xfff2a8,accent:0xffffff,pattern:'raios'},
@@ -4138,7 +4148,33 @@ for(var cii=0;cii<7;cii++){
    DESERTO: cidade de adobe, oásis com água, acampamento de mineração,
    mesa alta com povoado no topo, ruínas e o Cânion da Cachoeira. */
 var ISLAND_R=740;
-var FALLS={x:470,z:-385,lakeX:438,lakeZ:-348,lakeR:44,cliffX:522,cliffZ:-438};
+var FALLS={x:470,z:-385,lakeX:438,lakeZ:-348,lakeR:52,cliffX:522,cliffZ:-438};
+function lakeSurfaceY(){return (IS_DESERT?13.2:14.2)+.55;}
+/* lago fundo de verdade: margem rasa pra pisar, meio com quase 6m
+   pra nadar e mergulhar */
+function lakeDepthAt(x,z){
+  var d=dist2d(x,z,FALLS.lakeX,FALLS.lakeZ)/FALLS.lakeR;
+  if(d>=1)return 0;
+  return 5.8*Math.pow(Math.sin(Math.min(1,(1-d)*1.35)*Math.PI/2),1.4);
+}
+function lakeBedY(x,z){return lakeSurfaceY()-lakeDepthAt(x,z);}
+/* rotas do trem: a volta da cachoeira, o passeio do leste (baía,
+   porto e vilarejo) e o passeio do oeste (serra, farol e fazendas).
+   Todas passam pela estação, onde o trem troca de rota. */
+var TRAIN_ROUTES=(function(){
+  var volta=[];
+  for(var i=0;i<20;i++){
+    var a=i/20*Math.PI*2,ex=Math.cos(a)*96,ez=Math.sin(a)*72;
+    volta.push([470+ex*Math.cos(-.5)-ez*Math.sin(-.5),
+                -385+ex*Math.sin(-.5)+ez*Math.cos(-.5)]);
+  }
+  return [volta,
+    [[486,-404],[565,-300],[588,-120],[562,60],[545,225],[468,332],
+     [362,402],[268,300],[292,120],[330,-150],[420,-300]],
+    [[486,-404],[360,-472],[150,-512],[-120,-472],[-298,-425],
+     [-468,-302],[-452,-120],[-372,80],[-268,262],[-150,382],
+     [52,332],[205,150],[212,-40],[330,-262]]];
+})();
 /* a casa (com alicerce, varanda e escada) invade rua/calçada?
    Ruas em cruz: horizontal em z=10 e vertical em x=0, asfalto+calçada
    até ~6,4 do centro; exigimos quintal/recuo até 9,2 — rua sempre livre
@@ -4157,15 +4193,27 @@ function houseOverlapsRoad(x,z,ry,w,d){
   return false;
 }
 function nearTrack(x,z,margin){
-  var dx=x-FALLS.x,dz=z-FALLS.z;
-  var lx=dx*Math.cos(.5)-dz*Math.sin(.5),lz=dx*Math.sin(.5)+dz*Math.cos(.5);
-  var e=Math.sqrt((lx/92)*(lx/92)+(lz/68)*(lz/68));
-  var m=(margin||7)/80;
-  return e>1-m&&e<1+m;
+  var m=margin||7;
+  for(var r=0;r<TRAIN_ROUTES.length;r++){
+    var pts=TRAIN_ROUTES[r];
+    for(var i=0;i<pts.length;i++){
+      var a=pts[i],b=pts[(i+1)%pts.length];
+      var vx=b[0]-a[0],vz=b[1]-a[1];
+      var t=clamp(((x-a[0])*vx+(z-a[1])*vz)/((vx*vx+vz*vz)||1),0,1);
+      if(dist2d(x,z,a[0]+vx*t,a[1]+vz*t)<m)return true;
+    }
+  }
+  return false;
 }
 var SNOW_PEAK={x:-360,z:-330};
 var FROZEN_LAKE={x:-150,z:-140,r:54,h:33};
 var OASIS={x:235,z:205,r:42,h:9.0};
+function oasisDepthAt(x,z){
+  var d=dist2d(x,z,OASIS.x,OASIS.z)/OASIS.r;
+  if(d>=1)return 0;
+  return 4.9*Math.pow(Math.sin(Math.min(1,(1-d)*1.35)*Math.PI/2),1.4);
+}
+function oasisBedY(x,z){return OASIS.h-oasisDepthAt(x,z);}
 var LIGHTHOUSE_POS={x:-520,z:-305};
 var POIS=IS_DESERT?[
   {name:'CIDADE DE ADOBE',x:0,z:10},{name:'OÁSIS',x:235,z:205},
@@ -4193,11 +4241,11 @@ var MAP_LABELS=IS_DESERT?[
 var TOWN_FLATTEN=IS_DESERT?[
   {x:0,z:10,r:112,h:15},{x:235,z:205,r:104,h:10.6},{x:235,z:205,r:56,h:8.4},
   {x:-390,z:175,r:84,h:17},{x:345,z:-315,r:92,h:48},{x:-180,z:-360,r:76,h:14},
-  {x:470,z:-385,r:118,h:15.5},{x:438,z:-348,r:58,h:13.2}
+  {x:470,z:-385,r:118,h:15.5},{x:438,z:-348,r:74,h:13.2}
 ]:[
   {x:0,z:10,r:112,h:24.5},{x:520,z:215,r:82,h:7.2},{x:-150,z:395,r:90,h:15},
   {x:-185,z:-285,r:76,h:52},{x:-150,z:-140,r:66,h:33},{x:-520,z:-305,r:48,h:4.6},
-  {x:470,z:-385,r:118,h:16.5},{x:438,z:-348,r:58,h:14.2}
+  {x:470,z:-385,r:118,h:16.5},{x:438,z:-348,r:74,h:14.2}
 ];
 function gauss(x,z,cx,cz,sigma,amp){
   var dx=x-cx,dz=z-cz;
@@ -4235,6 +4283,19 @@ function rawHeightAt(x,z){
     if(td<t.r){
       var f=clamp((t.r-td)/(t.r*.55),0,1);f=f*f*(3-2*f);
       h=lerp(h,t.h,f*.96);
+    }
+  }
+  /* fundo do lago da cachoeira escavado: dá pra nadar e mergulhar */
+  var lakeD=dist2d(x,z,FALLS.lakeX,FALLS.lakeZ);
+  if(lakeD<FALLS.lakeR+16){
+    var lf=clamp((FALLS.lakeR+16-lakeD)/18,0,1);lf=lf*lf*(3-2*lf);
+    h=lerp(h,Math.min(h,lakeBedY(x,z)+.12),lf);
+  }
+  if(IS_DESERT){
+    var oasisD=dist2d(x,z,OASIS.x,OASIS.z);
+    if(oasisD<OASIS.r+14){
+      var of=clamp((OASIS.r+14-oasisD)/16,0,1);of=of*of*(3-2*of);
+      h=lerp(h,Math.min(h,oasisBedY(x,z)+.12),of);
     }
   }
   if(d>ISLAND_R-20)h=lerp(h,-4,clamp((d-(ISLAND_R-20))/38,0,1));
@@ -4357,9 +4418,11 @@ function groundY(x,z,fromY){
   /* em cima do lago congelado pisa-se no gelo */
   if(!IS_DESERT&&dist2d(x,z,FROZEN_LAKE.x,FROZEN_LAKE.z)<FROZEN_LAKE.r)
     h=Math.max(h,FROZEN_LAKE.h+.32);
-  /* lago da cachoeira: pisa na margem rasa / na água */
+  /* lago da cachoeira: o apoio é o fundo fundo do lago */
   if(dist2d(x,z,FALLS.lakeX,FALLS.lakeZ)<FALLS.lakeR)
-    h=Math.max(h,(IS_DESERT?13.2:14.2)+.55);
+    h=Math.min(h,lakeBedY(x,z));
+  if(IS_DESERT&&dist2d(x,z,OASIS.x,OASIS.z)<OASIS.r)
+    h=Math.min(h,oasisBedY(x,z));
   /* dentro de casa pisa no assoalho; caindo de cima, pousa no telhado */
   var info=houseAt(x,z,-.15);
   if(info){
@@ -4562,15 +4625,119 @@ if(!IS_DESERT){
   iceRim.position.set(FROZEN_LAKE.x,FROZEN_LAKE.h+.18,FROZEN_LAKE.z);
   iceRim.receiveShadow=true;scene.add(iceRim);
 }
-/* água do oásis: turquesa calma no meio do deserto */
-var oasisWater=null;
+/* agua do oasis igual a do lago da cachoeira: funda pra nadar,
+   ondas rolando, espuma na margem, reflexo do ceu e do personagem */
+var oasisWater=null,oasisUni=null;
 if(IS_DESERT){
-  oasisWater=new THREE.Mesh(new THREE.CircleGeometry(OASIS.r,44),
-    new THREE.MeshStandardMaterial({color:0x18a8b8,roughness:.14,metalness:.05,
-      transparent:true,opacity:.92,emissive:0x0a4a56,emissiveIntensity:.35}));
-  oasisWater.rotation.x=-Math.PI/2;
-  oasisWater.position.set(OASIS.x,OASIS.h,OASIS.z);
-  oasisWater.receiveShadow=true;scene.add(oasisWater);
+  function oasisDisc(radius,rings,sectors,yFn,colFn){
+    var pos=[],col=[],idx=[];
+    for(var ri=0;ri<=rings;ri++)for(var si=0;si<=sectors;si++){
+      var fr=ri/rings,fa=si/sectors*Math.PI*2;
+      var vx=Math.cos(fa)*radius*fr,vz=Math.sin(fa)*radius*fr;
+      pos.push(vx,yFn(OASIS.x+vx,OASIS.z+vz,fr),vz);
+      if(colFn){var cc=colFn(OASIS.x+vx,OASIS.z+vz,fr);col.push(cc[0],cc[1],cc[2]);}
+    }
+    for(var ri2=0;ri2<rings;ri2++)for(var si2=0;si2<sectors;si2++){
+      var a0=ri2*(sectors+1)+si2,b0=a0+sectors+1;
+      idx.push(a0,b0,a0+1,a0+1,b0,b0+1);
+    }
+    var g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    if(colFn)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+    g.setIndex(idx);g.computeVertexNormals();
+    return g;
+  }
+  var oSand=new THREE.Color(0xd8b878),oDeep=new THREE.Color(0x1d4a4a),
+      oTmp=new THREE.Color();
+  var oasisBed=new THREE.Mesh(
+    oasisDisc(OASIS.r+4,GEN_SOFT?10:18,GEN_SOFT?32:48,
+      function(wx,wz){return oasisBedY(wx,wz)+.06;},
+      function(wx,wz){
+        oTmp.copy(oSand).lerp(oDeep,Math.pow(clamp(oasisDepthAt(wx,wz)/4.9,0,1),.75));
+        return [oTmp.r,oTmp.g,oTmp.b];
+      }),
+    new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96}));
+  oasisBed.position.set(OASIS.x,0,OASIS.z);oasisBed.receiveShadow=true;
+  scene.add(oasisBed);
+  for(var oui=0;oui<18;oui++){
+    var oua=rand(0,6.28),our=Math.sqrt(Math.random())*(OASIS.r-6);
+    var oux=OASIS.x+Math.cos(oua)*our,ouz=OASIS.z+Math.sin(oua)*our;
+    var plant=new THREE.Mesh(new THREE.ConeGeometry(rand(.3,.5),rand(1.4,2.8),6),
+      mat(0x2e8a5a,.9));
+    plant.position.set(oux,oasisBedY(oux,ouz)+1,ouz);
+    plant.rotation.z=rand(-.2,.2);scene.add(plant);
+  }
+  oasisUni={
+    uTime:{value:0},uCamPos:{value:camera.position},
+    uSunDir:{value:new THREE.Vector3(-.62,.72,.33).normalize()},
+    uDeep:{value:new THREE.Color(0x075e74)},
+    uShallow:{value:new THREE.Color(0x22c4c8)},
+    uSkyRef:{value:new THREE.Color(0xfa9e57)},
+    uSpecCol:{value:new THREE.Color(0xffc773)},
+    uFogCol:{value:new THREE.Color(0xf2b183)},
+    uFogNear:{value:260},uFogFar:{value:1320},
+    uPlayer:{value:new THREE.Vector3(OASIS.x,OASIS.z,0)},
+    uRain:{value:0},uRT:{value:0},uQ:{value:2},
+    uCenter:{value:new THREE.Vector2(OASIS.x,OASIS.z)},
+    uRadius:{value:OASIS.r}
+  };
+  oasisWater=new THREE.Mesh(
+    oasisDisc(OASIS.r,GEN_SOFT?12:22,GEN_SOFT?36:56,
+      function(){return OASIS.h;},null),
+    new THREE.ShaderMaterial({uniforms:oasisUni,transparent:true,depthWrite:false,
+      vertexShader:[
+        'uniform float uTime;uniform vec3 uPlayer;',
+        'varying vec3 vWorld;varying float vCrest;',
+        'void main(){',
+        ' vec4 wp=modelMatrix*vec4(position,1.0);',
+        ' float t=uTime;',
+        ' float h=sin(wp.x*0.34+t*1.7)*0.05;',
+        ' h+=sin(wp.z*0.27-t*1.35+wp.x*0.11)*0.045;',
+        ' h+=sin((wp.x+wp.z)*0.62+t*2.6)*0.025;',
+        ' float pd=length(wp.xz-uPlayer.xy);',
+        ' h+=sin(pd*2.3-t*6.2)*0.045*uPlayer.z*exp(-pd*0.34);',
+        ' wp.y+=h;vCrest=h;vWorld=wp.xyz;',
+        ' gl_Position=projectionMatrix*viewMatrix*wp;}'
+      ].join('\n'),
+      fragmentShader:[
+        'uniform float uTime;uniform vec3 uCamPos;uniform vec3 uSunDir;',
+        'uniform vec3 uDeep;uniform vec3 uShallow;uniform vec3 uSkyRef;',
+        'uniform vec3 uSpecCol;uniform vec3 uFogCol;',
+        'uniform float uFogNear;uniform float uFogFar;',
+        'uniform vec3 uPlayer;uniform float uRain;uniform float uRT;uniform float uQ;',
+        'uniform vec2 uCenter;uniform float uRadius;',
+        'varying vec3 vWorld;varying float vCrest;',
+        'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+        'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);',
+        ' return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),',
+        ' mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}',
+        'void main(){',
+        ' vec2 p=vWorld.xz;float t=uTime;',
+        ' float radial=length(p-uCenter)/uRadius;',
+        ' vec3 col=mix(uDeep,uShallow,smoothstep(0.25,1.0,radial));',
+        ' vec2 g=vec2(sin(p.x*1.9+t*2.3)+sin(p.y*1.35-t*1.7)*0.7,',
+        '  cos(p.y*1.7-t*2.0)+cos(p.x*1.25+t*1.5)*0.7);',
+        ' float pd=length(p-uPlayer.xy);',
+        ' g+=(p-uPlayer.xy)/max(pd,0.001)*sin(pd*3.4-t*8.0)*exp(-pd*0.4)*uPlayer.z*1.3;',
+        ' vec3 n=normalize(vec3(g.x*0.085,1.0,g.y*0.085));',
+        ' vec3 viewDir=normalize(uCamPos-vWorld);',
+        ' float fres=pow(1.0-max(dot(n,viewDir),0.0),3.0);',
+        ' col=mix(col,uSkyRef,fres*(0.4+0.42*uRT));',
+        ' vec3 hv=normalize(viewDir+uSunDir);',
+        ' col+=uSpecCol*pow(max(dot(n,hv),0.0),130.0+220.0*uRT)*1.25;',
+        ' float foamN=uQ<0.5?0.55:(noise(p*1.5+vec2(t*0.55,-t*0.4))*0.6+noise(p*3.6-vec2(t*0.8))*0.4);',
+        ' float foam=smoothstep(0.9,0.995,radial)*smoothstep(0.42,0.78,foamN+0.24*sin(radial*46.0-t*2.6));',
+        ' if(uRain>0.02){vec2 cell=floor(p*0.85);vec2 cf=fract(p*0.85)-0.5;',
+        '  float rr=fract(hash(cell)+t*0.55);',
+        '  foam+=uRain*smoothstep(0.09,0.0,abs(length(cf)-rr*0.46))*(1.0-rr)*0.55;}',
+        ' foam=clamp(foam,0.0,1.0);',
+        ' col=mix(col,vec3(0.96,0.99,1.0),foam);',
+        ' float alpha=max(mix(0.84,0.6,smoothstep(0.55,1.0,radial)),foam*0.92);',
+        ' col=mix(col,uFogCol,smoothstep(uFogNear,uFogFar,distance(uCamPos,vWorld)));',
+        ' gl_FragColor=vec4(col,alpha);}'
+      ].join('\n')}));
+  oasisWater.position.set(OASIS.x,0,OASIS.z);
+  oasisWater.renderOrder=3;scene.add(oasisWater);
 }
 
 /* ============ world props ============ */
@@ -5204,7 +5371,7 @@ function townHouses(cx,cz,n,spread,ringMin){
     var hx=cx+Math.cos(a)*r,hz=cz+Math.sin(a)*r;
     if(IS_DESERT&&dist2d(hx,hz,OASIS.x,OASIS.z)<52)continue;
     if(!IS_DESERT&&dist2d(hx,hz,FROZEN_LAKE.x,FROZEN_LAKE.z)<64)continue;
-    if(dist2d(hx,hz,FALLS.lakeX,FALLS.lakeZ)<62)continue;
+    if(dist2d(hx,hz,FALLS.lakeX,FALLS.lakeZ)<FALLS.lakeR+20)continue;
     if(nearTrack(hx,hz,24))continue;
     if(houseAt(hx,hz,13))continue;
     if(slopeAt(hx,hz)>.45)continue;
@@ -5547,7 +5714,7 @@ var treePositions=[];
       e.set(0,rot,0);q.setFromEuler(e);
       deadItems[i%2].push({m:new THREE.Matrix4().compose(
         v.set(x,h-.2*s,z),q.clone(),sc.set(s,s,s)).clone(),x:x,z:z});
-      registerBurnCollider(x,z,addCollider({x:x,z:z,r:.62}));
+      registerBurnCollider(x,z,addCollider({x:x,z:z,r:.62,h:6.5,losR:.95}));
     }
     instancedChunked(deadGeos[0],deadMat,deadItems[0],true,true);
     instancedChunked(deadGeos[1],deadMat,deadItems[1],true,true);
@@ -5566,7 +5733,7 @@ var treePositions=[];
       e.set(0,rand(0,6.28),0);q.setFromEuler(e);
       cactusItems[ci%3].push({m:new THREE.Matrix4().compose(
         v.set(cx,ch-.15,cz),q.clone(),sc.set(cs,cs*rand(.9,1.15),cs)).clone(),x:cx,z:cz});
-      registerBurnCollider(cx,cz,addCollider({x:cx,z:cz,r:.68}));
+      registerBurnCollider(cx,cz,addCollider({x:cx,z:cz,r:.68,h:3.6,losR:.9}));
     }
     for(var cg=0;cg<3;cg++)instancedChunked(cactusGeos[cg],cactusMat,cactusItems[cg],true,true);
     var barrelItems=[],shrubItems=[];
@@ -5651,7 +5818,7 @@ var treePositions=[];
   });
   for(var vg=0;vg<4;vg++)instancedChunked(leafyGeos[vg],barkLeaf,leafyItems[vg],true,true);
   for(var vp=0;vp<2;vp++)instancedChunked(pineGeos[vp],barkPine,pineItems[vp],true,true);
-  spots.forEach(function(s2){registerBurnCollider(s2.x,s2.z,addCollider({x:s2.x,z:s2.z,r:.72}));});
+  spots.forEach(function(s2){registerBurnCollider(s2.x,s2.z,addCollider({x:s2.x,z:s2.z,r:.72,h:7.5,losR:1.05}));});
   /* miolo escuro da copa: sombra interna atrás das folhas */
   var pineCoreMat=addBurn(addWind(texMat(TEX.pine,0xffffff,.95),.12,-3.25,3.25),'burn');
   var leafCoreMat=addBurn(addWind(texMat(TEX.foliage,0xffffff,.95),.13,-2.6,2.6),'burn');
@@ -5854,7 +6021,7 @@ var treePositions=[];
     rockItems[ri%4].push({m:new THREE.Matrix4().compose(
       v.set(rx,rh+rs*.3,rz),q.clone(),sc.set(rs,rs*rand(.7,1),rs)).clone(),
       c:tint,x:rx,z:rz});
-    addCollider({x:rx,z:rz,r:rs*.82,h:rs*1.15});
+    addCollider({x:rx,z:rz,r:rs*.92,h:rs*1.3});
     placedRocks++;
   }
   for(var rg2=0;rg2<4;rg2++)instancedChunked(rockGeos[rg2],rockMat,rockItems[rg2],true,true);
@@ -6433,7 +6600,7 @@ var palmFronds=[];
       palmFronds.push({pivot:pivot,phase:rand(0,6.28),baseZ:baseZ});
     }
     scene.add(g);
-    registerBurnCollider(x,z,addCollider({x:x,z:z,r:.62,h:5.6}));
+    registerBurnCollider(x,z,addCollider({x:x,z:z,r:.62,h:5.6,losR:.9}));
   }
   var placed=[];
   function tryPalm(x,z,leanDir){
@@ -6973,8 +7140,18 @@ var lighthouseBeam,lighthouseBeamMat=null,lighthouseGlow=null;
    névoa subindo, arco-íris, estaçãozinha com plataforma e um trem
    que anda em volta da área o tempo todo, soltando fumaça.
    No deserto vira o Cânion da Cachoeira, com pedra vermelha. */
-var fallsAnim={tex:null,tex2:null,foam:null,mist:[],lakeMat:null};
-var trainState={group:null,cars:[],curve:null,length:1,u:0,speed:11,smoke:[],smokeT:0,chuffT:0,wheels:[]};
+var fallsAnim={tex:null,tex2:null,foam:null,mist:[],lakeMat:null,fallMats:[],fallMeshes:[],drops:null,splash:null,lakeUni:null};
+/* escada da agua: 0 minimo (leve, sem reflexo, pouca particula),
+   1 medio, 2 alto, 3 ultra/RT (realismo maximo tambem no celular) */
+function waterQualityLevel(){
+  var q=(typeof SET!=='undefined'&&SET.quality)||'auto';
+  if(q==='baixa')return 0;
+  if(q==='rt'||q==='ultra')return 3;
+  if(q==='alta')return 2;
+  if(q==='media')return 1;
+  return PERF.particle>=.75?2:(PERF.particle>=.45?1:0);
+}
+var trainState={group:null,cars:[],curve:null,routes:[],routeLens:[],cycle:1,length:1,u:0,dist:0,speed:19,smoke:[],smokeT:0,chuffT:0,wheels:[]};
 function fallsSign(x,z,ry,text,sub){
   var gy=heightAt(x,z);
   var g=new THREE.Group();g.position.set(x,gy,z);g.rotation.y=ry;
@@ -7006,7 +7183,7 @@ function fallsSign(x,z,ry,text,sub){
   var cliffDir=Math.atan2(FALLS.cliffZ-lz,FALLS.cliffX-lx);
   for(var ci=0;ci<26;ci++){
     var t=ci/25,ang=cliffDir+(t-.5)*1.85;
-    var rr=52+Math.sin(t*Math.PI)*-7+rand(-3,3);
+    var rr=62+Math.sin(t*Math.PI)*-7+rand(-3,3);
     var px=lx+Math.cos(ang)*rr,pz=lz+Math.sin(ang)*rr;
     var centerBoost=1-Math.abs(t-.5)*1.15;
     var bh=13+centerBoost*24+rand(-2.5,3.5);
@@ -7017,7 +7194,7 @@ function fallsSign(x,z,ry,text,sub){
     block.rotation.set(rand(-.14,.14),rand(0,6.28),rand(-.14,.14));
     block.castShadow=true;block.receiveShadow=true;scene.add(block);
     block.updateMatrixWorld(true);block.matrixAutoUpdate=false;
-    addCollider({x:px,z:pz,r:bw*.72,h:bh});
+    addCollider({x:px,z:pz,r:bw*.82,h:bh});
     /* musgo / neve no topo dos blocos */
     if(!IS_DESERT&&Math.random()<.7){
       var moss=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),
@@ -7040,14 +7217,147 @@ function fallsSign(x,z,ry,text,sub){
     rock.rotation.set(rand(0,3),rand(0,3),rand(0,3));
     rock.castShadow=true;rock.receiveShadow=true;scene.add(rock);
     rock.updateMatrixWorld(true);rock.matrixAutoUpdate=false;
-    addCollider({x:rx,z:rz,r:rs*.8,h:rs});
+    addCollider({x:rx,z:rz,r:rs*.92,h:rs*1.1});
   }
-  /* lago turquesa com brilho */
-  fallsAnim.lakeMat=new THREE.MeshStandardMaterial({color:0x18b8c8,roughness:.12,metalness:.06,
-    transparent:true,opacity:.93,emissive:0x0a4a56,emissiveIntensity:.4});
-  var lake=new THREE.Mesh(new THREE.CircleGeometry(FALLS.lakeR,48),fallsAnim.lakeMat);
-  lake.rotation.x=-Math.PI/2;lake.position.set(lx,lakeY,lz);
-  lake.receiveShadow=true;scene.add(lake);
+  /* fundo do lago: areia na margem, escurecendo pro fundo fundo,
+     com pedras e plantas debaixo d'agua */
+  function discGeo(radius,rings,sectors,yFn,colFn){
+    var pos=[],col=[],idx=[];
+    for(var ri2=0;ri2<=rings;ri2++)for(var si2=0;si2<=sectors;si2++){
+      var fr=ri2/rings,fa=si2/sectors*Math.PI*2;
+      var vx=Math.cos(fa)*radius*fr,vz=Math.sin(fa)*radius*fr;
+      pos.push(vx,yFn(lx+vx,lz+vz,fr),vz);
+      if(colFn){var cc=colFn(lx+vx,lz+vz,fr);col.push(cc[0],cc[1],cc[2]);}
+    }
+    for(var ri3=0;ri3<rings;ri3++)for(var si3=0;si3<sectors;si3++){
+      var a0=ri3*(sectors+1)+si3,b0=a0+sectors+1;
+      idx.push(a0,b0,a0+1,a0+1,b0,b0+1);
+    }
+    var g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    if(colFn)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+    g.setIndex(idx);g.computeVertexNormals();
+    return g;
+  }
+  var bedSand=new THREE.Color(IS_DESERT?0xd8b878:0xcdbb8a),
+      bedDeep=new THREE.Color(0x1d4a4a),bedRock=new THREE.Color(0x5d6a66),
+      bedTmp=new THREE.Color();
+  var lakeBed=new THREE.Mesh(
+    discGeo(FALLS.lakeR+4,GEN_SOFT?12:22,GEN_SOFT?36:56,
+      function(wx,wz){return lakeBedY(wx,wz)+.06;},
+      function(wx,wz,fr){
+        var dep=clamp(lakeDepthAt(wx,wz)/5.8,0,1);
+        bedTmp.copy(bedSand).lerp(bedDeep,Math.pow(dep,.75));
+        var patch=.5+.5*Math.sin(wx*.55+Math.sin(wz*.43)*2.1);
+        if(patch>.78)bedTmp.lerp(bedRock,.45);
+        return [bedTmp.r,bedTmp.g,bedTmp.b];
+      }),
+    new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96}));
+  lakeBed.position.set(lx,0,lz);lakeBed.receiveShadow=true;scene.add(lakeBed);
+  for(var ui=0;ui<30;ui++){
+    var ua=rand(0,6.28),ur=Math.sqrt(Math.random())*(FALLS.lakeR-7);
+    var ux=lx+Math.cos(ua)*ur,uz=lz+Math.sin(ua)*ur,ubed=lakeBedY(ux,uz);
+    if(ui%3===0){
+      var urock=new THREE.Mesh(new THREE.IcosahedronGeometry(1,1),darkRockM);
+      var urs=rand(.7,1.9);urock.scale.set(urs,urs*.62,urs);
+      urock.position.set(ux,ubed+urs*.22,uz);
+      urock.rotation.set(rand(0,3),rand(0,3),rand(0,3));scene.add(urock);
+    }else{
+      var plant=new THREE.Mesh(new THREE.ConeGeometry(rand(.32,.55),rand(1.6,3.1),6),
+        mat(IS_DESERT?0x3f8a5a:0x1e7a4a,.9));
+      plant.position.set(ux,ubed+1.1,uz);
+      plant.rotation.z=rand(-.22,.22);scene.add(plant);
+    }
+  }
+  /* superficie do lago: ondas rolando, espuma na margem e onde a
+     cachoeira bate, brilho do sol e reflexo do ceu (fresnel) */
+  var fallPtX=lx+Math.cos(cliffDir)*46,fallPtZ=lz+Math.sin(cliffDir)*46;
+  fallsAnim.lakeUni={
+    uTime:{value:0},uCamPos:{value:camera.position},
+    uSunDir:{value:new THREE.Vector3(-.62,.72,.33).normalize()},
+    uDeep:{value:new THREE.Color(0x075e74)},
+    uShallow:{value:new THREE.Color(0x22c4c8)},
+    uSkyRef:{value:new THREE.Color(0xfa9e57)},
+    uSpecCol:{value:new THREE.Color(0xffc773)},
+    uFogCol:{value:new THREE.Color(0xf2b183)},
+    uFogNear:{value:260},uFogFar:{value:1320},
+    uFall:{value:new THREE.Vector2(fallPtX,fallPtZ)},
+    uPlayer:{value:new THREE.Vector3(lx,lz,0)},
+    uRain:{value:0},uRT:{value:0},uQ:{value:2},
+    uCenter:{value:new THREE.Vector2(lx,lz)},uRadius:{value:FALLS.lakeR}
+  };
+  fallsAnim.lakeMat=new THREE.ShaderMaterial({uniforms:fallsAnim.lakeUni,
+    transparent:true,depthWrite:false,
+    vertexShader:[
+      'uniform float uTime;uniform vec2 uFall;uniform vec3 uPlayer;',
+      'varying vec3 vWorld;varying float vCrest;',
+      'float waveH(vec2 p){',
+      ' float t=uTime;',
+      ' float h=sin(p.x*0.34+t*1.7)*0.055;',
+      ' h+=sin(p.y*0.27-t*1.35+p.x*0.11)*0.05;',
+      ' h+=sin((p.x+p.y)*0.62+t*2.6)*0.028;',
+      ' h+=sin(length(p-uFall)*0.85-t*4.4)*0.05*exp(-length(p-uFall)*0.055);',
+      ' float pd=length(p-uPlayer.xy);',
+      ' h+=sin(pd*2.3-t*6.2)*0.045*uPlayer.z*exp(-pd*0.34);',
+      ' return h;}',
+      'void main(){',
+      ' vec4 wp=modelMatrix*vec4(position,1.0);',
+      ' float h=waveH(wp.xz);wp.y+=h;vCrest=h;vWorld=wp.xyz;',
+      ' gl_Position=projectionMatrix*viewMatrix*wp;}'
+    ].join('\n'),
+    fragmentShader:[
+      'uniform float uTime;uniform vec3 uCamPos;uniform vec3 uSunDir;',
+      'uniform vec3 uDeep;uniform vec3 uShallow;uniform vec3 uSkyRef;',
+      'uniform vec3 uSpecCol;uniform vec3 uFogCol;',
+      'uniform float uFogNear;uniform float uFogFar;',
+      'uniform vec2 uFall;uniform vec3 uPlayer;uniform float uRain;uniform float uRT;uniform float uQ;',
+      'uniform vec2 uCenter;uniform float uRadius;',
+      'varying vec3 vWorld;varying float vCrest;',
+      'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+      'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);',
+      ' return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),',
+      ' mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}',
+      'void main(){',
+      ' vec2 p=vWorld.xz;float t=uTime;',
+      ' float radial=length(p-uCenter)/uRadius;',
+      ' vec3 col=mix(uDeep,uShallow,smoothstep(0.25,1.0,radial));',
+      ' col+=vec3(0.02,0.05,0.04)*smoothstep(0.02,0.14,vCrest);',
+      ' vec2 g=vec2(',
+      '  sin(p.x*1.9+t*2.3)+sin(p.y*1.35-t*1.7)*0.7+sin((p.x-p.y)*3.1+t*3.4)*0.45,',
+      '  cos(p.y*1.7-t*2.0)+cos(p.x*1.25+t*1.5)*0.7+cos((p.x+p.y)*2.7-t*3.0)*0.45);',
+      ' float fd=length(p-uFall);',
+      ' g+=(p-uFall)/max(fd,0.001)*sin(fd*2.6-t*7.0)*exp(-fd*0.09)*1.5;',
+      ' float pd=length(p-uPlayer.xy);',
+      ' g+=(p-uPlayer.xy)/max(pd,0.001)*sin(pd*3.4-t*8.0)*exp(-pd*0.4)*uPlayer.z*1.3;',
+      ' vec3 n=normalize(vec3(g.x*0.085,1.0,g.y*0.085));',
+      ' vec3 viewDir=normalize(uCamPos-vWorld);',
+      ' float fres=pow(1.0-max(dot(n,viewDir),0.0),3.0);',
+      ' col=mix(col,uSkyRef,fres*(0.4+0.42*uRT));',
+      ' vec3 hv=normalize(viewDir+uSunDir);',
+      ' float spec=pow(max(dot(n,hv),0.0),130.0+220.0*uRT);',
+      ' spec+=pow(max(dot(n,hv),0.0),26.0)*0.16*(0.4+uRT);',
+      ' col+=uSpecCol*spec*1.25;',
+      ' float foamN=uQ<0.5?0.55:(noise(p*1.5+vec2(t*0.55,-t*0.4))*0.6+noise(p*3.6-vec2(t*0.8))*0.4);',
+      ' float shore=smoothstep(0.9,0.995,radial)*smoothstep(0.42,0.78,foamN+0.24*sin(radial*46.0-t*2.6));',
+      ' float impact=exp(-fd*0.085)*smoothstep(0.34,0.72,foamN+0.3*sin(fd*2.2-t*6.4));',
+      ' float crestFoam=smoothstep(0.1,0.16,vCrest)*smoothstep(0.55,0.85,foamN)*0.5;',
+      ' float rainFoam=0.0;',
+      ' if(uRain>0.02){vec2 cell=floor(p*0.85);vec2 cf=fract(p*0.85)-0.5;',
+      '  float rr=fract(hash(cell)+t*0.55);',
+      '  rainFoam=uRain*smoothstep(0.09,0.0,abs(length(cf)-rr*0.46))*(1.0-rr)*0.55;}',
+      ' float foam=clamp(shore*0.85+impact+crestFoam+rainFoam,0.0,1.0);',
+      ' col=mix(col,vec3(0.96,0.99,1.0),foam);',
+      ' float alpha=mix(0.84,0.6,smoothstep(0.55,1.0,radial));',
+      ' alpha=max(alpha,foam*0.92);',
+      ' float fogF=smoothstep(uFogNear,uFogFar,distance(uCamPos,vWorld));',
+      ' col=mix(col,uFogCol,fogF);',
+      ' gl_FragColor=vec4(col,alpha);}'
+    ].join('\n')});
+  var lake=new THREE.Mesh(
+    discGeo(FALLS.lakeR,GEN_SOFT?14:26,GEN_SOFT?40:64,
+      function(){return lakeY;},null),
+    fallsAnim.lakeMat);
+  lake.position.set(lx,0,lz);lake.renderOrder=3;scene.add(lake);
   var lakeRim=new THREE.Mesh(new THREE.RingGeometry(FALLS.lakeR-1.5,FALLS.lakeR+6,48),
     texMat(IS_DESERT?TEX.dune:TEX.sand,0xffffff,.95));
   lakeRim.rotation.x=-Math.PI/2;lakeRim.position.set(lx,lakeY-.14,lz);
@@ -7072,50 +7382,97 @@ function fallsSign(x,z,ry,text,sub){
   var riverCx=lx+Math.cos(riverDir)*105,riverCz=lz+Math.sin(riverDir)*105;
   river.position.set(riverCx,lakeY-.5,riverCz);
   river.receiveShadow=true;scene.add(river);
-  /* a queda d'água: duas cortinas com textura rolando */
-  function fallTexture(){
-    return canvasTex(256,512,function(ctx,w,h){
-      ctx.clearRect(0,0,w,h);
-      var gr=ctx.createLinearGradient(0,0,w,0);
-      gr.addColorStop(0,'rgba(190,235,250,.25)');
-      gr.addColorStop(.5,'rgba(235,250,255,.92)');
-      gr.addColorStop(1,'rgba(190,235,250,.25)');
-      ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
-      for(var i=0;i<130;i++){
-        var xx=rand(0,w);
-        ctx.strokeStyle='rgba(255,255,255,'+rand(.35,.95)+')';
-        ctx.lineWidth=rand(1.2,4.2);ctx.lineCap='round';
-        ctx.beginPath();ctx.moveTo(xx,rand(-30,h*.4));
-        ctx.lineTo(xx+rand(-5,5),rand(h*.55,h+30));ctx.stroke();
-      }
-      for(var j=0;j<40;j++){
-        ctx.strokeStyle='rgba(120,200,235,'+rand(.3,.7)+')';
-        ctx.lineWidth=rand(2,5);
-        var xx2=rand(0,w);
-        ctx.beginPath();ctx.moveTo(xx2,rand(0,h));ctx.lineTo(xx2,h);ctx.stroke();
-      }
-    },1,2.2);
+  /* a queda d'água de verdade: tres cortinas de agua caindo com
+     filetes acelerando pra baixo, espuma na base, gotas caindo e
+     respingo onde bate no lago */
+  var fallTopY=lakeY+34,fallBaseX=fallPtX,fallBaseZ=fallPtZ;
+  function fallCurtain(width,backOff,opacity,speed,seed){
+    var uni={uTime:{value:0},uOpacity:{value:opacity},
+      uSpeed:{value:speed},uSeed:{value:seed},uQ:{value:2}};
+    var m=new THREE.ShaderMaterial({uniforms:uni,transparent:true,
+      depthWrite:false,side:THREE.DoubleSide,
+      vertexShader:[
+        'varying vec2 vUv;varying vec3 vWorld;',
+        'void main(){vUv=uv;',
+        ' vec4 wp=modelMatrix*vec4(position,1.0);vWorld=wp.xyz;',
+        ' gl_Position=projectionMatrix*viewMatrix*wp;}'
+      ].join('\n'),
+      fragmentShader:[
+        'uniform float uTime;uniform float uOpacity;uniform float uSpeed;uniform float uSeed;uniform float uQ;',
+        'varying vec2 vUv;varying vec3 vWorld;',
+        'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
+        'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);',
+        ' return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),',
+        ' mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y);}',
+        'void main(){',
+        ' float fall=1.0-vUv.y;', /* 0 topo -> 1 base */
+        ' float t=uTime*uSpeed;',
+        ' float stretch=2.2+fall*3.4;',
+        ' float s1=noise(vec2(vUv.x*34.0+uSeed*17.0, vUv.y*stretch - t*(1.5+fall*2.3)));',
+        ' float s2=noise(vec2(vUv.x*72.0-uSeed*9.0, vUv.y*stretch*1.7 - t*(2.4+fall*3.6)));',
+        ' float s3=noise(vec2(vUv.x*13.0+uSeed*5.0, vUv.y*1.4 - t*0.9));',
+        ' float detail=uQ>=2.0?1.0:(uQ>=1.0?0.55:0.0);',
+        ' float streak=s1*0.5+s2*0.32*detail+s3*0.42;',
+        ' float body=smoothstep(0.24,0.78,streak+0.3*(1.0-fall));',
+        ' vec3 col=mix(vec3(0.42,0.78,0.9),vec3(0.97,1.0,1.0),',
+        '   clamp(streak*1.15+fall*0.42,0.0,1.0));',
+        ' float edge=smoothstep(0.0,0.16,vUv.x)*smoothstep(1.0,0.84,vUv.x);',
+        ' float topFade=smoothstep(1.0,0.93,vUv.y);',
+        ' float foamBase=smoothstep(0.86,1.0,fall)*smoothstep(0.3,0.75,s2+0.35);',
+        ' col=mix(col,vec3(1.0),foamBase*0.8);',
+        ' col+=vec3(0.35,0.42,0.45)*pow(streak,3.0)*step(2.5,uQ);',
+        ' float alpha=uOpacity*edge*topFade*(0.34+0.66*body);',
+        ' alpha=max(alpha,foamBase*uOpacity*edge*0.9);',
+        ' gl_FragColor=vec4(col,alpha);}'
+      ].join('\n')});
+    fallsAnim.fallMats.push(m);
+    var hgt=fallTopY-lakeY+2;
+    var mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,hgt,10,22),m);
+    var fp=mesh.geometry.attributes.position;
+    for(var vi=0;vi<fp.count;vi++){
+      var fy=fp.getY(vi),ft=(fy/hgt)+.5;
+      fp.setZ(vi,Math.pow(1-ft,2)*8.2); /* curva pra fora embaixo */
+      fp.setX(vi,fp.getX(vi)*(0.82+0.3*(1-ft))); /* abre na base */
+    }
+    mesh.geometry.computeVertexNormals();
+    mesh.position.set(fallBaseX+Math.cos(cliffDir)*backOff,
+      (fallTopY+lakeY)/2,fallBaseZ+Math.sin(cliffDir)*backOff);
+    mesh.rotation.y=-cliffDir-Math.PI/2;
+    mesh.renderOrder=4;scene.add(mesh);
+    fallsAnim.fallMeshes.push(mesh);
+    return mesh;
   }
-  fallsAnim.tex=fallTexture();fallsAnim.tex2=fallTexture();
-  var fallTopY=lakeY+33,fallBaseX=lx+Math.cos(cliffDir)*40,fallBaseZ=lz+Math.sin(cliffDir)*40;
-  var fallMat=new THREE.MeshBasicMaterial({map:fallsAnim.tex,transparent:true,opacity:.9,
-    depthWrite:false,side:THREE.DoubleSide});
-  var fall=new THREE.Mesh(new THREE.PlaneGeometry(17,fallTopY-lakeY+2,1,8),fallMat);
-  var fp=fall.geometry.attributes.position;
-  for(var vi=0;vi<fp.count;vi++){
-    var fy=fp.getY(vi),ft=(fy/(fallTopY-lakeY+2))+.5;
-    fp.setZ(vi,Math.pow(1-ft,2)*7.5); /* curva pra fora embaixo */
+  fallCurtain(20,2.6,.96,1,0);
+  fallCurtain(13.5,.6,.82,1.35,1);
+  fallCurtain(8,-1.6,.66,1.8,2);
+  /* gotas caindo pela queda + respingo na base */
+  var perpX=-Math.sin(cliffDir),perpZ=Math.cos(cliffDir);
+  function makeFallPoints(n,size,opacity){
+    var pos=new Float32Array(n*3);
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    var pts=new THREE.Points(geo,new THREE.PointsMaterial({size:size,
+      map:sunHaloTex,transparent:true,opacity:opacity,color:0xeaf7ff,
+      depthWrite:false,sizeAttenuation:true}));
+    pts.frustumCulled=false;pts.renderOrder=5;scene.add(pts);
+    return pts;
   }
-  fall.geometry.computeVertexNormals();
-  fall.position.set(fallBaseX,(fallTopY+lakeY)/2,fallBaseZ);
-  fall.rotation.y=-cliffDir-Math.PI/2;
-  fall.renderOrder=4;scene.add(fall);
-  var fall2=new THREE.Mesh(new THREE.PlaneGeometry(9.5,fallTopY-lakeY,1,6),
-    new THREE.MeshBasicMaterial({map:fallsAnim.tex2,transparent:true,opacity:.75,
-      depthWrite:false,side:THREE.DoubleSide}));
-  fall2.position.set(fallBaseX-Math.cos(cliffDir)*2.6,(fallTopY+lakeY)/2,fallBaseZ-Math.sin(cliffDir)*2.6);
-  fall2.rotation.y=-cliffDir-Math.PI/2+.14;
-  fall2.renderOrder=4;scene.add(fall2);
+  (function(){
+    var n=GEN_SOFT?170:520,data=[];
+    for(var i=0;i<n;i++)data.push({off:rand(-8.6,8.6),back:rand(-2.4,3.4),
+      y:rand(lakeY,fallTopY),v:rand(2,7)});
+    fallsAnim.drops={points:makeFallPoints(n,.34,.72),data:data,
+      baseX:fallBaseX,baseZ:fallBaseZ,perpX:perpX,perpZ:perpZ,
+      dirX:Math.cos(cliffDir),dirZ:Math.sin(cliffDir),
+      topY:fallTopY,lakeY:lakeY};
+    var n2=GEN_SOFT?90:260,data2=[];
+    for(var j=0;j<n2;j++)data2.push({off:rand(-8,8),back:rand(-3,2),
+      y:lakeY+rand(0,1.6),vy:rand(2.5,7.5),vx:rand(-1.6,1.6),vz:rand(-1.6,1.6)});
+    fallsAnim.splash={points:makeFallPoints(n2,.42,.8),data:data2,
+      baseX:fallBaseX-Math.cos(cliffDir)*5.5,
+      baseZ:fallBaseZ-Math.sin(cliffDir)*5.5,
+      perpX:perpX,perpZ:perpZ,lakeY:lakeY};
+  })();
   /* riozinho no topo do paredão alimentando a queda */
   var topStream=new THREE.Mesh(new THREE.PlaneGeometry(13,44),
     new THREE.MeshStandardMaterial({map:riverTex,transparent:true,opacity:.9,roughness:.15}));
@@ -7123,15 +7480,15 @@ function fallsSign(x,z,ry,text,sub){
   topStream.position.set(fallBaseX+Math.cos(cliffDir)*26,fallTopY+.4,fallBaseZ+Math.sin(cliffDir)*26);
   scene.add(topStream);
   /* espuma onde a água bate + névoa subindo */
-  fallsAnim.foam=new THREE.Mesh(new THREE.CircleGeometry(11.5,30),
+  fallsAnim.foam=new THREE.Mesh(new THREE.CircleGeometry(13.5,30),
     new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false}));
   fallsAnim.foam.rotation.x=-Math.PI/2;
   fallsAnim.foam.position.set(fallBaseX-Math.cos(cliffDir)*5,lakeY+.16,fallBaseZ-Math.sin(cliffDir)*5);
   fallsAnim.foam.renderOrder=3;scene.add(fallsAnim.foam);
-  for(var mi=0;mi<14;mi++){
+  for(var mi=0;mi<18;mi++){
     var mist=new THREE.Sprite(new THREE.SpriteMaterial({map:sunHaloTex,transparent:true,
       opacity:.16,color:0xeaf7ff,depthWrite:false}));
-    mist.scale.set(rand(9,17),rand(6,10),1);
+    mist.scale.set(rand(10,20),rand(7,12),1);
     mist.position.set(fallBaseX+rand(-8,8),lakeY+rand(1,7),fallBaseZ+rand(-8,8));
     mist.userData={phase:rand(0,6.28),baseY:mist.position.y};
     scene.add(mist);fallsAnim.mist.push(mist);
@@ -7167,20 +7524,32 @@ function fallsSign(x,z,ry,text,sub){
         leaf.castShadow=true;scene.add(leaf);
         leaf.updateMatrixWorld(true);leaf.matrixAutoUpdate=false;
       }
-      addCollider({x:tx2,z:tz2,r:.7,h:5.6});
+      addCollider({x:tx2,z:tz2,r:.7,h:5.6,losR:1.0});
     }
   }
   /* ----- estação encostada no trilho: plataforma, cobertura, bancos ----- */
-  var trackPts=[],trackRot=-.5;
-  for(var pi=0;pi<40;pi++){
-    var pa=pi/40*Math.PI*2;
-    var ex=Math.cos(pa)*92,ez=Math.sin(pa)*68;
-    var wx2=cx+ex*Math.cos(trackRot)-ez*Math.sin(trackRot);
-    var wz2=cz+ex*Math.sin(trackRot)+ez*Math.cos(trackRot);
-    trackPts.push(new THREE.Vector3(wx2,heightAt(wx2,wz2),wz2));
-  }
-  var curve=new THREE.CatmullRomCurve3(trackPts,true,'catmullrom',.6);
-  trainState.curve=curve;trainState.length=curve.getLength();
+  /* as 3 rotas do trem, todas comecando na estacao: volta da
+     cachoeira, passeio do leste e passeio do oeste */
+  trainState.routes=TRAIN_ROUTES.map(function(pts){
+    var bestI=0,bestD=1e9;
+    pts.forEach(function(pt,pi2){
+      var d=dist2d(pt[0],pt[1],486,-404);
+      if(d<bestD){bestD=d;bestI=pi2;}
+    });
+    var ordered=pts.slice(bestI).concat(pts.slice(0,bestI));
+    var vpts=ordered.map(function(pt){
+      return new THREE.Vector3(pt[0],heightAt(pt[0],pt[1]),pt[1]);
+    });
+    return new THREE.CatmullRomCurve3(vpts,true,'catmullrom',.55);
+  });
+  trainState.routeLens=trainState.routes.map(function(c){return c.getLength();});
+  /* ordem dos passeios: volta, leste, volta, oeste, volta... */
+  trainState.routeSeq=[0,1,0,2];
+  trainState.cycle=trainState.routeSeq.reduce(function(acc,ri){
+    return acc+trainState.routeLens[ri];
+  },0);
+  var curve=trainState.routes[0];
+  trainState.curve=curve;trainState.length=trainState.routeLens[0];
   /* ponto do trilho mais perto da vila da estação */
   var stU=0,stBest=1e9;
   for(var su=0;su<200;su++){
@@ -7255,54 +7624,58 @@ function fallsSign(x,z,ry,text,sub){
   fallsSign(signPos.x,signPos.z,stGroup.rotation.y+Math.PI,
     IS_DESERT?'ESTAÇÃO DO DESERTO':'ESTAÇÃO DO TRENZINHO',
     IS_DESERT?'cânion da cachoeira':'cachoeira · embarque aqui');
-  /* ----- trilho em volta da área (curva já criada na estação) ----- */
-  /* leito de cascalho seguindo o terreno */
-  (function(){
-    var pos=[],idx=[],uvs=[],N=160;
-    for(var i=0;i<=N;i++){
-      var u=i/N,pt=curve.getPointAt(u%1),tan=curve.getTangentAt(u%1);
-      var nx=-tan.z,nz=tan.x,nl=Math.sqrt(nx*nx+nz*nz)||1;nx/=nl;nz/=nl;
-      [-2.1,2.1].forEach(function(off){
-        var vx=pt.x+nx*off,vz=pt.z+nz*off;
-        pos.push(vx,heightAt(vx,vz)+.1,vz);
-        uvs.push(i*.55,off<0?0:1);
-      });
-      if(i<N){var a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
-    }
-    var geo=new THREE.BufferGeometry();
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-    geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
-    geo.setIndex(idx);geo.computeVertexNormals();
-    var bed=new THREE.Mesh(geo,texMat(TEX.gravel,IS_DESERT?0xd8b890:0xffffff,.98));
-    bed.receiveShadow=true;scene.add(bed);
-  })();
-  /* dormentes */
-  (function(){
-    var count=190;
-    var sleepers=new THREE.InstancedMesh(boxGeo(2.7,.16,.62),texMat(TEX.sleeper,0xffffff,.95),count);
-    var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),
-        v=new THREE.Vector3(),one=new THREE.Vector3(1,1,1);
-    for(var i=0;i<count;i++){
-      var u=i/count,pt=curve.getPointAt(u),tan=curve.getTangentAt(u);
-      e.set(0,Math.atan2(tan.x,tan.z),0);q.setFromEuler(e);
-      m4.compose(v.set(pt.x,heightAt(pt.x,pt.z)+.2,pt.z),q,one);
-      sleepers.setMatrixAt(i,m4);
-    }
-    sleepers.receiveShadow=true;scene.add(sleepers);
-  })();
-  /* trilhos de aço */
-  [-.78,.78].forEach(function(off){
-    var railPts=[];
-    for(var i=0;i<80;i++){
-      var u=i/80,pt=curve.getPointAt(u),tan=curve.getTangentAt(u);
-      var nx=-tan.z,nz=tan.x,nl=Math.sqrt(nx*nx+nz*nz)||1;
-      var vx=pt.x+nx/nl*off,vz=pt.z+nz/nl*off;
-      railPts.push(new THREE.Vector3(vx,heightAt(vx,vz)+.36,vz));
-    }
-    var railCurve=new THREE.CatmullRomCurve3(railPts,true);
-    var rail=new THREE.Mesh(new THREE.TubeGeometry(railCurve,220,.075,6,true),
-      new THREE.MeshStandardMaterial({map:TEX.metal,color:0xd7dee6,roughness:.24,metalness:.92}));
-    scene.add(rail);
+  /* ----- trilhos das 3 rotas: cascalho, dormentes e aço ----- */
+  trainState.routes.forEach(function(routeCurve,routeIdx){
+    var routeLen=trainState.routeLens[routeIdx];
+    /* leito de cascalho seguindo o terreno */
+    (function(){
+      var pos=[],idx=[],uvs=[],N=Math.round(routeLen/7);
+      for(var i=0;i<=N;i++){
+        var u=i/N,pt=routeCurve.getPointAt(u%1),tan=routeCurve.getTangentAt(u%1);
+        var nx=-tan.z,nz=tan.x,nl=Math.sqrt(nx*nx+nz*nz)||1;nx/=nl;nz/=nl;
+        [-2.1,2.1].forEach(function(off){
+          var vx=pt.x+nx*off,vz=pt.z+nz*off;
+          pos.push(vx,heightAt(vx,vz)+.1,vz);
+          uvs.push(i*.55,off<0?0:1);
+        });
+        if(i<N){var a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+      }
+      var geo=new THREE.BufferGeometry();
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+      geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+      geo.setIndex(idx);geo.computeVertexNormals();
+      var bed=new THREE.Mesh(geo,texMat(TEX.gravel,IS_DESERT?0xd8b890:0xffffff,.98));
+      bed.receiveShadow=true;scene.add(bed);
+    })();
+    /* dormentes */
+    (function(){
+      var count=Math.round(routeLen/2.9);
+      var sleepers=new THREE.InstancedMesh(boxGeo(2.7,.16,.62),texMat(TEX.sleeper,0xffffff,.95),count);
+      var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),
+          v=new THREE.Vector3(),one=new THREE.Vector3(1,1,1);
+      for(var i=0;i<count;i++){
+        var u=i/count,pt=routeCurve.getPointAt(u),tan=routeCurve.getTangentAt(u);
+        e.set(0,Math.atan2(tan.x,tan.z),0);q.setFromEuler(e);
+        m4.compose(v.set(pt.x,heightAt(pt.x,pt.z)+.2,pt.z),q,one);
+        sleepers.setMatrixAt(i,m4);
+      }
+      sleepers.receiveShadow=true;scene.add(sleepers);
+    })();
+    /* trilhos de aço */
+    [-.78,.78].forEach(function(off){
+      var railPts=[],rn=Math.round(routeLen/9);
+      for(var i=0;i<rn;i++){
+        var u=i/rn,pt=routeCurve.getPointAt(u),tan=routeCurve.getTangentAt(u);
+        var nx=-tan.z,nz=tan.x,nl=Math.sqrt(nx*nx+nz*nz)||1;
+        var vx=pt.x+nx/nl*off,vz=pt.z+nz/nl*off;
+        railPts.push(new THREE.Vector3(vx,heightAt(vx,vz)+.36,vz));
+      }
+      var railCurve=new THREE.CatmullRomCurve3(railPts,true);
+      var rail=new THREE.Mesh(
+        new THREE.TubeGeometry(railCurve,Math.round(routeLen/4.5),.075,6,true),
+        new THREE.MeshStandardMaterial({map:TEX.metal,color:0xd7dee6,roughness:.24,metalness:.92}));
+      scene.add(rail);
+    });
   });
   /* ----- o trenzinho: locomotiva + vagões ----- */
   function wheel(r){
@@ -7424,32 +7797,119 @@ function fallsSign(x,z,ry,text,sub){
   }
 })();
 var _trainPt=new THREE.Vector3(),_trainTan=new THREE.Vector3();
+var fallsGain=null;
+function ensureFallsAudio(){
+  var ac=(typeof AC!=='undefined')?AC:null;
+  if(!ac||fallsGain)return;
+  var len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),
+      d=buf.getChannelData(0),last=0;
+  for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+.04*w)/1.04;d[i]=last*3.2;}
+  var src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+  var filt=ac.createBiquadFilter();filt.type='lowpass';filt.frequency.value=900;
+  fallsGain=ac.createGain();fallsGain.gain.value=0;
+  src.connect(filt);filt.connect(fallsGain);
+  fallsGain.connect((typeof ambGain!=='undefined'&&ambGain)||ac.destination);
+  src.start();
+}
 function updateFallsTrain(dt,time){
   /* água rolando */
-  if(fallsAnim.tex)fallsAnim.tex.offset.y-=dt*1.15;
-  if(fallsAnim.tex2)fallsAnim.tex2.offset.y-=dt*1.5;
   if(fallsAnim.riverTex)fallsAnim.riverTex.offset.y-=dt*.55;
+  var wq=waterQualityLevel();
+  fallsAnim.fallMats.forEach(function(m,i){
+    m.uniforms.uTime.value=time;
+    m.uniforms.uQ.value=wq;
+    if(fallsAnim.fallMeshes[i])
+      fallsAnim.fallMeshes[i].visible=i<(wq===0?1:(wq===1?2:3));
+  });
+  fallsAnim.mist.forEach(function(m,i){
+    m.visible=i<(wq===0?4:(wq===1?9:(wq===2?14:18)));
+  });
+  var nearFalls=!player||dist2d(player.x,player.z,FALLS.lakeX,FALLS.lakeZ)<320;
+  if(fallsAnim.drops){
+    var dr=fallsAnim.drops;
+    dr.points.visible=nearFalls&&wq>=1;
+    if(dr.points.visible)
+      dr.points.geometry.setDrawRange(0,
+        Math.floor(dr.data.length*(wq===1?.45:(wq===2?.75:1))));
+    if(dr.points.visible){
+      var dp=dr.points.geometry.attributes.position;
+      for(var di=0;di<dr.data.length;di++){
+        var dd=dr.data[di];
+        dd.v+=26*dt;dd.y-=dd.v*dt;
+        if(dd.y<dr.lakeY+.2){dd.y=dr.topY-rand(0,3);dd.v=rand(2,6);
+          dd.off=rand(-8.6,8.6);dd.back=rand(-2.4,3.4);}
+        var curveOut=Math.pow(clamp((dr.topY-dd.y)/(dr.topY-dr.lakeY),0,1),2)*8.2;
+        dp.setXYZ(di,
+          dr.baseX+dr.perpX*dd.off-dr.dirX*(curveOut-dd.back),
+          dd.y,
+          dr.baseZ+dr.perpZ*dd.off-dr.dirZ*(curveOut-dd.back));
+      }
+      dp.needsUpdate=true;
+    }
+  }
+  if(fallsAnim.splash){
+    var sp2=fallsAnim.splash;
+    sp2.points.visible=nearFalls&&wq>=1;
+    if(sp2.points.visible)
+      sp2.points.geometry.setDrawRange(0,
+        Math.floor(sp2.data.length*(wq===1?.45:(wq===2?.75:1))));
+    if(sp2.points.visible){
+      var spp=sp2.points.geometry.attributes.position;
+      for(var si=0;si<sp2.data.length;si++){
+        var sd=sp2.data[si];
+        sd.vy-=17*dt;sd.y+=sd.vy*dt;sd.off+=sd.vx*dt;sd.back+=sd.vz*dt;
+        if(sd.y<sp2.lakeY){
+          sd.off=rand(-8,8);sd.back=rand(-3,2);sd.y=sp2.lakeY+.15;
+          sd.vy=rand(2.5,7.5);sd.vx=rand(-1.6,1.6);sd.vz=rand(-1.6,1.6);
+        }
+        spp.setXYZ(si,sp2.baseX+sp2.perpX*sd.off+sd.back*sp2.perpZ,
+          sd.y,sp2.baseZ+sp2.perpZ*sd.off-sd.back*sp2.perpX);
+      }
+      spp.needsUpdate=true;
+    }
+  }
+  /* barulho da cachoeira chegando de longe e crescendo perto */
+  if(player&&AC){
+    ensureFallsAudio();
+    if(fallsGain){
+      var dFalls=dist2d(player.x,player.z,FALLS.lakeX+34,FALLS.lakeZ-30);
+      var fTarget=clamp(1-dFalls/190,0,1);
+      fTarget=fTarget*fTarget*.34;
+      fallsGain.gain.value+=(fTarget-fallsGain.gain.value)*Math.min(1,dt*2);
+    }
+  }
   if(fallsAnim.foam){
     var fs=1+Math.sin(time*3.4)*.09;
     fallsAnim.foam.scale.set(fs,fs,1);
-    fallsAnim.foam.material.opacity=.42+Math.sin(time*2.7)*.14;
+    fallsAnim.foam.material.opacity=.3+Math.sin(time*2.7)*.1;
   }
   fallsAnim.mist.forEach(function(m){
     m.position.y=m.userData.baseY+Math.sin(time*.55+m.userData.phase)*1.5;
     m.material.opacity=.1+.07*Math.sin(time*.8+m.userData.phase);
   });
-  /* trem andando no trilho */
+  /* trem andando: volta da cachoeira, passeio do leste, volta,
+     passeio do oeste... trocando de rota na estação. Cada vagão
+     troca na sua vez, então a composição faz a curva do desvio
+     inteira, sem pular de lugar. */
   var ts=trainState;
-  if(!ts.curve)return;
-  if(!ts.burned)ts.u=(ts.u+dt*ts.speed/ts.length)%1;
+  if(!ts.routes||!ts.routes.length)return;
+  if(!ts.burned)ts.dist+=dt*ts.speed;
   ts.cars.forEach(function(car){
-    var u=((ts.u-car.offset/ts.length)%1+1)%1;
-    ts.curve.getPointAt(u,_trainPt);
-    ts.curve.getTangentAt(u,_trainTan);
+    var d=((ts.dist-car.offset)%ts.cycle+ts.cycle)%ts.cycle;
+    var routeIdx=0;
+    for(var si=0;si<ts.routeSeq.length;si++){
+      var rl=ts.routeLens[ts.routeSeq[si]];
+      if(d<rl){routeIdx=ts.routeSeq[si];break;}
+      d-=rl;
+    }
+    var route=ts.routes[routeIdx];
+    var u=d/ts.routeLens[routeIdx];
+    route.getPointAt(u,_trainPt);
+    route.getTangentAt(u,_trainTan);
     var gy=heightAt(_trainPt.x,_trainPt.z);
     car.group.position.set(_trainPt.x,gy+.34,_trainPt.z);
     car.group.rotation.y=Math.atan2(_trainTan.x,_trainTan.z);
-    car.x=_trainPt.x;car.z=_trainPt.z;
+    car.x=_trainPt.x;car.z=_trainPt.z;car.route=routeIdx;
   });
   ts.wheels.forEach(function(w){w.rotation.x+=dt*ts.speed/.6;});
   /* fumaça */
@@ -7634,7 +8094,6 @@ var puddleMat=new THREE.MeshStandardMaterial({color:0x9fc4d8,
   depthWrite:false,envMapIntensity:1.5});
 var puddleMesh=null;
 (function buildPuddles(){
-  if(IS_DESERT)return;
   var geo=new THREE.CircleGeometry(1,18);geo.rotateX(-Math.PI/2);
   var items=[];
   var m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler();
@@ -7643,6 +8102,7 @@ var puddleMesh=null;
     var x=poi.x+Math.cos(a)*r,z=poi.z+Math.sin(a)*r;
     var h=heightAt(x,z);
     if(h<2.4||slopeAt(x,z)>.16)continue;
+    if(waterLevelAt(x,z)!==null)continue;
     if(houseAt(x,z,1.5))continue;
     e.set(0,rand(0,6.28),0);q.setFromEuler(e);
     items.push({m:new THREE.Matrix4().compose(
@@ -7701,7 +8161,14 @@ function dropFootprint(x,z,yaw){
 }
 function entityFootprints(ent,px,pz){
   if(!ent||!ent.alive||ent.downed||ent.falling||ent.inPlane)return;
+  /* dentro de veiculo nao deixa pegada: quem marca o chao e o pneu */
+  if(ent.ridingVehicle||(ent.char&&ent.char.seated)||
+     (ent===player&&typeof driving!=='undefined'&&(driving||riding))){
+    ent._fp=null;return;
+  }
   if((ent.speedNow||0)<1.2)return;
+  var ewl=waterLevelAt(ent.x,ent.z);
+  if(ewl!==null&&ent.y<ewl+.3)return; /* nadando nao deixa pegada */
   if(dist2d(ent.x,ent.z,px,pz)>175)return; /* só perto: leve */
   if(!IS_DESERT&&snowAt(ent.x,ent.z,ent.y)<=.38)return;
   var last=ent._fp;
@@ -7712,6 +8179,64 @@ function entityFootprints(ent,px,pz){
       ent.z-Math.sin(ent.yaw)*.24*last.side,ent.yaw);
     last.x=ent.x;last.z=ent.z;
   }
+}
+/* rastro de pneu: duas linhas continuas atras das rodas do carro
+   (uma na moto) na areia, neve, terra e grama — nunca pegada.
+   Segmentos instanciados com teto, cor pela superficie. */
+var TIRE_MAX=GEN_SOFT?650:1500;
+var tireMesh=null,tireIdx=0,tireDirty=false;
+(function buildTireTracks(){
+  var geo=new THREE.PlaneGeometry(.46,1);
+  geo.rotateX(-Math.PI/2);
+  var m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,
+    opacity:.4,depthWrite:false});
+  tireMesh=new THREE.InstancedMesh(geo,m,TIRE_MAX);
+  var zero=new THREE.Matrix4().makeScale(0,0,0);
+  for(var i=0;i<TIRE_MAX;i++){
+    tireMesh.setMatrixAt(i,zero);
+    tireMesh.setColorAt(i,new THREE.Color(0x9a743f));
+  }
+  tireMesh.frustumCulled=false;tireMesh.renderOrder=1;
+  scene.add(tireMesh);
+})();
+var _tireQ=new THREE.Quaternion(),_tireE=new THREE.Euler(),
+    _tireV=new THREE.Vector3(),_tireS=new THREE.Vector3(),
+    _tireM=new THREE.Matrix4(),_tireC=new THREE.Color();
+function dropTireSegment(x0,z0,x1,z1,surface){
+  var dx=x1-x0,dz=z1-z0,len=Math.sqrt(dx*dx+dz*dz);
+  if(len<.05||len>7)return;
+  var mx=(x0+x1)/2,mz=(z0+z1)/2;
+  _tireQ.setFromEuler(_tireE.set(0,Math.atan2(dx,dz),0));
+  _tireM.compose(_tireV.set(mx,groundY(mx,mz)+.045,mz),_tireQ,
+    _tireS.set(1,1,len+.22));
+  tireMesh.setMatrixAt(tireIdx,_tireM);
+  _tireC.setHex(surface==='neve'?0xaec6da:
+    surface==='terra'?0x5d4630:
+    surface==='grama'?0x3f6a34:0x9a743f);
+  tireMesh.setColorAt(tireIdx,_tireC);
+  tireIdx=(tireIdx+1)%TIRE_MAX;
+  tireDirty=true;
+}
+function updateTireTracks(v){
+  if(!v||v.dead||Math.abs(v.speed)<1.2){if(v)v._tireLast=null;return;}
+  var surf=surfaceAt(v.x,v.z);
+  if(surf!=='areia'&&surf!=='neve'&&surf!=='terra'&&surf!=='grama'){
+    v._tireLast=null;return;
+  }
+  var cos=Math.cos(v.yaw),sin=Math.sin(v.yaw);
+  var wheels=v.kind==='carro'?[[-1.5,-2.35],[1.5,-2.35]]:[[0,-1.72]];
+  var pts=wheels.map(function(w){
+    return {x:v.x+w[0]*cos+w[1]*sin,z:v.z-w[0]*sin+w[1]*cos};
+  });
+  if(v._tireLast&&v._tireLast.length===pts.length){
+    for(var i=0;i<pts.length;i++){
+      var d=dist2d(pts[i].x,pts[i].z,v._tireLast[i].x,v._tireLast[i].z);
+      if(d>.55)dropTireSegment(v._tireLast[i].x,v._tireLast[i].z,
+        pts[i].x,pts[i].z,surf);
+      else pts[i]=v._tireLast[i];
+    }
+  }
+  v._tireLast=pts;
 }
 /* arbustos rolantes do deserto */
 var tumbleweeds=[];
@@ -7917,27 +8442,28 @@ function updateWeather(dt,time){
     sun.intensity*=1-.5*sI;
     hemi.intensity*=1-.22*sI;
   }
-  /* --- chuva ocasional (ilha): de vez em quando, nunca toda hora.
+  /* --- chuva ocasional nos dois mapas (no deserto, mais rara):
+     de vez em quando, nunca toda hora, e sem texto avisando.
      Dono da sala manda no clima; convidado recebe a intensidade no
      snapshot, então chove igual pra todo mundo. --- */
   var rainGuest=(typeof NET!=='undefined'&&NET.active&&NET.role==='guest');
-  if(!IS_DESERT&&inMatch&&!rainGuest){
+  if(inMatch&&!rainGuest){
     if(weather.rainState==='idle'){
       weather.rainNext-=dt;
       weather.rainI=Math.max(0,weather.rainI-dt*.06);
       if(weather.rainNext<=0){
         weather.rainState='active';weather.rainT=0;
-        weather.rainDur=rand(38,72);
-        toast('🌧️ COMEÇOU A CHOVER!',3200);
+        weather.rainDur=rand(100,155); /* chuva dura bem mais agora */
       }
     }else{
       weather.rainT+=dt;
-      var rEnv=Math.sin(clamp(weather.rainT/weather.rainDur,0,1)*Math.PI);
-      weather.rainI=Math.min(1,weather.rainI+dt*.14)*(.35+.65*Math.pow(rEnv,.6));
+      /* entra devagar, fica forte um tempao e sai devagar */
+      var rEnv=clamp(Math.min(weather.rainT/16,
+        (weather.rainDur-weather.rainT)/18),0,1);
+      weather.rainI+=(rEnv-weather.rainI)*Math.min(1,dt*.55);
       if(weather.rainT>=weather.rainDur){
         weather.rainState='idle';
-        weather.rainNext=rand(150,260);
-        toast('A CHUVA PASSOU. O céu limpou!',3000);
+        weather.rainNext=IS_DESERT?rand(280,440):rand(150,260);
       }
     }
   }else if(rainGuest){
@@ -8170,7 +8696,7 @@ function resetWeather(){
   weather.stormState='idle';weather.stormI=0;weather.stormT=0;
   weather.stormNext=rand(75,120);weather.matchT=0;
   weather.rainState='idle';weather.rainI=0;weather.rainT=0;
-  weather.rainNext=rand(80,150);weather.netRainI=0;
+  weather.rainNext=IS_DESERT?rand(140,240):rand(80,150);weather.netRainI=0;
   weather.tornadoState='idle';weather.tornadoT=0;
   weather.tornadoNext=rand(50,85);
   if(weather.tornadoGroup)weather.tornadoGroup.visible=false;
@@ -9069,14 +9595,14 @@ function labelSprite(text,color,nameplate){
   sp.scale.set(3.4,.96,1);return sp;
 }
 function spawnLoot(x,z,type,weaponKey,yOverride,extra,amount,byId){
+  /* sem equipamento de colete/capacete: protecao e so o escudo */
+  if(type==='vest'||type==='helmet'){type='shield';extra=undefined;}
   var y=(yOverride!==undefined)?yOverride:groundY(x,z);
   var g=new THREE.Group();g.position.set(x,y,z);
   var color,label;
   if(type==='weapon'){color=WEAPONS[weaponKey].color;label=WEAPONS[weaponKey].name;}
   else if(type==='medkit'){color=0x37e05a;label='+ CURA';}
   else if(type==='shield'){color=0x2ea8ff;label='+ ESCUDO';}
-  else if(type==='vest'){color=[0,0x8a97a3,0x37e05a,0x2ea8ff,0xffb02e][extra]||0xffb02e;label='COLETE NV '+extra;}
-  else if(type==='helmet'){color=[0,0x8a97a3,0x37e05a,0x2ea8ff,0xffb02e][extra]||0xffb02e;label='CAPACETE NV '+extra;}
   else if(type==='grenade'){color=0x5a7a3a;label='GRANADA';}
   else if(type==='attach'){color=0xb18cff;label=ATTACHMENTS[extra].name;}
   else if(type==='ammo'){color=0xffd27a;label='MUNIÇÃO '+(extra||'').toUpperCase();}
@@ -9103,10 +9629,8 @@ function randomLootKind(){
   var r=Math.random();
   if(r<.30)return{type:'weapon',weapon:pick(['smg','fuzil','escopeta','sniper','smgTatica','fuzilPesado','dmr','escopetaAuto','magnum','fuzil','smg','sniper50'])};
   if(r<.44)return{type:'ammo',extra:pick(['leve','pesada','cartucho','sniper','leve','pesada'])};
-  if(r<.56)return{type:'medkit'};
-  if(r<.66)return{type:'shield'};
-  if(r<.76)return{type:'vest',extra:1+Math.floor(Math.pow(Math.random(),1.7)*4)};
-  if(r<.84)return{type:'helmet',extra:1+Math.floor(Math.pow(Math.random(),1.7)*4)};
+  if(r<.60)return{type:'medkit'};
+  if(r<.78)return{type:'shield'};
   if(r<.92)return{type:'attach',extra:pick(Object.keys(ATTACHMENTS))};
   return{type:'grenade'};
 }
@@ -9384,34 +9908,158 @@ function resetZone(centers){
 /* ===== ÁGUA VIVA: ondinhas e respingos ao pisar ===== */
 var RIPPLES=[];
 function waterLevelAt(x,z){
-  if(!IS_DESERT&&dist2d(x,z,FALLS.lakeX,FALLS.lakeZ)<FALLS.lakeR)return 14.75;
+  if(dist2d(x,z,FALLS.lakeX,FALLS.lakeZ)<FALLS.lakeR)return lakeSurfaceY();
   if(IS_DESERT&&dist2d(x,z,OASIS.x,OASIS.z)<OASIS.r)return OASIS.h;
   if(dist2d(x,z,0,0)>ISLAND_R-16)return .15;
   return null;
 }
+function waterDepthAt(x,z){
+  var wl=waterLevelAt(x,z);
+  if(wl===null)return 0;
+  return Math.max(0,wl-groundY(x,z));
+}
 function spawnRipple(x,y,z,big){
-  var ring=new THREE.Mesh(new THREE.RingGeometry(.32,.46,26),
-    new THREE.MeshBasicMaterial({color:0xeafcff,transparent:true,opacity:.85,
+  /* ondinhas discretas que abrem e somem, sem anel desenhado forte */
+  var ring=new THREE.Mesh(new THREE.RingGeometry(.44,.52,26),
+    new THREE.MeshBasicMaterial({color:0xeafcff,transparent:true,opacity:.42,
       side:THREE.DoubleSide,depthWrite:false}));
   ring.rotation.x=-Math.PI/2;
   ring.position.set(x,y+.06,z);
   ring.renderOrder=6;
   scene.add(ring);
-  RIPPLES.push({mesh:ring,life:0,max:big?3.4:2.1});
-  burst(new THREE.Vector3(x,y+.25,z),0xbfefff,big?16:8,big?3.4:2.2);
+  RIPPLES.push({mesh:ring,life:0,max:big?3.2:2.0});
+  burst(new THREE.Vector3(x,y+.25,z),0xbfefff,big?14:7,big?3.2:2.0);
+}
+/* reflexo do personagem na agua: copia espelhada do boneco debaixo
+   da superficie, acompanhando pose, skin e arma em tempo real */
+var playerReflection={group:null,source:null,pairs:[]};
+function buildPlayerReflection(){
+  var src=player.char.group;
+  if(playerReflection.group)scene.remove(playerReflection.group);
+  var clone=src.clone(true);
+  var srcList=[],dstList=[];
+  src.traverse(function(o){srcList.push(o);});
+  clone.traverse(function(o){dstList.push(o);});
+  playerReflection.pairs=[];
+  for(var i=0;i<srcList.length;i++){
+    var so=srcList[i],do2=dstList[i];
+    if(do2.isSprite||do2.isPoints||do2.isLine){do2.visible=false;continue;}
+    if(do2.isMesh){
+      do2.castShadow=false;do2.receiveShadow=false;do2.renderOrder=2;
+      var srcMats=Array.isArray(so.material)?so.material:[so.material];
+      var dstMats=srcMats.map(function(m){
+        var cm=m.clone();cm.transparent=true;cm.opacity=.36;cm.userData.baseOpacity=.36;
+        cm.depthWrite=false;return cm;
+      });
+      do2.material=Array.isArray(so.material)?dstMats:dstMats[0];
+      playerReflection.pairs.push({src:so,dst:do2,srcMats:srcMats,dstMats:dstMats});
+    }else if(i>0){
+      playerReflection.pairs.push({src:so,dst:do2,srcMats:null,dstMats:null});
+    }
+  }
+  clone.visible=false;
+  scene.add(clone);
+  playerReflection.group=clone;
+  playerReflection.source=src;
+}
+function updatePlayerReflection(time){
+  var refl=playerReflection;
+  if(!player||!player.char||!player.alive||
+     (gameState!=='playing'&&gameState!=='dropping')){
+    if(refl.group)refl.group.visible=false;
+    return;
+  }
+  var wl=waterLevelAt(player.x,player.z);
+  if(wl===null||player.y>wl+5.5||waterQualityLevel()===0){
+    if(refl.group)refl.group.visible=false;
+    return;
+  }
+  if(refl.source!==player.char.group)buildPlayerReflection();
+  var g=player.char.group;
+  refl.group.visible=true;
+  refl.group.position.set(
+    player.x+Math.sin(time*2.3)*.07,
+    2*wl-g.position.y,
+    player.z+Math.cos(time*1.9)*.07);
+  refl.group.rotation.copy(g.rotation);
+  refl.group.scale.set(1,-(.97+.03*Math.sin(time*3.1)),1);
+  for(var i=0;i<refl.pairs.length;i++){
+    var pr=refl.pairs[i];
+    pr.dst.position.copy(pr.src.position);
+    pr.dst.quaternion.copy(pr.src.quaternion);
+    pr.dst.scale.copy(pr.src.scale);
+    if(pr.dst.visible!==pr.src.visible&&pr.dst.isMesh)
+      pr.dst.visible=pr.src.visible;
+    if(pr.srcMats)for(var mi=0;mi<pr.srcMats.length;mi++){
+      var sm=pr.srcMats[mi],dm=pr.dstMats[mi];
+      if(sm.color&&dm.color)dm.color.copy(sm.color);
+      if(sm.map!==dm.map){dm.map=sm.map;dm.needsUpdate=true;}
+      if(sm.emissive&&dm.emissive)dm.emissive.copy(sm.emissive);
+      dm.opacity=(dm.userData.baseOpacity||.36)*
+        [0,.62,.9,1.18][waterQualityLevel()];
+    }
+  }
 }
 function updateWaterFx(dt,time){
   for(var i=RIPPLES.length-1;i>=0;i--){
     var r=RIPPLES[i];r.life+=dt;
-    var k=r.life/1.15;
+    var k=r.life/1.6;
     if(k>=1){scene.remove(r.mesh);RIPPLES.splice(i,1);continue;}
-    var sc=1+k*r.max*2.4;
+    var sc=1+k*r.max*1.8;
     r.mesh.scale.set(sc,sc,1);
-    r.mesh.material.opacity=.85*(1-k);
+    r.mesh.material.opacity=.42*Math.pow(1-k,1.5);
   }
-  /* oásis e lago balançando de leve */
-  if(oasisWater)oasisWater.position.y=OASIS.h+Math.sin(time*1.7)*.05;
-  if(fallsAnim.lakeMat)fallsAnim.lakeMat.opacity=.9+Math.sin(time*2.1)*.05;
+  if(oasisUni){
+    oasisUni.uTime.value=time;
+    oasisUni.uSkyRef.value.copy(waterUniforms.uSkyRef.value);
+    oasisUni.uSpecCol.value.copy(waterUniforms.uSpecCol.value);
+    oasisUni.uSunDir.value.copy(waterUniforms.uSunDir.value);
+    oasisUni.uFogCol.value.copy(scene.fog.color);
+    oasisUni.uFogNear.value=scene.fog.near;oasisUni.uFogFar.value=scene.fog.far;
+    oasisUni.uRain.value=(typeof weather!=='undefined')?weather.rainI:0;
+    var wq3=waterQualityLevel();
+    oasisUni.uQ.value=wq3;
+    oasisUni.uRT.value=(PERF.rt||wq3===3)?1:(wq3===2?.55:0);
+    if(player&&player.alive){
+      var owl=waterLevelAt(player.x,player.z);
+      var owake=(owl!==null&&player.y<owl+.6)?
+        clamp(.35+player.speedNow*.11,0,1.15):0;
+      oasisUni.uPlayer.value.set(player.x,player.z,
+        lerp(oasisUni.uPlayer.value.z,owake,Math.min(1,dt*4)));
+    }else oasisUni.uPlayer.value.z=0;
+  }
+  /* lago vivo: tempo, ceu/sol do ciclo do dia, chuva e o rastro
+     de ondas de quem esta nadando ou pisando na agua */
+  if(fallsAnim.lakeUni){
+    var lu=fallsAnim.lakeUni;
+    lu.uTime.value=time;
+    lu.uSkyRef.value.copy(waterUniforms.uSkyRef.value);
+    lu.uSpecCol.value.copy(waterUniforms.uSpecCol.value);
+    lu.uSunDir.value.copy(waterUniforms.uSunDir.value);
+    lu.uFogCol.value.copy(scene.fog.color);
+    lu.uFogNear.value=scene.fog.near;lu.uFogFar.value=scene.fog.far;
+    lu.uRain.value=(typeof weather!=='undefined')?weather.rainI:0;
+    var wq2=waterQualityLevel();
+    lu.uQ.value=wq2;
+    lu.uRT.value=(PERF.rt||wq2===3)?1:(wq2===2?.55:0);
+    if(player&&player.alive){
+      var pwl=waterLevelAt(player.x,player.z);
+      var wake=(pwl!==null&&player.y<pwl+.6)?
+        clamp(.35+player.speedNow*.11,0,1.15):0;
+      lu.uPlayer.value.set(player.x,player.z,
+        lerp(lu.uPlayer.value.z,wake,Math.min(1,dt*4)));
+    }else lu.uPlayer.value.z=0;
+  }
+  updatePlayerReflection(time);
+  /* tint azul quando a camera mergulha */
+  var camWl=waterLevelAt(camera.position.x,camera.position.z);
+  var under=(camWl!==null&&camera.position.y<camWl&&
+    (gameState==='playing'||gameState==='dropping'))?.92:0;
+  var tintEl=document.getElementById('waterTint');
+  if(tintEl){
+    var cur=parseFloat(tintEl.style.opacity||'0');
+    tintEl.style.opacity=(cur+(under-cur)*Math.min(1,dt*7)).toFixed(3);
+  }
 }
 var _stepRippleT=0;
 
@@ -9824,7 +10472,7 @@ function makePlayer(){
     ammo:{leve:60,pesada:0,cartucho:0,sniper:0},reserve:60,medkits:1,shields:0,grenades:0,
     vest:0,helmet:0,downed:false,bleed:0,downedBy:'',
     fireCd:0,reloading:0,healing:0,zoneTick:0,walkTime:0,tornadoVx:0,tornadoVz:0,
-    stepAcc:0,lastDamageT:-99,grounded:true};
+    stepAcc:0,lastDamageT:-99,grounded:true,breath:100,swimming:false,underwater:false,drownT:0,swimJumpT:0,breathWarned:false};
 }
 /* 79 bots: os personagens são criados uma vez e reutilizados a cada
    partida (pool) — reiniciar não vaza memória nem trava carregando */
@@ -9859,7 +10507,7 @@ function makeBots(mode){
       if(heightAt(x,z)<2.4||slopeAt(x,z)>.6)continue;
       if(!IS_DESERT&&dist2d(x,z,FROZEN_LAKE.x,FROZEN_LAKE.z)<62)continue;
       if(IS_DESERT&&dist2d(x,z,OASIS.x,OASIS.z)<54)continue;
-      if(dist2d(x,z,FALLS.lakeX,FALLS.lakeZ)<54)continue;
+      if(dist2d(x,z,FALLS.lakeX,FALLS.lakeZ)<FALLS.lakeR+12)continue;
       if(houseAt(x,z,1.2))continue;
       if(pointBlocked(x,z,1.8))continue;
       ok=true;
@@ -10323,7 +10971,7 @@ function damageZombie(zomb,dmg,byPlayer,headshot){
       toast('👑 CHEFÃO DERROTADO! +500 pontos e loot raro!',5200);
       for(var li=0;li<5;li++)
         spawnLoot(zomb.x+rand(-3.4,3.4),zomb.z+rand(-3.4,3.4),
-          pick(['weapon','shield','medkit','vest','helmet']),
+          pick(['weapon','shield','medkit','shield']),
           pick(['sniper50','fuzilPesado','escopetaAuto']),undefined,4);
       if(byPlayer){stats.pointsEarned=(stats.pointsEarned||0)+500;addPoints(500,'chefão abatido');}
     }
@@ -10497,7 +11145,7 @@ function updateZombies(dt,time){
         }
       }
     }else z.speedNow=0;
-    collide(z,.55);
+    collide(z,.55);collideVehicles(z,.55);
     z.y=groundY(z.x,z.z,z.y);
     z.walkTime+=dt;
     z.char.group.visible=!player||dist2d(z.x,z.z,player.x,player.z)<300;
@@ -10798,6 +11446,7 @@ function enterVehicle(v,asPassenger){
   updateVehicleHud();
 }
 function exitVehicle(silent){
+  var exitFrom=driving||riding;
   if(player&&player.char)resetSeatedChar(player.char);
   if(driving){
     if(driving.passenger&&driving.passenger!==player){
@@ -10809,8 +11458,13 @@ function exitVehicle(silent){
     driving.driver=null;driving.passenger=null;driving=null;
   }
   if(riding){riding.passenger=null;riding=null;}
-  if(player&&(gameState==='playing')){
-    player.x+=2.2;player.y=groundY(player.x,player.z);
+  if(player&&(gameState==='playing')&&exitFrom){
+    var side=exitFrom.kind==='carro'?2.75:1.55;
+    var ecos=Math.cos(exitFrom.yaw),esin=Math.sin(exitFrom.yaw);
+    player.x=exitFrom.x+side*ecos;
+    player.z=exitFrom.z-side*esin;
+    player.y=groundY(player.x,player.z);
+    collide(player,.55);collideVehicles(player,.55);
   }
   if(!silent)toast('Saiu do veículo',1300);
   if(typeof NET!=='undefined'&&NET.active&&NET.role==='guest')
@@ -10917,7 +11571,11 @@ function vehicleRunOver(v,driverEnt,byPlayer){
   var check=function(ent,idForNet){
     if(!ent||!ent.alive||ent===driverEnt)return;
     if(v.passenger===ent||v.driver===ent)return;
-    if(dist2d(ent.x,ent.z,v.x,v.z)>=3.3)return;
+    var vdx=ent.x-v.x,vdz=ent.z-v.z;
+    var vcos=Math.cos(v.yaw),vsin=Math.sin(v.yaw);
+    var vlx=vdx*vcos-vdz*vsin,vlz=vdx*vsin+vdz*vcos;
+    if(Math.abs(vlx)>(v.kind==='carro'?2.25:1.15)||
+       Math.abs(vlz)>(v.kind==='carro'?4.25:2.55))return;
     if(nowMs-(ent.vehHitAt||0)<650)return;
     ent.vehHitAt=nowMs;
     /* empurrão do impacto */
@@ -11027,6 +11685,17 @@ function updateVehicles(dt,time){
       if(dc>ISLAND_R-8){v.x*=(ISLAND_R-8)/dc;v.z*=(ISLAND_R-8)/dc;v.speed*=.4;}
       var ent={x:v.x,z:v.z,yaw:v.yaw};
       collide(ent,v.kind==='carro'?2.15:1.05);
+      vehicles.forEach(function(ov){
+        if(ov===v)return;
+        var odx=ent.x-ov.x,odz=ent.z-ov.z;
+        var od=Math.sqrt(odx*odx+odz*odz);
+        var omin=(v.kind==='carro'?2.7:1.5)+(ov.kind==='carro'?2.7:1.5);
+        if(od<omin&&od>.01){
+          ent.x=ov.x+odx/od*omin;ent.z=ov.z+odz/od*omin;
+          if(Math.abs(v.speed)>7)damageVehicle(v,Math.abs(v.speed)*1.6,false);
+          v.speed*=.35;
+        }
+      });
       var blocked=dist2d(ent.x,ent.z,v.x,v.z)>.35;
       v.x=ent.x;v.z=ent.z;
       if(blocked&&Math.abs(v.speed)>6){
@@ -11129,6 +11798,7 @@ function updateVehicles(dt,time){
       player.char.group.rotation.set(0,
         (aiming||firing)?player.yaw:v.yaw,leanRoll);
     }
+    updateTireTracks(v);
     if(v.driver&&v.driver!==player&&v.driver.char)
       v.driver.char.seatedSteer=v.steerVis;
     if(v.passenger&&v.passenger!==player&&v.passenger.char){
@@ -11165,6 +11835,11 @@ function updateVehicles(dt,time){
       }
     }
   });
+  if(tireDirty){
+    tireMesh.instanceMatrix.needsUpdate=true;
+    if(tireMesh.instanceColor)tireMesh.instanceColor.needsUpdate=true;
+    tireDirty=false;
+  }
   updateVehicleHud();
 }
 
@@ -11195,12 +11870,17 @@ function updateHUD(){
   $('hpFill').style.width=clamp(player.hp/(player.maxHp||100)*100,0,100)+'%';
   $('hpFill').style.background=player.hp<30?'linear-gradient(90deg,#e03a2a,#f2760a)':'linear-gradient(90deg,#37e05a,#a6f04c)';
   $('shFill').style.width=clamp(player.shield,0,100)+'%';
+  var breathV=player.breath===undefined?100:player.breath;
+  $('breathWrap').style.display=(player.swimming||breathV<99)?'block':'none';
+  $('breathFill').style.width=clamp(breathV,0,100)+'%';
+  $('breathFill').style.background=breathV<32?
+    'linear-gradient(90deg,#e03a2a,#f2760a)':'linear-gradient(90deg,#19c8e8,#a8f4ff)';
   var w=player.weapons[player.cur],wd=WEAPONS[w.key];
   $('weaponName').textContent=wd.name+(player.reloading>0?' · RECARREGANDO':'');
   $('ammo').innerHTML=w.ammo+' <small>/ '+(player.ammo?player.ammo[wd.ammo]:player.reserve)+'</small>';
   $('weaponSlots').textContent=player.weapons.map(function(x,i){
     return (i===player.cur?'▸ ':'')+(i===0?'🔫 ':'')+WEAPONS[x.key].name;
-  }).join('   ')+'  ·  🦺'+(player.vest||0)+' ⛑'+(player.helmet||0)+
+  }).join('   ')+
     (player.grenades?'  ·  💣'+player.grenades:'');
   $('medCount').textContent='x'+player.medkits;
   var zi=$('zoneInfo');
@@ -11312,8 +11992,15 @@ function drawMinimap(time){
   /* lago da cachoeira + trilho */
   mm.fillStyle='#18b8c8';mm.beginPath();
   mm.arc(C+FALLS.lakeX*scale,C+FALLS.lakeZ*scale,FALLS.lakeR*scale,0,7);mm.fill();
-  mm.strokeStyle='rgba(90,64,40,.85)';mm.lineWidth=2;mm.beginPath();
-  mm.ellipse(C+FALLS.x*scale,C+FALLS.z*scale,92*scale,68*scale,-.5,0,7);mm.stroke();
+  mm.strokeStyle='rgba(90,64,40,.85)';mm.lineWidth=2;
+  TRAIN_ROUTES.forEach(function(pts){
+    mm.beginPath();
+    pts.forEach(function(pt,i){
+      if(i===0)mm.moveTo(C+pt[0]*scale,C+pt[1]*scale);
+      else mm.lineTo(C+pt[0]*scale,C+pt[1]*scale);
+    });
+    mm.closePath();mm.stroke();
+  });
   /* zumbis e drop no minimapa */
   if(ZOMBIE.mode){
     mm.fillStyle='#7ac74f';
@@ -11536,7 +12223,9 @@ function bindHold(id,on,off){
   ['pointerup','pointercancel'].forEach(function(ev){el.addEventListener(ev,function(){if(off)off();});});
 }
 bindHold('btnFire',function(){firing=true;tryShoot();},function(){firing=false;});
-bindHold('btnJump',function(){jump();});
+var touchJump=false,touchDive=false;
+bindHold('btnJump',function(){touchJump=true;jump();},function(){touchJump=false;});
+bindHold('btnDive',function(){touchDive=true;},function(){touchDive=false;});
 bindHold('btnAim',function(){aiming=!aiming;$('btnAim').classList.toggle('on',aiming);});
 bindHold('btnReload',function(){startReload();});
 bindHold('btnSwap',function(){swapWeapon();});
@@ -11727,6 +12416,14 @@ function jump(){
   }
   if(gameState==='freefall'){openPlayerChute();return;}
   if(gameState!=='playing'||player.downed)return;
+  if(player.swimming){
+    if((player.swimJumpT||0)<=0){
+      player.swimJumpT=.85;player.vy=6.4;
+      var wl2=waterLevelAt(player.x,player.z);
+      if(wl2!==null)spawnRipple(player.x,wl2,player.z,true);
+    }
+    return;
+  }
   var ground=groundY(player.x,player.z,player.y);
   if(player.y<=ground+.05)player.vy=player.character.id==='luna'?10.1:8.2; /* sem som de pulo */
 }
@@ -11757,10 +12454,11 @@ function useShieldItem(){
   if((player.shields||0)<=0){toast('SEM ESCUDO NO INVENTÁRIO',1600);return false;}
   if(player.shield>=100){toast('ESCUDO JÁ TÁ CHEIO',1400);return false;}
   player.shields--;
-  player.shield=clamp(player.shield+50,0,100);
+  var shieldGain=player.character&&player.character.id==='tanque'?100:50;
+  player.shield=clamp(player.shield+shieldGain,0,100);
   player.shieldGainUntil=performance.now()+3000;
   tone(660,.16,'sine',.14,990);
-  toast('🛡 ESCUDO +50 ('+Math.ceil(player.shield)+'/100)',1600);
+  toast('🛡 ESCUDO +'+shieldGain+' ('+Math.ceil(player.shield)+'/100)',1600);
   updateHUD();return true;
 }
 var raycaster=new THREE.Raycaster();
@@ -11802,7 +12500,7 @@ function gunMuzzleEffect(pos,skin){
 }
 function tryShoot(){
   var inPreLobby=(gameState==='prelobby');
-  if((gameState!=='playing'&&!inPreLobby)||!player||!player.alive||player.downed||driving)return;
+  if((gameState!=='playing'&&!inPreLobby)||!player||!player.alive||player.downed||driving||player.underwater)return;
   cancelEmote();
   if(player.fireCd>0||player.reloading>0||player.healing>0)return;
   var w=player.weapons[player.cur],wd=WEAPONS[w.key];
@@ -11844,7 +12542,14 @@ function tryShoot(){
     });
     var hits=raycaster.intersectObjects(targets,false);
     var end=origin.clone().add(dir.clone().multiplyScalar(wd.range));
-    if(hits.length){
+    /* cobertura para o tiro: pedra, arvore, caixa e parede na frente
+       do alvo recebem a bala — nada atravessa objeto solido */
+    var coverBlock=segmentBlockPoint(origin.x,origin.y,origin.z,end.x,end.y,end.z);
+    if(coverBlock&&(!hits.length||coverBlock.dist<hits[0].distance-.05)){
+      end=coverBlock.point;
+      burst(end,0xcbb98a,6,2.8);
+      gunEffectBurst(end,equippedGunSkin());
+    }else if(hits.length){
       end=hits[0].point;
       var bot=hits[0].object.userData.bot;
       var zomb=hits[0].object.userData.zombie;
@@ -12235,7 +12940,6 @@ function damageBotFromBot(attacker,victim,dmg){
     }
     updateHUD();return;
   }
-  if(victim.vest)dmg*=1-victim.vest*.05;
   if(victim.shield>0){var absorbed2=Math.min(victim.shield,dmg);victim.shield-=absorbed2;dmg-=absorbed2;}
   victim.hp-=dmg;
   if(dist2d(victim.x,victim.z,player.x,player.z)<85)
@@ -12302,8 +13006,7 @@ function damagePlayer(dmg,fromX,fromZ,fromBot){
     updateHUD();return;
   }
   if(player.shield>0){var absorbed=Math.min(player.shield,dmg);player.shield-=absorbed;dmg-=absorbed;}
-  var armorCut=1-(player.vest||0)*.07-(player.helmet||0)*.04;
-  player.hp-=dmg*Math.max(.55,armorCut);
+  player.hp-=dmg;
   if(player.hp<=0){
     if(canDownEnt(player))downPlayer(fromBot?fromBot.name.toUpperCase():'ALGUÉM');
     else diePlayerFinal();
@@ -12343,6 +13046,35 @@ function collide(ent,radius){
   var dc=Math.sqrt(ent.x*ent.x+ent.z*ent.z);
   if(dc>ISLAND_R-6){ent.x*=(ISLAND_R-6)/dc;ent.z*=(ISLAND_R-6)/dc;}
 }
+/* fisica do veiculo: quem esta a pe NAO atravessa carro/moto —
+   a caixa girada do veiculo empurra o personagem pra fora, parado
+   ou andando devagar (rapido, atropela com dano no vehicleRunOver).
+   Ocupante nao colide com o proprio veiculo; entrar/sair e so
+   pelo botao. Vale jogador, bots e zumbis, nos dois mapas. */
+function collideVehicles(ent,radius){
+  if(typeof vehicles==='undefined'||!vehicles.length)return;
+  if(ent.char&&ent.char.seated)return;
+  if(ent.ridingVehicle)return;
+  if(ent===player&&typeof driving!=='undefined'&&(driving||riding))return;
+  for(var i=0;i<vehicles.length;i++){
+    var v=vehicles[i];
+    if(v.driver===ent||v.passenger===ent)continue;
+    var dx=ent.x-v.x,dz=ent.z-v.z;
+    if(dx*dx+dz*dz>36)continue;
+    var topY=v.y+(v.kind==='carro'?3.25:2.35);
+    if(ent.y!==undefined&&ent.y>topY)continue; /* pulou por cima */
+    var hw=(v.kind==='carro'?1.68:.58)+radius;
+    var hd=(v.kind==='carro'?3.68:1.98)+radius;
+    var cos=Math.cos(v.yaw),sin=Math.sin(v.yaw);
+    var lx=dx*cos-dz*sin,lz=dx*sin+dz*cos;
+    if(Math.abs(lx)>=hw||Math.abs(lz)>=hd)continue;
+    var px=hw-Math.abs(lx),pz=hd-Math.abs(lz);
+    if(px<pz)lx=(lx>=0?1:-1)*hw;
+    else lz=(lz>=0?1:-1)*hd;
+    ent.x=v.x+lx*cos+lz*sin;
+    ent.z=v.z-lx*sin+lz*cos;
+  }
+}
 /* o ponto está dentro de algum objeto sólido? (com margem) */
 function pointBlocked(x,z,margin){
   margin=margin||0;
@@ -12374,43 +13106,90 @@ function clearPoint(x,z,margin){
 var losQueryId=0;
 /* linha de visão: casas/caixas por raio 3D + troncos, pedras, cactos e
    caixas pela grade espacial (rápido mesmo com 80 bots se olhando) */
-function hasLOS(ax,ay,az,bx,by,bz){
-  var dx=bx-ax,dz=bz-az;
+/* onde o segmento A->B bate num objeto solido (pedra, arvore, caixa,
+   parede, cerca, cacto...): teste analitico contra TODOS os colisores
+   do mapa, circulo e caixa girada, com a altura de cada objeto.
+   Cobertura protege de verdade: tiro para na pedra. */
+function segmentBlockPoint(ax,ay,az,bx,by,bz){
+  var dx=bx-ax,dy=by-ay,dz=bz-az;
   var len2=dx*dx+dz*dz;
-  if(len2>1){
-    losQueryId++;
-    var len=Math.sqrt(len2);
-    var steps=Math.max(1,Math.ceil(len/16));
-    for(var s2=0;s2<=steps;s2++){
-      var t=s2/steps;
-      var near=collidersNear(ax+dx*t,az+dz*t,11);
-      for(var i=0;i<near.length;i++){
-        var c=near[i];
-        if(c.r===undefined||c._los===losQueryId)continue;
-        c._los=losQueryId;
+  if(len2<.25)return null;
+  var len=Math.sqrt(len2),len3=Math.sqrt(len2+dy*dy);
+  var bestT=1,best=null;
+  losQueryId++;
+  var steps=Math.max(1,Math.ceil(len/20));
+  for(var s2=0;s2<=steps;s2++){
+    var near=collidersNear(ax+dx*(s2/steps),az+dz*(s2/steps),14);
+    for(var i=0;i<near.length;i++){
+      var c=near[i];
+      if(c._los===losQueryId)continue;
+      c._los=losQueryId;
+      var tEnter=null;
+      if(c.r!==undefined){
+        var r=c.losR||c.r;
         var tc=((c.x-ax)*dx+(c.z-az)*dz)/len2;
-        if(tc<.03||tc>.97)continue;
-        var qx=ax+dx*tc,qz=az+dz*tc;
-        if(dist2d(qx,qz,c.x,c.z)<c.r*.9){
-          var yAt=ay+(by-ay)*tc;
-          var gy=heightAt(c.x,c.z);
-          if(yAt<gy+(c.h||5)&&yAt>gy-2.5)return false;
+        if(tc<0||tc>1)continue;
+        var qx=ax+dx*tc-c.x,qz=az+dz*tc-c.z;
+        var q2=qx*qx+qz*qz;
+        if(q2>=r*r)continue;
+        tEnter=tc-Math.sqrt(r*r-q2)/len;
+      }else{
+        var ry=c.ry||0,cos=Math.cos(ry),sin=Math.sin(ry);
+        var wx=ax-c.x,wz=az-c.z;
+        var lx=wx*cos-wz*sin,lz=wx*sin+wz*cos;
+        var ldx=dx*cos-dz*sin,ldz=dx*sin+dz*cos;
+        var tmin=0,tmax=1,ok=true;
+        var axes=[[lx,ldx,c.hw],[lz,ldz,c.hd]];
+        for(var ai=0;ai<2;ai++){
+          var a0=axes[ai][0],ad=axes[ai][1],ah=axes[ai][2];
+          if(Math.abs(ad)<1e-9){if(Math.abs(a0)>ah){ok=false;break;}}
+          else{
+            var t1=(-ah-a0)/ad,t2=(ah-a0)/ad;
+            if(t1>t2){var tt=t1;t1=t2;t2=tt;}
+            if(t1>tmin)tmin=t1;
+            if(t2<tmax)tmax=t2;
+            if(tmin>tmax){ok=false;break;}
+          }
         }
+        if(!ok)continue;
+        tEnter=tmin;
+      }
+      if(tEnter===null||tEnter<=0||tEnter>=bestT)continue;
+      /* margens em metros, nao em fracao: pedra colada no alvo
+         protege mesmo com o atirador longe */
+      if(tEnter*len3<1.05)continue;
+      if((1-tEnter)*len3<.4)continue;
+      var yAt=ay+dy*tEnter;
+      var baseY=c.baseY!==undefined?c.baseY:heightAt(c.x,c.z);
+      var topY=baseY+(c.h!==undefined?c.h:
+        (c.r!==undefined?(c.r>2.2?7.5:3.4):1.35));
+      if(yAt<topY&&yAt>baseY-2.6){
+        bestT=tEnter;
+        best={point:new THREE.Vector3(ax+dx*tEnter,yAt,az+dz*tEnter),
+          dist:tEnter*len3,collider:c};
       }
     }
   }
+  return best;
+}
+function hasLOS(ax,ay,az,bx,by,bz){
+  if(segmentBlockPoint(ax,ay,az,bx,by,bz))return false;
   var dir=new THREE.Vector3(bx-ax,by-ay,bz-az);
   var len3=dir.length();dir.normalize();
   raycaster.set(new THREE.Vector3(ax,ay,az),dir);raycaster.far=len3-1;
   return raycaster.intersectObjects(blockersNear(ax,az,len3),false).length===0;
 }
-/* onde o tiro bate numa parede/caixa entre A e B (null = caminho livre) */
+/* onde o tiro bate entre A e B (null = caminho livre): pedra e
+   arvore pelo teste de colisores, parede/vidro/caixa pelo raio 3D */
 function rayBlockPoint(ax,ay,az,bx,by,bz){
+  var seg=segmentBlockPoint(ax,ay,az,bx,by,bz);
   var dir=new THREE.Vector3(bx-ax,by-ay,bz-az);
-  var len3=dir.length();if(len3<.5)return null;dir.normalize();
+  var len3=dir.length();if(len3<.5)return seg?seg.point:null;
+  dir.normalize();
   raycaster.set(new THREE.Vector3(ax,ay,az),dir);raycaster.far=len3-.4;
   var hits=raycaster.intersectObjects(blockersNear(ax,az,len3),false);
-  return hits.length?hits[0].point:null;
+  if(hits.length&&(!seg||hits[0].distance<seg.dist))return hits[0].point;
+  return seg?seg.point:null;
 }
 
 /* ============ bots AI ============
@@ -12529,7 +13308,7 @@ function steerAvoid(b,dirX,dirZ){
   return{x:dirX+ax,z:dirZ+az};
 }
 /* bot loota de verdade: procura o item que ele precisa por perto —
-   cura se ferido, escudo/colete se exposto, arma melhor no começo */
+   cura se ferido, escudo se exposto, arma melhor no começo */
 function botSeekLoot(b,elapsed){
   var wantHeal=b.hp<b.maxHp*.62;
   var wantShield=(b.shield||0)<45;
@@ -12544,7 +13323,7 @@ function botSeekLoot(b,elapsed){
     var l=lootItems[i];
     if(l.taken)continue;
     var ok=(wantHeal&&(l.type==='medkit'||l.type==='shield'))||
-           (wantShield&&(l.type==='shield'||l.type==='vest'||l.type==='helmet'))||
+           (wantShield&&l.type==='shield')||
            (wantWeapon&&l.type==='weapon'&&WEAPONS[l.weapon]&&
              WEAPONS[l.weapon].dmg>(b.weaponDmg||0))||
            (!wantHeal&&!wantShield&&!wantWeapon&&
@@ -12631,7 +13410,7 @@ function updateBots(dt,time){
         b.x+=cdx*1.35*dt;b.z+=cdz*1.35*dt;
         b.yaw=Math.atan2(cdx,cdz);b.speedNow=1.35;
       }else b.speedNow=0;
-      collide(b,.55);
+      collide(b,.55);if(!b.remote)collideVehicles(b,.55);
       b.y=groundY(b.x,b.z,b.y);
       b.walkTime+=dt;
       b.char.group.position.set(b.x,b.y,b.z);
@@ -12668,7 +13447,7 @@ function updateBots(dt,time){
             else reviveBot(downTgt,false);
           }
         }
-        collide(b,.55);
+        collide(b,.55);if(!b.remote)collideVehicles(b,.55);
         b.y=groundY(b.x,b.z,b.y);
         b.walkTime+=dt;
         b.char.group.position.set(b.x,b.y,b.z);
@@ -12739,7 +13518,7 @@ function updateBots(dt,time){
       }
       b.think=Math.max(b.think,.45);
     }
-    /* chegou no loot: pega e fica mais forte (arma, colete, cura, escudo) */
+    /* chegou no loot: pega e fica mais forte (arma, cura, escudo) */
     if(b.lootTarget&&!fighting){
       var lt=b.lootTarget;
       if(lt.taken)b.lootTarget=null;
@@ -12753,10 +13532,6 @@ function updateBots(dt,time){
           setCharWeapon(b.char,lt.weapon,b.gunSkin);
         }else if(lt.type==='medkit')b.hp=Math.min(b.maxHp,b.hp+55);
         else if(lt.type==='shield')b.shield=Math.min(100,(b.shield||0)+50);
-        else if(lt.type==='vest'){
-          if((lt.extra||1)>b.vest)b.vest=lt.extra||1;
-          b.shield=Math.min(100,(b.shield||0)+(lt.extra||1)*16);
-        }else if(lt.type==='helmet')b.shield=Math.min(100,(b.shield||0)+22);
         else b.lootDmg=Math.min(1.7,(b.lootDmg||1)+.05); /* munição/acessório/granada */
         b.think=Math.min(b.think,.3);
       }
@@ -12962,7 +13737,7 @@ function updateBots(dt,time){
         b.x+=sdx/sd*(1.15-sd)*.5;b.z+=sdz/sd*(1.15-sd)*.5;
       }
     }
-    collide(b,.55);
+    collide(b,.55);if(!b.remote)collideVehicles(b,.55);
     if(b.airY>0||b.airVy!==0){
       b.airVy-=24*dt;b.airY+=b.airVy*dt;
       if(b.airVx||b.airVz){
@@ -12984,6 +13759,11 @@ function updateBots(dt,time){
       }
     }
     b.y=groundY(b.x,b.z,b.y)+b.airY;
+    if(b.airY<=0){
+      var bwl=waterLevelAt(b.x,b.z);
+      if(bwl!==null&&bwl-groundY(b.x,b.z)>1.5)
+        b.y=bwl-1.28+Math.sin(b.walkTime*2.2)*.07;
+    }
     b.walkTime+=dt;
     b.char.group.position.set(b.x,b.y,b.z);
     b.char.group.rotation.y=b.yaw;
@@ -13084,7 +13864,11 @@ function updatePlayer(dt){
   var sprint=!player.downed&&(running||keys.ShiftLeft||keys.ShiftRight);
   var speed=player.downed?1.7:(aiming?3.4:(sprint?9.2:6.4))*(player.healing>0?.55:1);
   var _wl=waterLevelAt(player.x,player.z);
-  if(_wl!==null&&player.y<_wl+.55)
+  var _depth=_wl===null?0:Math.max(0,_wl-groundY(player.x,player.z));
+  var _deep=_wl!==null&&_depth>1.5&&player.y<_wl+.4&&!player.downed;
+  if(_deep)
+    speed=player.character.id==='sereia'?(sprint?9.4:7.6):(sprint?7.3:5.7);
+  else if(_wl!==null&&player.y<_wl+.55)
     speed*=player.character.id==='sereia'?1.35:.62; /* água rasa segura o passo */
   if(player.character.id==='rex')speed*=sprint?1.18:1.1;
   if(player.character.id==='relampago')speed*=1.25;
@@ -13119,13 +13903,57 @@ function updatePlayer(dt){
     if(Math.abs(player.tornadoVx)<.05)player.tornadoVx=0;
     if(Math.abs(player.tornadoVz)<.05)player.tornadoVz=0;
   }
-  collide(player,.55);
-  /* gravity */
+  collide(player,.55);collideVehicles(player,.55);
+  /* gravity / nado: na agua funda o personagem flutua e nada;
+     ESPACO sobe, C ou CTRL mergulha (no celular, PULAR e MERGULHAR) */
   var ground=groundY(player.x,player.z,player.y);
   var wasAirborne=player.y>ground+.25,fallSpeed=player.vy;
-  player.vy-=24*dt;
-  player.y+=player.vy*dt;
-  if(player.y<=ground){
+  var wlNow=waterLevelAt(player.x,player.z);
+  var depthNow=wlNow===null?0:Math.max(0,wlNow-ground);
+  player.swimJumpT=Math.max(0,(player.swimJumpT||0)-dt);
+  player.swimming=wlNow!==null&&depthNow>1.5&&player.y<wlNow+.4&&!player.downed;
+  document.body.classList.toggle('swimming',!!player.swimming);
+  if(player.swimming){
+    var diveHeld=keys.KeyC||keys.ControlLeft||keys.ControlRight||
+      (typeof touchDive!=='undefined'&&touchDive);
+    var upHeld=keys.Space||(typeof touchJump!=='undefined'&&touchJump);
+    var targetY=wlNow-1.28+Math.sin(player.walkTime*2.2)*.07;
+    if(diveHeld)targetY=Math.max(ground+.35,wlNow-3.55);
+    else if(upHeld)targetY=wlNow-.6;
+    var wantVy=clamp((targetY-player.y)*2.7,-4.4,4.4);
+    player.vy=lerp(player.vy,wantVy,Math.min(1,dt*5));
+    player.y+=player.vy*dt;
+    if(player.y<ground+.3){player.y=ground+.3;player.vy=Math.max(player.vy,0);}
+    player.grounded=false;
+  }else{
+    player.vy-=24*dt;
+    /* caindo na agua: o mergulho freia a queda */
+    if(wlNow!==null&&player.y<wlNow+.25&&player.vy<-3.6)player.vy=-3.6;
+    player.y+=player.vy*dt;
+  }
+  /* folego: cabeca debaixo d'agua gasta; acabou, afoga e perde vida */
+  player.underwater=wlNow!==null&&(player.y+2.05)<wlNow-.05;
+  if(player.underwater&&gameState==='playing'){
+    var breathTime=player.character.id==='sereia'?34:17;
+    player.breath=Math.max(0,(player.breath===undefined?100:player.breath)-dt*100/breathTime);
+    if(player.breath<38&&!player.breathWarned){
+      player.breathWarned=true;
+      toast('FÔLEGO ACABANDO! Sobe pra respirar!',2200);
+    }
+    if(player.breath<=0){
+      player.drownT=(player.drownT||0)+dt;
+      if(player.drownT>=.8){
+        player.drownT=0;
+        toast('VOCÊ ESTÁ SE AFOGANDO!',1200);
+        damagePlayer(7,player.x+1,player.z,null);
+      }
+    }
+  }else{
+    player.breath=Math.min(100,(player.breath===undefined?100:player.breath)+dt*42);
+    if(player.breath>60)player.breathWarned=false;
+    player.drownT=0;
+  }
+  if(!player.swimming&&player.y<=ground){
     player.y=ground;player.vy=0;
     /* impacto da queda depois do arremesso do tornado machuca de verdade */
     if(player.tornadoThrown&&wasAirborne){
@@ -13141,7 +13969,7 @@ function updatePlayer(dt){
     if(wasAirborne&&fallSpeed<-4&&SET.steps)
       sfxStep(surfaceAt(player.x,player.z),true,player.character.id==='zeca'?.15:.8);
   }
-  player.grounded=player.y<=ground+.06;
+  if(!player.swimming)player.grounded=player.y<=ground+.06;
   /* som dos passos conforme o chão */
   if(SET.steps&&player.grounded&&player.speedNow>1.6){
     player.stepAcc+=player.speedNow*dt;
@@ -13162,6 +13990,16 @@ function updatePlayer(dt){
     player.char.group.rotation.set(0,player.yaw,0);
   }
   animateChar(player.char,player.downed?0:player.speedNow,player.walkTime,aiming||firing);
+  if(player.swimming&&!player.downed){
+    /* bracadas e pernada de nado, corpo inclinado na agua */
+    var sc2=player.char,stroke=Math.sin(player.walkTime*5.2);
+    if(sc2.body)sc2.body.rotation.x=.5+stroke*.08;
+    sc2.armL.rotation.x=-2.4+stroke*1.5;
+    sc2.armR.rotation.x=-2.4-stroke*1.5;
+    sc2.legL.rotation.x=stroke*.75;
+    sc2.legR.rotation.x=-stroke*.75;
+    if(sc2.headGroup)sc2.headGroup.rotation.x=player.underwater?.25:-.42;
+  }
   if(player.downed)downedPoseChar(player.char,player.walkTime);
   /* a arma sobe pra mira: espelho/lente e ponta no centro da tela */
   if(player.char.gunMount){
@@ -13184,9 +14022,7 @@ function updatePlayer(dt){
       hint=l;
       var justDropped=l.byId&&l.byId===myPlayerId()&&
         performance.now()-(l.dropAt||0)<1600;
-      var worseArmor=(l.type==='vest'&&l.extra<=(player.vest||0))||
-        (l.type==='helmet'&&l.extra<=(player.helmet||0));
-      if(d<1.7&&!justDropped&&!worseArmor)pickup(l);
+      if(d<1.7&&!justDropped)pickup(l);
     }
   });
   var hintEl=$('pickupHint');
@@ -13246,20 +14082,6 @@ function pickup(l){
     player.shields=(player.shields||0)+1;
     toast('🛡 +1 ESCUDO no inventário — abre a mochila e toca USAR',2200);
   }
-  else if(l.type==='vest'){
-    if(l.extra>(player.vest||0)){
-      player.vest=l.extra;
-      toast('🦺 COLETE NÍVEL '+l.extra+'! -'+(l.extra*7)+'% de dano',2200);
-      applyArmorVisual();
-    }else toast('Colete nível '+l.extra+' (o seu é melhor)',1500);
-  }
-  else if(l.type==='helmet'){
-    if(l.extra>(player.helmet||0)){
-      player.helmet=l.extra;
-      toast('⛑ CAPACETE NÍVEL '+l.extra+'!',2200);
-      applyArmorVisual();
-    }else toast('Capacete nível '+l.extra+' (o seu é melhor)',1500);
-  }
   else if(l.type==='grenade'){player.grenades++;toast('💣 +1 GRANADA (tecla T / botão no inventário)',1900);}
   else if(l.type==='attach'){
     var cur=player.weapons[player.cur];
@@ -13281,21 +14103,6 @@ function applyArmorVisual(){
   var c=player.char;
   if(c.armorVest){c.group.remove(c.armorVest);c.armorVest=null;}
   if(c.armorHelmet){c.group.remove(c.armorHelmet);c.armorHelmet=null;}
-  var vestColors=[0,0x8a97a3,0x37e05a,0x2ea8ff,0xffb02e];
-  if(player.vest>0){
-    var vest=new THREE.Mesh(boxGeo(.92,1.05,.62),
-      new THREE.MeshStandardMaterial({color:vestColors[player.vest],roughness:.55,metalness:.25,
-        emissive:vestColors[player.vest],emissiveIntensity:player.vest>=4?.28:.06}));
-    vest.position.y=1.62;vest.castShadow=true;
-    c.group.add(vest);c.armorVest=vest;
-  }
-  if(player.helmet>0){
-    var helm=new THREE.Mesh(new THREE.SphereGeometry(.42,14,10,0,Math.PI*2,0,Math.PI*.55),
-      new THREE.MeshStandardMaterial({color:vestColors[player.helmet],roughness:.45,metalness:.35,
-        emissive:vestColors[player.helmet],emissiveIntensity:player.helmet>=4?.3:.06}));
-    helm.position.y=2.62;helm.castShadow=true;
-    c.group.add(helm);c.armorHelmet=helm;
-  }
 }
 /* granada arremessável */
 var grenadesFlying=[];
@@ -13429,13 +14236,6 @@ function renderMatchInventory(){
       btns('SELECIONAR','data-select-ammo="'+t+'"',
         n>0?'data-drop-ammo="'+t+'"':'')+'</div>';
   });
-  /* armadura */
-  html+='<div class="invRow"><span>🦺 Colete nível '+(player.vest||0)+
-    '<br><small>'+(player.vest?'-'+player.vest*7+'% de dano no corpo':'sem colete — acha no loot')+'</small></span>'+
-    btns('','',player.vest?'data-drop="vest"':'')+'</div>';
-  html+='<div class="invRow"><span>⛑ Capacete nível '+(player.helmet||0)+
-    '<br><small>'+(player.helmet?'protege a cabeça':'sem capacete — acha no loot')+'</small></span>'+
-    btns('','',player.helmet?'data-drop="helmet"':'')+'</div>';
   if(!inMatch)
     html+='<p style="font-weight:800;color:#ffd28a">Descartar/usar libera quando a partida começar.</p>';
   html+='<button class="allyBtn main" data-close-inv="1" style="width:100%">VOLTAR PRA PARTIDA</button>';
@@ -13514,14 +14314,6 @@ function renderMatchInventory(){
         if(dropItem('shield',undefined,undefined,0,'escudo'))player.shields--;
       }else if(kind==='grenade'&&player.grenades>0){
         if(dropItem('grenade',undefined,undefined,0,'granada'))player.grenades--;
-      }else if(kind==='vest'&&player.vest>0){
-        if(dropItem('vest',undefined,player.vest,0,'colete nível '+player.vest)){
-          player.vest=0;applyArmorVisual();
-        }
-      }else if(kind==='helmet'&&player.helmet>0){
-        if(dropItem('helmet',undefined,player.helmet,0,'capacete nível '+player.helmet)){
-          player.helmet=0;applyArmorVisual();
-        }
       }
       rerender();
     });
@@ -15906,6 +16698,11 @@ function netHostData(conn,data){
   if(data.t==='hit'){
     if(!NET.started||!slot.alive)return;
     var dmg=clamp(+data.dmg||0,0,130);
+    /* cobertura vale no online: sem linha de visao limpa, sem dano */
+    var hitTgt=data.id==='host'?player:bots[+data.id];
+    if(!hitTgt||dist2d(slot.x,slot.z,hitTgt.x,hitTgt.z)>330||
+       !hasLOS(slot.x,(slot.y||0)+1.7,slot.z,hitTgt.x,(hitTgt.y||0)+1.5,hitTgt.z))
+      return;
     if(data.id==='host'){
       if(sameTeam(slot,player))return;
       if(player&&player.alive){
@@ -21653,9 +22450,6 @@ function applyRT(on){
   if(typeof puddleMat!=='undefined')
     puddleMat.envMapIntensity=on?2.1:1.5;
   if(typeof oasisWater!=='undefined'&&oasisWater){
-    oasisWater.material.roughness=on?.04:.14;
-    oasisWater.material.metalness=on?.5:.05;
-    oasisWater.material.envMapIntensity=on?1.9:1;
   }
   renderer.toneMappingExposure=on?1.34:1.28;
   var vig=document.getElementById('rtVignette');
@@ -21720,8 +22514,9 @@ function applyQuality(){
      sombra, SEM árvore/grama mexendo, raio de sol bem menor, rua com
      textura menor, menos partícula e distância — mas a resolução
      continua nítida (1.5x), nada de imagem borrada. */
-  applyRT(false); /* RT é só PC; no celular 'rt' vira Ultra comum */
   if(q==='rt')q='ultra';
+  /* Ultra do celular: reflexo de ambiente igual ao RT do PC */
+  applyRT(q==='ultra');
   if(q==='baixa'){
     renderer.setPixelRatio(Math.min(dpr,1.5));shadow(0);aniso(1);grass(false);
     PERF.particle=.2;PERF.smoke=.25;PERF.animDist=68;PERF.detailDist=44;
